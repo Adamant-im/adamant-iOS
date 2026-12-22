@@ -122,7 +122,8 @@ class NotificationService: UNNotificationServiceExtension {
         switch transaction.type {
         // MARK: Messages
         case .chatMessage:
-            guard let chat = transaction.asset.chat,
+            guard transaction.hasValidSenderKey,
+                let chat = transaction.asset.chat,
                 let message = core.decodeMessage(
                     rawMessage: chat.message,
                     rawNonce: chat.ownMessage,

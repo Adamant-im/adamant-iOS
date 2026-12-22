@@ -553,6 +553,9 @@
 /* Shared error: Account not initiated */
 "Error.AccountNotInitiated" = "Аккаунт не инициализирован";
 
+/* Shared error: recipient's public key doesn't match the address */
+"Error.InvalidPublicKey" = "Не удалось проверить ключ шифрования получателя. Ничего не отправлено. Попробуйте позже или выберите другие узлы";
+
 /* Error messge title for support email */
 "Error.Mail.Title" = "Проблема с iOS-приложением";
 

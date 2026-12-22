@@ -337,6 +337,9 @@ final class AboutViewController: FormViewController {
                 case .invalidAddress, .notFound, .notInitiated, .networkError, .dummy:
                     dialogService.showWarning(withMessage: String.adamant.sharedErrors.networkError)
 
+                case .invalidPublicKey:
+                    dialogService.showWarning(withMessage: error.localized)
+
                 case .serverError(let error):
                     dialogService.showError(
                         withMessage:

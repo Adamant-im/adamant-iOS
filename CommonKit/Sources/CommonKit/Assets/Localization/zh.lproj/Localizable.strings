@@ -539,6 +539,9 @@
 /* Shared error: Account not initiated */
 "Error.AccountNotInitiated" = "帐户未启动";
 
+/* Shared error: recipient's public key doesn't match the address */
+"Error.InvalidPublicKey" = "无法验证对方的加密密钥。未发送任何内容。请稍后重试或选择其他节点";
+
 /* Shared error: Internal error format, %@ for message */
 "Error.InteralErrorFormat" = "内部错误：%@";
 

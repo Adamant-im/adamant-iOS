@@ -548,6 +548,9 @@
 /* Shared error: Account not initiated */
 "Error.AccountNotInitiated" = "Adresse nicht initialisiert";
 
+/* Shared error: recipient's public key doesn't match the address */
+"Error.InvalidPublicKey" = "Der Verschlüsselungsschlüssel des Empfängers konnte nicht überprüft werden. Es wurde nichts gesendet. Versuchen Sie es später erneut oder wählen Sie andere Knoten";
+
 /* Shared error: Internal error format, %@ for message */
 "Error.InternalErrorFormat" = "Interner Fehler: %@";
 

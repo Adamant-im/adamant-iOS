@@ -448,6 +448,9 @@ extension AdamantTransfersProvider {
             case .notFound, .invalidAddress, .notInitiated, .dummy:
                 throw TransfersProviderError.accountNotFound(address: recipient)
 
+            case .invalidPublicKey:
+                throw TransfersProviderError.invalidPublicKey(address: recipient)
+
             case .serverError(let error):
                 throw TransfersProviderError.serverError(error)
 
@@ -456,8 +459,12 @@ extension AdamantTransfersProvider {
             }
         }
 
-        guard let recipientPublicKey = recipientAccount.publicKey else {
+        guard let recipientPublicKey = recipientAccount.publicKey, !recipientAccount.isDummy else {
             throw TransfersProviderError.accountNotFound(address: recipient)
+        }
+
+        guard AdamantUtilities.isPublicKey(recipientPublicKey, ownedBy: recipient) else {
+            throw TransfersProviderError.invalidPublicKey(address: recipient)
         }
 
         // MARK: 2. Chatroom
@@ -635,6 +642,9 @@ extension AdamantTransfersProvider {
 
             case .invalidAddress:
                 throw TransfersProviderError.accountNotFound(address: recipient)
+
+            case .invalidPublicKey:
+                throw TransfersProviderError.invalidPublicKey(address: recipient)
 
             case .serverError(let error):
                 throw TransfersProviderError.serverError(error)
@@ -1001,6 +1011,9 @@ extension AdamantTransfersProvider {
                     } catch {
                         ignorList.insert(id)
                     }
+
+                case .invalidPublicKey(let address):
+                    ignorList.insert(address)
 
                 case .networkError(let error), .serverError(let error):
                     errors.append(ProcessingResult.error(error))

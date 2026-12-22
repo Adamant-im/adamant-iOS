@@ -80,6 +80,9 @@ extension String.adamant {
             )
         }
 
+        public static var invalidPublicKey: String {
+            String.localized("Error.InvalidPublicKey", comment: "Shared error: recipient's public key doesn't match the address")
+        }
         public static var accountNotInitiated: String {
             String.localized("Error.AccountNotInitiated", comment: "Shared error: Account not initiated")
         }

@@ -212,6 +212,9 @@ extension ChatsProviderError {
         case .accountNotInitiated:
             return .internalError(message: self.message, error: nil)
 
+        case .invalidPublicKey:
+            return .remoteServiceError(message: self.message)
+
         case .requestCancelled:
             return .requestCancelled
 
@@ -332,6 +335,9 @@ protocol WalletCoreProtocol: AnyObject, Sendable {
     func shortDescription(for transaction: RichMessageTransaction) -> NSAttributedString
     func getFee(comment: String) -> Decimal
 
+    /// Recalculates the fee for a transfer to `recipient`. Pass `nil` when the transfer is no longer being prepared.
+    func updateFee(recipient: String?) async
+
     // MARK: Send
 
     var transactionFeeUpdated: Notification.Name { get }
@@ -355,6 +361,7 @@ protocol WalletCoreProtocol: AnyObject, Sendable {
 extension WalletCoreProtocol {
     func isExist(address: String) async throws -> Bool { return true }
     func getFee(comment: String) -> Decimal { transactionFee }
+    func updateFee(recipient: String?) async {}
 }
 
 extension WalletCoreProtocol {

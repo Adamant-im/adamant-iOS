@@ -944,9 +944,15 @@ extension ChatFileService {
                 }
             }
 
+            guard let partner = chatroom?.partner,
+                let address = partner.address,
+                let publicKey = partner.publicKey,
+                AdamantUtilities.isPublicKey(publicKey, ownedBy: address)
+            else { throw FileManagerError.cantEncryptFile }
+
             let result = try await uploadFileToServer(
                 file: file,
-                recipientPublicKey: chatroom?.partner?.publicKey ?? .empty,
+                recipientPublicKey: publicKey,
                 senderPrivateKey: keyPair.privateKey,
                 storageProtocol: storageProtocol,
                 progress: uploadProgress

@@ -268,6 +268,9 @@ extension AdamantChatsProvider {
             case .notFound, .invalidAddress, .notInitiated, .dummy:
                 throw ChatsProviderError.accountNotFound(partnerId)
 
+            case .invalidPublicKey:
+                throw ChatsProviderError.invalidPublicKey(partnerId)
+
             case .networkError:
                 throw ChatsProviderError.networkError
 

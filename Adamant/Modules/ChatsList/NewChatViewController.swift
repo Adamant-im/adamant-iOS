@@ -321,7 +321,7 @@ final class NewChatViewController: FormViewController {
                         sendCompletion: nil
                     )
 
-                case .invalidAddress, .networkError:
+                case .invalidAddress, .invalidPublicKey, .networkError:
                     self.dialogService.showWarning(withMessage: error.localized)
 
                 case .serverError(let apiError):

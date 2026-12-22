@@ -546,6 +546,9 @@
 /* Shared error: Account not initiated */
 "Error.AccountNotInitiated" = "Account not initiated";
 
+/* Shared error: recipient's public key doesn't match the address */
+"Error.InvalidPublicKey" = "Can't verify the recipient's encryption key. Nothing was sent. Try again later or choose other nodes";
+
 /* Shared error: Internal error format, %@ for message */
 "Error.InternalErrorFormat" = "Internal error: %@";
 

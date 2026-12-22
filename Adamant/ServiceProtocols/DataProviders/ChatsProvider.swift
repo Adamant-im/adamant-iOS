@@ -36,6 +36,7 @@ enum ChatsProviderError: Error {
     case serverError(ServerError)
     case accountNotFound(String)
     case accountNotInitiated(String)
+    case invalidPublicKey(String)
     case dependencyError(String)
     case transactionNotFound(id: String)
     case internalError(Error)
@@ -117,6 +118,9 @@ extension ChatsProviderError: RichError {
         case .accountNotInitiated:
             return String.adamant.sharedErrors.accountNotInitiated
 
+        case .invalidPublicKey:
+            return String.adamant.sharedErrors.invalidPublicKey
+
         case .requestCancelled:
             return String.adamant.sharedErrors.requestCancelled
         }
@@ -142,6 +146,7 @@ extension ChatsProviderError: RichError {
             .networkError,
             .notEnoughMoneyToSend,
             .accountNotInitiated,
+            .invalidPublicKey,
             .requestCancelled,
             .invalidTransactionStatus,
             .notLogged:

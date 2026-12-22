@@ -57,14 +57,40 @@ public enum AdamantUtilities {
     ///  https://github.com/Adamant-im/adamant/wiki/Generating-ADAMANT-account-and-key-pair#3-a-users-adm-wallet-address-is-generated-from-the-publickeys-sha-256-hash
     public static func generateAddress(publicKey: String) -> String {
         let publicKeyHashBytes = publicKey.hexBytes().sha256()
-        let data = Data(publicKeyHashBytes)
-        let number = data.withUnsafeBytes { $0.load(as: UInt64.self) }
+        let number = publicKeyHashBytes.prefix(MemoryLayout<UInt64>.size)
+            .reversed()
+            .reduce(UInt64.zero) { $0 << 8 | UInt64($1) }
         return "U\(number)"
+    }
+
+    /// Checks that the public key is well-formed and that the address is derived from it.
+    ///
+    /// Nodes are not trusted: a node that returns someone else's key for an address would be able to read
+    /// messages sent to that address. Check a key before it's saved or used for encryption.
+    public static func isPublicKey(_ publicKey: String, ownedBy address: String) -> Bool {
+        publicKey.utf8.count == publicKeyHexLength
+            && publicKey.utf8.allSatisfy(\.isHexDigit)
+            && generateAddress(publicKey: publicKey) == address
     }
 
     public static func consoleLog(_ args: String..., separator: String = " ") {
         let message = args.joined(separator: separator)
         os_log("adamant-console-log %{public}@", message)
+    }
+}
+
+private let publicKeyHexLength = 64
+
+extension UTF8.CodeUnit {
+    fileprivate var isHexDigit: Bool {
+        switch self {
+        case UInt8(ascii: "0")...UInt8(ascii: "9"),
+            UInt8(ascii: "a")...UInt8(ascii: "f"),
+            UInt8(ascii: "A")...UInt8(ascii: "F"):
+            true
+        default:
+            false
+        }
     }
 }
 

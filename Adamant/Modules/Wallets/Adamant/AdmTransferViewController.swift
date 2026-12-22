@@ -106,7 +106,7 @@ final class AdmTransferViewController: TransferViewControllerBase {
                             comments: comments
                         )
                     }
-                case .invalidAddress, .serverError, .networkError:
+                case .invalidAddress, .invalidPublicKey, .serverError, .networkError:
                     self.dialogService.showWarning(withMessage: error.localized)
                 }
             } catch {

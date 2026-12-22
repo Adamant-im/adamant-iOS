@@ -1546,6 +1546,8 @@ extension ChatViewModel {
                         dialog.send(.timestampIsInTheFuture)
                     default: dialog.send(.warning(error.localizedDescription))
                 }
+            case .invalidPublicKey:
+                dialog.send(.warning(String.adamant.sharedErrors.invalidPublicKey))
             case .accountNotFound, .accountNotInitiated, .dependencyError, .internalError, .networkError, .notLogged, .requestCancelled, .transactionNotFound,
                     .invalidTransactionStatus, .none:
                 break
@@ -1621,7 +1623,7 @@ extension ChatViewModel {
             case .dummy, .notFound, .notInitiated:
                 self.dialog.send(.progress(false))
                 self.dialog.send(.dummy(address))
-            case .invalidAddress, .networkError:
+            case .invalidAddress, .invalidPublicKey, .networkError:
                 self.dialog.send(.progress(false))
                 self.dialog.send(.alert(error.localized))
             case .serverError(let apiError):

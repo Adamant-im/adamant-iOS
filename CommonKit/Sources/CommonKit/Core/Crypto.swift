@@ -24,7 +24,10 @@ public struct Sign: Sendable {
     public var PublicKeyBytes: Int { return Int(crypto_sign_publickeybytes()) }
     public var SecretKeyBytes: Int { return Int(crypto_sign_secretkeybytes()) }
 
+    public var SeedBytes: Int { return Int(crypto_sign_seedbytes()) }
+
     public func keypair(from seed: Bytes) -> (publicKey: Bytes, privateKey: Bytes)? {
+        guard seed.count == SeedBytes else { return nil }
         var publicKey = Bytes(count: PublicKeyBytes)
         var privateKey = Bytes(count: SecretKeyBytes)
 
@@ -64,7 +67,9 @@ public struct Sign: Sendable {
 public struct ED2Curve: Sendable {
     public var KeyBytes: Int { return Int(crypto_scalarmult_curve25519_bytes()) }
 
+    /// libsodium reads a fixed number of bytes, so a shorter key would be read out of bounds
     public func publicKey(_ key: Bytes) -> Bytes? {
+        guard key.count == Int(crypto_sign_publickeybytes()) else { return nil }
         var publicKey = Bytes(count: KeyBytes)
 
         guard
@@ -78,7 +83,9 @@ public struct ED2Curve: Sendable {
         return publicKey
     }
 
+    /// - Parameter key: a secret key or its seed: only the seed bytes are used
     public func privateKey(_ key: Bytes) -> Bytes? {
+        guard key.count >= Int(crypto_sign_seedbytes()) else { return nil }
         var privateKey = Bytes(count: KeyBytes)
 
         guard
@@ -181,7 +188,10 @@ public struct SecretBox: NonceGenerator {
     }
 
     public func open(authenticatedCipherText: Bytes, secretKey: Bytes, nonce: Bytes) -> Bytes? {
-        guard authenticatedCipherText.count >= MacBytes else { return nil }
+        guard nonce.count == NonceBytes,
+            secretKey.count == KeyBytes,
+            authenticatedCipherText.count >= MacBytes
+        else { return nil }
         var message = Bytes(count: authenticatedCipherText.count - MacBytes)
 
         guard

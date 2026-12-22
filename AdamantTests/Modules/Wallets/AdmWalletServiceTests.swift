@@ -159,7 +159,7 @@ final class AdmWalletServiceTests: XCTestCase {
         // GIVEN
         setupAccountService()
         await MainActor.run {
-            accountsProviderMock.given(.getAccount(byAddress: .any, willReturn: createCoreDataAccount(publicKey: "public key")))
+            accountsProviderMock.given(.getAccount(byAddress: .any, willReturn: createCoreDataAccount(publicKey: Constants.recipientPublicKey)))
         }
 
         // WHEN
@@ -176,10 +176,34 @@ final class AdmWalletServiceTests: XCTestCase {
         XCTAssertEqual(result.error as? WalletServiceError, .accountNotFound)
     }
 
+    func test_sendMoney_wrongRecipientPublicKeyThrowsError() async throws {
+        // GIVEN
+        setupAccountService()
+        let (_, account) = setupCoreDataEntities(accountPublicKey: Constants.strangerPublicKey)
+        await MainActor.run {
+            accountsProviderMock.given(.getAccount(byAddress: .any, willReturn: account))
+        }
+
+        // WHEN
+        let result = await Result {
+            try await self.sut.sendMoney(
+                recipient: Constants.recipientAddress,
+                amount: Constants.sendAmount,
+                comments: Constants.comment,
+                replyToMessageId: nil
+            )
+        }
+
+        // THEN
+        XCTAssertNotNil(result.error)
+        adamantCoreMock.verify(.encodeMessage(.any, recipientPublicKey: .any, privateKey: .any), count: 0)
+        admApiServiceMock.verify(.sendMessageTransaction(transaction: .any), count: 0)
+    }
+
     func test_sendMoney_correctRecipientBadMessageEncodeThrowsError() async throws {
         // GIVEN
         setupAccountService()
-        let (room, account) = setupCoreDataEntities(accountPublicKey: Constants.recipientPublicKeyAddress)
+        let (room, account) = setupCoreDataEntities(accountPublicKey: Constants.recipientPublicKey)
         await MainActor.run {
             accountsProviderMock.given(.getAccount(byAddress: .any, willReturn: account))
         }
@@ -200,7 +224,7 @@ final class AdmWalletServiceTests: XCTestCase {
         adamantCoreMock.verify(
             .encodeMessage(
                 .value(Constants.comment),
-                recipientPublicKey: .value(Constants.recipientPublicKeyAddress),
+                recipientPublicKey: .value(Constants.recipientPublicKey),
                 privateKey: .value(privateKey.privateKey)
             ),
             count: 1
@@ -217,7 +241,7 @@ final class AdmWalletServiceTests: XCTestCase {
     func test_sendMoney_signTransactionFailureThrowsError() async throws {
         // GIVEN
         setupAccountService()
-        let (room, account) = setupCoreDataEntities(accountPublicKey: Constants.recipientPublicKeyAddress)
+        let (room, account) = setupCoreDataEntities(accountPublicKey: Constants.recipientPublicKey)
         await MainActor.run {
             accountsProviderMock.given(.getAccount(byAddress: .any, willReturn: account))
         }
@@ -260,7 +284,7 @@ final class AdmWalletServiceTests: XCTestCase {
     func test_sendMoney_sendTransactionFailureThrowsError() async throws {
         // GIVEN
         setupAccountService()
-        let (room, account) = setupCoreDataEntities(accountPublicKey: Constants.recipientPublicKeyAddress)
+        let (room, account) = setupCoreDataEntities(accountPublicKey: Constants.recipientPublicKey)
         await MainActor.run {
             accountsProviderMock.given(.getAccount(byAddress: .any, willReturn: account))
         }
@@ -309,7 +333,7 @@ final class AdmWalletServiceTests: XCTestCase {
     func test_sendMoney_sendTransactionSuccess() async throws {
         // GIVEN
         setupAccountService()
-        let (room, account) = setupCoreDataEntities(accountPublicKey: Constants.recipientPublicKeyAddress)
+        let (room, account) = setupCoreDataEntities(accountPublicKey: Constants.recipientPublicKey)
         await MainActor.run {
             accountsProviderMock.given(.getAccount(byAddress: .any, willReturn: account))
         }
@@ -441,7 +465,7 @@ final class AdmWalletServiceTests: XCTestCase {
     func test_sendJustMoney_correctRecipientBadMessageEncodeThrowsError() async throws {
         // GIVEN
         setupAccountService()
-        let (room, account) = setupCoreDataEntities(accountPublicKey: Constants.recipientPublicKeyAddress)
+        let (room, account) = setupCoreDataEntities(accountPublicKey: Constants.recipientPublicKey)
         await MainActor.run {
             accountsProviderMock.given(.getAccount(byAddress: .any, willReturn: account))
         }
@@ -470,7 +494,7 @@ final class AdmWalletServiceTests: XCTestCase {
     func test_sendJustMoney_signTransactionFailureThrowsError() async throws {
         // GIVEN
         setupAccountService()
-        let (room, account) = setupCoreDataEntities(accountPublicKey: Constants.recipientPublicKeyAddress)
+        let (room, account) = setupCoreDataEntities(accountPublicKey: Constants.recipientPublicKey)
         await MainActor.run {
             accountsProviderMock.given(.getAccount(byAddress: .any, willReturn: account))
         }
@@ -513,7 +537,7 @@ final class AdmWalletServiceTests: XCTestCase {
     func test_sendJustMoney_sendTransactionFailureThrowsError() async throws {
         // GIVEN
         setupAccountService()
-        let (room, account) = setupCoreDataEntities(accountPublicKey: Constants.recipientPublicKeyAddress)
+        let (room, account) = setupCoreDataEntities(accountPublicKey: Constants.recipientPublicKey)
         await MainActor.run {
             accountsProviderMock.given(.getAccount(byAddress: .any, willReturn: account))
         }
@@ -561,7 +585,7 @@ final class AdmWalletServiceTests: XCTestCase {
     func test_sendJustMoney_sendTransactionSuccess() async throws {
         // GIVEN
         setupAccountService()
-        let (room, account) = setupCoreDataEntities(accountPublicKey: Constants.recipientPublicKeyAddress)
+        let (room, account) = setupCoreDataEntities(accountPublicKey: Constants.recipientPublicKey)
         await MainActor.run {
             accountsProviderMock.given(.getAccount(byAddress: .any, willReturn: account))
         }
@@ -640,8 +664,9 @@ private enum Constants {
     static let passphrase = "village lunch say patrol glow first hurt shiver name method dolphin dead"
 
     static let accountAddress = "adamant address"
-    static let recipientAddress = "recipient address"
-    static let recipientPublicKeyAddress = "public key"
+    static let recipientAddress = "U11308139377216585699"
+    static let recipientPublicKey = "be2704af45c99dcfffa15166436532c2124f9fa9f982de301a133132c83bcf89"
+    static let strangerPublicKey = "48925aa0f16b59332426abb54b076b0d5ff641acaa89f504a8fc543ee5db13c5"
     static let unconfirmedBalance: Decimal = 10
     static let balance: Decimal = 8
     static let sendAmount: Decimal = 5

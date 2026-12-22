@@ -177,6 +177,7 @@ class NotificationViewController: UIViewController, UNNotificationContentExtensi
                 message = raw
             } else {
                 guard
+                    transaction.hasValidSenderKey,
                     let raw = core.decodeMessage(
                         rawMessage: chat.message,
                         rawNonce: chat.ownMessage,
