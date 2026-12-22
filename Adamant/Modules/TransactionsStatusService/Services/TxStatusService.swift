@@ -62,7 +62,8 @@ final class TxStatusService: TxStatusServiceProtocol {
 
     func forceUpdate(transaction: CoinTransaction) async {
         subscription?.cancel()
-        
+
+        oldPendingAttempts = .zero
         status = .notInitiated
         saveStatuses()
         
@@ -154,6 +155,8 @@ extension TxStatusService {
     fileprivate func updateStatus() async {
         guard let transaction = originalTransaction ?? validRichTransaction else { return }
         let info = await walletService.core.statusInfoFor(transaction: transaction)
+        // The result of a cancelled request says nothing about the transaction
+        guard !Task.isCancelled else { return }
         txSentDate = info.sentDate
 
         switch info.status {

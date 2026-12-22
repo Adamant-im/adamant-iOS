@@ -46,13 +46,13 @@ extension WalletStaticCoreProtocol {
                 threshold: coinInfoNH.threshold ?? 0,
 
                 normalServiceUpdateInterval: TimeInterval(
-                    coinInfoSIH?.normalUpdateInterval ?? coinInfoSNH?.normalUpdateInterval ?? coinInfoNH.normalUpdateInterval / 1000
+                    (coinInfoSIH?.normalUpdateInterval ?? coinInfoSNH?.normalUpdateInterval ?? coinInfoNH.normalUpdateInterval) / 1000
                 ),
                 crucialServiceUpdateInterval: TimeInterval(
-                    coinInfoSIH?.crucialUpdateInterval ?? coinInfoSNH?.crucialUpdateInterval ?? coinInfoNH.crucialUpdateInterval / 1000
+                    (coinInfoSIH?.crucialUpdateInterval ?? coinInfoSNH?.crucialUpdateInterval ?? coinInfoNH.crucialUpdateInterval) / 1000
                 ),
                 onScreenServiceUpdateInterval: TimeInterval(
-                    coinInfoSIH?.onScreenUpdateInterval ?? coinInfoSNH?.onScreenUpdateInterval ?? coinInfoNH.onScreenUpdateInterval / 1000
+                    (coinInfoSIH?.onScreenUpdateInterval ?? coinInfoSNH?.onScreenUpdateInterval ?? coinInfoNH.onScreenUpdateInterval) / 1000
                 )
             )
         }

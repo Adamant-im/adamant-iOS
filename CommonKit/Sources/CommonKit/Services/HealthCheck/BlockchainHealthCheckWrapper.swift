@@ -230,11 +230,14 @@ private func getActualNodeHeightsRange(
     nodeHeightEpsilon: Int
 ) -> ClosedRange<Int>? {
     let heights = heights.sorted()
+    let maxDifference = max(nodeHeightEpsilon - 1, .zero)
     var bestInterval: NodeHeightsInterval?
 
     for i in heights.indices {
+        // A height comes from a node and may be any number
+        let (upperBound, isOverflow) = heights[i].addingReportingOverflow(maxDifference)
         var currentInterval = NodeHeightsInterval(
-            range: heights[i]...heights[i] + nodeHeightEpsilon - 1,
+            range: heights[i]...(isOverflow ? .max : upperBound),
             count: 1
         )
 

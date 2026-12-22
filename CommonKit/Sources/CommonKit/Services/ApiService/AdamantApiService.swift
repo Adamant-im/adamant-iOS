@@ -8,38 +8,22 @@
 
 import Foundation
 
+public typealias AdamantHealthCheck = BlockchainHealthCheckWrapper<AdamantApiCore>
 
-///
-/// I need to override HealthCheckWrapped because of now we have an option to cancel the tasks
-/// and there is some situations when we are waiting for connection on the node and recursevly calling `request`
-/// function without any break condition and that is bad and unsafe. I've added a functionality of pushing the assosiated with the task `UUID`
-/// and checking it for a cancellation before doing something in the recursive function
-/// `request(waitsForConnectivity:taskId:isCancelled:_ request:)`
-///
-/// We are creating a `AdamantApiTask` without any `Task` in it to defer a `Task` execution to store it in the storage before the execution
-///
+private actor TasksStorage {
+    private var cancelActions: [UUID: @Sendable () -> Void] = .init()
 
-private final actor TasksStorage {
-    private var adamantApiTaskStorage: [UUID: CancellableTask] = [:]
-    
-    init() {}
-    
-    func getTask(id: UUID) -> CancellableTask? {
-        return adamantApiTaskStorage[id]
+    func add(id: UUID, cancelAction: @escaping @Sendable () -> Void) {
+        cancelActions[id] = cancelAction
     }
-    
-    func addTask(_ task: CancellableTask, id: UUID) {
-        adamantApiTaskStorage[id] = task
+
+    func remove(id: UUID) {
+        cancelActions[id] = nil
     }
-    
-    func removeTask(id: UUID) {
-        adamantApiTaskStorage[id] = nil
-    }
-    
+
     func cancelAll() {
-        adamantApiTaskStorage.forEach { _, task in
-            task.cancel()
-        }
+        cancelActions.values.forEach { $0() }
+        cancelActions.removeAll()
     }
 }
 
@@ -60,30 +44,22 @@ public final class AdamantApiService: @unchecked Sendable {
         waitsForConnectivity: Bool = false,
         _ request: @Sendable @escaping (APICoreProtocol, NodeOrigin) async -> ApiServiceResult<Output>
     ) async -> ApiServiceResult<Output> {
-        let taskId: UUID = .init()
-        let task = AdamantApiTask<Output>(id: taskId)
-        
-        await tasksStorage.addTask(task, id: taskId)
-        defer {
-            Task {
-                await tasksStorage.removeTask(id: taskId)
+        let task = Task { [service] in
+            let result = await service.request(
+                waitsForConnectivity: waitsForConnectivity
+            ) { admApiCore, origin in
+                await request(admApiCore.apiCore, origin)
             }
+
+            guard case .failure = result, Task.isCancelled else { return result }
+            return .failure(.requestCancelled)
         }
-        
-        task.startTask(
-            Task {
-                return await service.request(
-                    waitsForConnectivity: waitsForConnectivity,
-                    taskId: taskId,
-                    isCancelled: {
-                        return await tasksStorage.getTask(id: taskId)?.isCancelled ?? true
-                    }
-                ) { admApiCore, origin in
-                    return await request(admApiCore.apiCore, origin)
-                }
-            }
-        )
-        return await task.value
+
+        let id = UUID()
+        await tasksStorage.add(id: id) { task.cancel() }
+        let result = await task.value
+        await tasksStorage.remove(id: id)
+        return result
     }
 
     public func cancelCurrentTasks() async {
@@ -99,50 +75,4 @@ extension AdamantApiService: AdamantApiServiceProtocol {
     public var nodesInfo: NodesListInfo { service.nodesInfo }
 
     public func healthCheck() { service.healthCheck() }
-}
-
-public final class AdamantHealthCheck: BlockchainHealthCheckWrapper<AdamantApiCore> {
-    func request<Output>(
-        waitsForConnectivity: Bool,
-        taskId: UUID,
-        isCancelled: () async -> Bool,
-        _ requestAction: (AdamantApiCore, NodeOrigin) async -> Result<Output, AdamantApiCore.Error>
-    ) async -> Result<Output, AdamantApiCore.Error> {
-        var usedNodesIds: Set<UUID> = .init()
-        var lastConnectionError: Error?
-        
-        /// Check the cancellation of the task from the outside
-        guard await !isCancelled() else {
-            return .failure(.requestCancelled)
-        }
-
-        while true {
-            let node = await nodesForRequest(waitsForConnectivity: waitsForConnectivity)
-                .first { !usedNodesIds.contains($0.id) }
-
-            guard let node else { break }
-            usedNodesIds.insert(node.id)
-            let response = await requestAction(service, node.preferredOrigin)
-
-            switch response {
-            case .success:
-                return response
-            case let .failure(error):
-                guard error.isNetworkError else { return response }
-                lastConnectionError = error
-            }
-        }
-        
-        healthCheck()
-
-        lastConnectionError =
-            lastConnectionError
-            ?? (nodes.contains { $0.isEnabled }
-                ? ApiServiceError.noNetworkError
-                : ApiServiceError.noEndpointsError(nodeGroupName: name))
-        
-        return await waitsForConnectivity
-        ? request(waitsForConnectivity: waitsForConnectivity, taskId: taskId, isCancelled: isCancelled, requestAction)
-        : .failure(lastConnectionError as? AdamantApiCore.Error ?? .noEndpointsAvailable(nodeGroupName: name))
-    }
 }
