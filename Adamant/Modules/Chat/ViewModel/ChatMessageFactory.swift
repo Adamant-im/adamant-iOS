@@ -29,10 +29,7 @@ struct ChatMessageFactory: Sendable {
         customElements: [
             MarkdownSimpleAdm(),
             MarkdownLinkAdm(),
-            MarkdownAdvancedAdm(
-                font: .adamantChatDefault,
-                color: .adamant.active
-            ),
+            MarkdownAdvancedAdm(font: .adamantChatDefault),
             MarkdownCodeAdamant(
                 font: .adamantCodeDefault,
                 textHighlightColor: .adamant.codeBlockText,
@@ -58,10 +55,7 @@ struct ChatMessageFactory: Sendable {
         customElements: [
             MarkdownSimpleAdm(),
             MarkdownLinkAdm(),
-            MarkdownAdvancedAdm(
-                font: .adamantChatDefault,
-                color: .adamant.active
-            ),
+            MarkdownAdvancedAdm(font: .adamantChatDefault),
             MarkdownFileRaw(emoji: "📸", font: .adamantChatFileRawDefault),
             MarkdownFileRaw(emoji: "📄", font: .adamantChatFileRawDefault)
         ]
@@ -219,7 +213,7 @@ extension ChatMessageFactory {
 
         let replyMessage = makeAttributed(replyMessageRaw)
         let decodedMessage = transaction.getRichValue(for: RichContentKeys.reply.decodedReplyMessage) ?? "..."
-        let decodedMessageMarkDown = FilePresentationHelper.getFilePresentationText(from: decodedMessage, parsedWith: Self.markdownReplyParser, resolveLinkColor: true)
+        let decodedMessageMarkDown = FilePresentationHelper.getFilePresentationText(from: decodedMessage.limited(length: MessageDisplayLimits.previewLength), parsedWith: Self.markdownReplyParser, resolveLinkColor: true)
         let decodedAttributedMessage = MessageProcessHelper.process(attributedText: decodedMessageMarkDown)
         let reactions = transaction.richContent?[RichContentKeys.react.reactions] as? Set<Reaction>
 
@@ -261,7 +255,7 @@ extension ChatMessageFactory {
         let id = transaction.chatMessageId ?? ""
 
         let decodedMessage = transaction.getRichValue(for: RichContentKeys.reply.decodedReplyMessage) ?? "..."
-        let decodedMessageMarkDown = Self.markdownReplyParser.parse(decodedMessage).resolveLinkColor()
+        let decodedMessageMarkDown = Self.markdownReplyParser.parsePreview(decodedMessage).resolveLinkColor()
         let replyId = transaction.getRichValue(for: RichContentKeys.reply.replyToId) ?? ""
         let reactions = transaction.richContent?[RichContentKeys.react.reactions] as? Set<Reaction>
 
@@ -406,7 +400,7 @@ extension ChatMessageFactory {
         let decoded = transaction.getRichValue(for: RichContentKeys.reply.decodedReplyMessage) ?? "..."
         return FilePresentationHelper
             .getFilePresentationText(
-                from: decoded,
+                from: decoded.limited(length: MessageDisplayLimits.previewLength),
                 parsedWith: Self.markdownReplyParser,
                 resolveLinkColor: true
             )
@@ -444,7 +438,7 @@ extension ChatMessageFactory {
         let id = transaction.chatMessageId ?? ""
 
         let decodedMessage = transaction.decodedReplyMessage ?? "..."
-        let decodedMessageMarkDown = Self.markdownReplyParser.parse(decodedMessage).resolveLinkColor()
+        let decodedMessageMarkDown = Self.markdownReplyParser.parsePreview(decodedMessage).resolveLinkColor()
         let replyId = transaction.replyToId ?? ""
         let reactions = transaction.reactions
 
@@ -621,15 +615,17 @@ private extension FilePresentationHelper {
         guard let parser = parser else {
             return NSMutableAttributedString(string: string)
         }
-        
+
+        // Parts are limited too, but the prefix is searched in the whole text
+        let string = string.limited(length: MessageDisplayLimits.length)
         var (emojiPrefix, markdownBody) = extractEmojiPrefixAndBody(from: string)
         
         if !emojiPrefix.isEmpty, !markdownBody.isEmpty, !markdownBody.hasPrefix(" ") {
             markdownBody = " " + markdownBody
         }
 
-        var parsedEmodji = parser.parse(emojiPrefix)
-        var parsedComment = parser.parse(markdownBody)
+        var parsedEmodji = parser.parseMessage(emojiPrefix)
+        var parsedComment = parser.parseMessage(markdownBody)
         
         if resolveLinkColor {
             parsedEmodji = parsedEmodji.resolveLinkColor()

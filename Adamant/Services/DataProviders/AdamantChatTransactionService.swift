@@ -19,7 +19,6 @@ actor AdamantChatTransactionService: ChatTransactionService {
     private let adamantCore: AdamantCore
     private let walletServiceCompose: WalletServiceCompose
 
-    private let markdownParser = MarkdownParser(font: UIFont.systemFont(ofSize: UIFont.systemFontSize))
 
     private lazy var queue: OperationQueue = {
         let queue = OperationQueue()
@@ -134,10 +133,6 @@ actor AdamantChatTransactionService: ChatTransactionService {
                         let trs = MessageTransaction(entity: MessageTransaction.entity(), insertInto: context)
                         trs.message = decodedMessage
                         chatTransaction = trs
-
-                        let markdown = markdownParser.parse(decodedMessage)
-
-                        trs.isMarkdown = markdown.length != decodedMessage.count
                     }
 
                 // MARK: Rich message

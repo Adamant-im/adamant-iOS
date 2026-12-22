@@ -18,8 +18,8 @@ public class FilePresentationHelper {
     ) -> NSMutableAttributedString {
         let prefix = getFilePrefix(mediaFilesCount: mediaFilesCount, otherFilesCount: otherFilesCount)
         
-        var parsedEmodji = parser?.parse(prefix)        
-        var parsedComment = parser?.parse(comment)
+        var parsedEmodji = parser?.parsePreview(prefix)
+        var parsedComment = parser?.parsePreview(comment)
         
         if resolveLinkColor {
             parsedEmodji = (parsedEmodji ?? NSAttributedString()).resolveLinkColor()
@@ -44,8 +44,8 @@ public class FilePresentationHelper {
         let emodji = getFilePrefix(richContent)
         let comment = getText(from: richContent)
         
-        var parsedEmodji = parser?.parse(emodji)        
-        var parsedComment = parser?.parse(comment)
+        var parsedEmodji = parser?.parsePreview(emodji)
+        var parsedComment = parser?.parsePreview(comment)
         
         if resolveLinkColor {
             parsedEmodji = (parsedEmodji ?? NSAttributedString()).resolveLinkColor()

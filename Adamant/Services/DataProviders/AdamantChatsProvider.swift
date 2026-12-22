@@ -68,7 +68,6 @@ actor AdamantChatsProvider: ChatsProvider {
         }
     }
 
-    private let markdownParser = MarkdownParser(font: UIFont.systemFont(ofSize: UIFont.systemFontSize))
 
     private var previousAppState: UIApplication.State?
 

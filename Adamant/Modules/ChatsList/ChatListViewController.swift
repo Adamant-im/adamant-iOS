@@ -99,10 +99,7 @@ final class ChatListViewController: KeyboardObservingViewController {
             customElements: [
                 MarkdownSimpleAdm(),
                 MarkdownLinkAdm(),
-                MarkdownAdvancedAdm(
-                    font: .adamantChatDefault,
-                    color: .adamant.active
-                ),
+                MarkdownAdvancedAdm(font: .adamantChatDefault),
                 MarkdownCodeAdamant(
                     font: .adamantCodeDefault,
                     textHighlightColor: .adamant.codeBlockText,
@@ -1039,10 +1036,10 @@ extension ChatListViewController {
     private func shortDescription(for transaction: ChatTransaction) -> NSAttributedString? {
         switch transaction {
             case let message as MessageTransaction:
-                guard var text = message.message else {
+                guard let text = message.message else {
                     return nil
                 }
-                var attributedText = markdownParser.parse(text).resolveLinkColor()
+                var attributedText = markdownParser.parsePreview(text).resolveLinkColor()
                 attributedText = MessageProcessHelper.process(attributedText: attributedText)
                 
                 if message.isOutgoing {
@@ -1056,7 +1053,7 @@ extension ChatListViewController {
                 if let admService = walletServiceCompose.getWallet(
                     by: AdmWalletService.richMessageType
                 )?.core as? AdmWalletService {
-                    return markdownParser.parse(admService.shortDescription(for: transfer))
+                    return markdownParser.parsePreview(admService.shortDescription(for: transfer))
                 }
                 
                 return nil
@@ -1110,7 +1107,7 @@ extension ChatListViewController {
                 }
                 
                 if let serialized = richMessage.serializedMessage() {
-                    return NSAttributedString(string: serialized)
+                    return NSAttributedString(string: serialized.limited(length: MessageDisplayLimits.previewLength))
                 }
                 
                 return nil
@@ -1124,7 +1121,7 @@ extension ChatListViewController {
         var descriptionParts: [NSAttributedString] = []
         
         if let preservedMessage = chatPreservation.getPreservedMessageFor(address: address) {
-            var attributedText = markdownParser.parse(preservedMessage).resolveLinkColor()
+            var attributedText = markdownParser.parsePreview(preservedMessage).resolveLinkColor()
             attributedText = MessageProcessHelper.process(attributedText: attributedText)
             descriptionParts.append(attributedText)
         }
@@ -1183,7 +1180,7 @@ extension ChatListViewController {
         let extraSpace = isOutgoing ? "  " : ""
         let imageString = NSAttributedString(attachment: replyImageAttachment)
         
-        let markDownText = markdownParser.parse("\(text)").resolveLinkColor()
+        let markDownText = markdownParser.parsePreview(text).resolveLinkColor()
         markDownText.insert(NSAttributedString(string: extraSpace), at: 0)
         
         let fullString = NSMutableAttributedString(string: prefix)

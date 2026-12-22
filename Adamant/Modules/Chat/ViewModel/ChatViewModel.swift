@@ -22,7 +22,6 @@ final class ChatViewModel: NSObject {
     // MARK: Dependencies
 
     private let chatsProvider: ChatsProvider
-    private let markdownParser: MarkdownParser
     private let transfersProvider: TransfersProvider
     private let chatMessagesListFactory: ChatMessagesListFactory
     private let addressBookService: AddressBookService
@@ -172,7 +171,6 @@ final class ChatViewModel: NSObject {
 
     init(
         chatsProvider: ChatsProvider,
-        markdownParser: MarkdownParser,
         transfersProvider: TransfersProvider,
         chatMessagesListFactory: ChatMessagesListFactory,
         addressBookService: AddressBookService,
@@ -196,7 +194,6 @@ final class ChatViewModel: NSObject {
         vibroService: VibroService
     ) {
         self.chatsProvider = chatsProvider
-        self.markdownParser = markdownParser
         self.transfersProvider = transfersProvider
         self.chatMessagesListFactory = chatMessagesListFactory
         self.addressBookService = addressBookService
@@ -359,10 +356,7 @@ final class ChatViewModel: NSObject {
                     )
                 )
             } else {
-                message =
-                    markdownParser.parse(text).length == text.count
-                    ? .text(text)
-                    : .markdownText(text)
+                message = .text(text)
             }
 
             guard await validateSendingMessage(message: message) else { return }

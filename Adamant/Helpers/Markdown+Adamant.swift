@@ -10,183 +10,126 @@ import CommonKit
 import MarkdownKit
 import UIKit
 
-// MARK: Detect simple ADM address
-// - ex: U3716604363012166999
-final class MarkdownSimpleAdm: MarkdownElement {
-    private static let regex = "U([0-9]{6,20})"
+// Regular expressions work with texts from other people. Avoid nested quantifiers:
+// the search time may double with every character of a crafted text.
 
+/// Replaces a match with a link
+protocol MarkdownAdmLink: MarkdownElement {
+    static var expression: NSRegularExpression { get }
+
+    func makeLink(
+        _ match: NSTextCheckingResult,
+        text: NSAttributedString
+    ) -> (text: NSMutableAttributedString, url: URL)?
+}
+
+extension MarkdownAdmLink {
     var regex: String {
-        return MarkdownSimpleAdm.regex
+        Self.expression.pattern
     }
 
     func regularExpression() throws -> NSRegularExpression {
-        return try NSRegularExpression(pattern: regex, options: .dotMatchesLineSeparators)
+        Self.expression
     }
 
     func match(_ match: NSTextCheckingResult, attributedString: NSMutableAttributedString) {
-        let attributesColor: [NSAttributedString.Key: Any] = [
-            NSAttributedString.Key.foregroundColor: UIColor.adamant.active,
-            NSAttributedString.Key.underlineStyle: 0,
-            NSAttributedString.Key.underlineColor: UIColor.clear
-        ]
+        guard let (text, url) = makeLink(match, text: attributedString) else { return }
 
-        let nsString = (attributedString.string as NSString)
-        let address = nsString.substring(with: match.range)
-        guard let url = URL(string: "adm:\(address)") else { return }
-        attributedString.addAttribute(.link, value: url, range: match.range)
-        attributedString.addAttributes(attributesColor, range: match.range)
+        text.addAttributes(
+            [
+                .link: url,
+                .foregroundColor: UIColor.adamant.active,
+                .underlineStyle: 0,
+                .underlineColor: UIColor.clear
+            ],
+            range: NSRange(location: .zero, length: text.length)
+        )
+
+        attributedString.replaceCharacters(in: match.range, with: text)
+    }
+}
+
+// MARK: Detect simple ADM address
+// - ex: U3716604363012166999
+final class MarkdownSimpleAdm: MarkdownAdmLink {
+    static let expression = makeExpression("U[0-9]{6,20}")
+
+    func makeLink(
+        _ match: NSTextCheckingResult,
+        text: NSAttributedString
+    ) -> (text: NSMutableAttributedString, url: URL)? {
+        let address = NSMutableAttributedString(attributedString: text.attributedSubstring(from: match.range))
+        return URL(string: "adm:\(address.string)").map { (address, $0) }
     }
 }
 
 // MARK: Detect advanced ADM address
 // - ex: [Джону Doe](adm:U9821606738809290000?label=John+Doe&message=Just+say+hello)
-final class MarkdownAdvancedAdm: MarkdownLink {
-    private static let regex = "\\[[^\\(]*\\]\\(adm:[^\\s]+\\)"
-    private static let onlyLinkRegex = "\\(adm:[^\\s]+\\)"
-    private static let onlyAddressRegex = "U([0-9]{6,20})"
+final class MarkdownAdvancedAdm: MarkdownAdmLink {
+    static let expression = makeExpression(#"\[([^\[\(]{0,200})\]\((adm:(U[0-9]{6,20})[^\s\)]{0,2000})\)"#)
 
-    override var regex: String {
-        return MarkdownAdvancedAdm.regex
+    private let font: UIFont
+
+    init(font: UIFont) {
+        self.font = font
     }
 
-    var attributes: [NSAttributedString.Key: AnyObject] {
-        var attributes = [NSAttributedString.Key: AnyObject]()
-        if let font = font {
-            attributes[NSAttributedString.Key.font] = font
-        }
-        if let color = color {
-            attributes[NSAttributedString.Key.foregroundColor] = color
-        }
-        attributes[NSAttributedString.Key.underlineStyle] = 0 as AnyObject
-        attributes[NSAttributedString.Key.underlineColor] = UIColor.clear
-        return attributes
-    }
-
-    override func match(_ match: NSTextCheckingResult, attributedString: NSMutableAttributedString) {
-        let nsString = (attributedString.string as NSString)
-        let urlString = nsString.substring(with: match.range)
-
-        guard let onlyLinkRegex = try? NSRegularExpression(pattern: MarkdownAdvancedAdm.onlyLinkRegex, options: .dotMatchesLineSeparators),
-            let onlyAddressRegex = try? NSRegularExpression(pattern: MarkdownAdvancedAdm.onlyAddressRegex, options: .dotMatchesLineSeparators)
-        else {
-            return
-        }
+    func makeLink(
+        _ match: NSTextCheckingResult,
+        text: NSAttributedString
+    ) -> (text: NSMutableAttributedString, url: URL)? {
+        let label = NSMutableAttributedString(attributedString: text.attributedSubstring(from: match.range(at: 1)))
+        let link = text.attributedSubstring(from: match.range(at: 2)).string
+        let address = text.attributedSubstring(from: match.range(at: 3)).string
 
         guard
-            let linkMatch = onlyLinkRegex.firstMatch(
-                in: urlString,
-                options: .withoutAnchoringBounds,
-                range: NSRange(
-                    location: 0,
-                    length: urlString.count
-                )
-            ),
-            let addressMatch = onlyAddressRegex.firstMatch(
-                in: urlString,
-                options: .withoutAnchoringBounds,
-                range: NSRange(
-                    location: 0,
-                    length: urlString.count
-                )
-            )
-        else {
-            return
-        }
+            let url = URL(string: link)
+                ?? link.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed).flatMap(URL.init)
+        else { return nil }
 
-        let urlLinkAbsoluteStart = match.range.location
-        let linkURLString =
-            nsString
-            .substring(with: NSRange(location: urlLinkAbsoluteStart + linkMatch.range.location + 1, length: linkMatch.range.length - 2))
-        let addressString =
-            nsString
-            .substring(with: NSRange(location: urlLinkAbsoluteStart + addressMatch.range.location, length: addressMatch.range.length))
-
-        let nameString =
-            nsString
-            .substring(with: NSRange(location: match.range.location, length: 2))
-        let separator = nameString != "[]" ? ":" : ""
-
-        // deleting trailing markdown
-        let trailingMarkdownRange = NSRange(location: urlLinkAbsoluteStart + linkMatch.range.location - 1, length: linkMatch.range.length + 1)
-        attributedString.deleteCharacters(in: trailingMarkdownRange)
-
-        // deleting leading markdown
-        let leadingMarkdownRange = NSRange(location: match.range.location, length: 1)
-        attributedString.deleteCharacters(in: leadingMarkdownRange)
-
-        // insert address
-        attributedString.insert(NSAttributedString(string: "\(separator)\(addressString)"), at: urlLinkAbsoluteStart + linkMatch.range.location - 2)
-
-        let formatRange = NSRange(
-            location: match.range.location,
-            length: (linkMatch.range.location - 2) + addressString.count + separator.count
-        )
-
-        formatText(attributedString, range: formatRange, link: linkURLString)
-        addAttributes(attributedString, range: formatRange, link: linkURLString)
-    }
-
-    override func addAttributes(_ attributedString: NSMutableAttributedString, range: NSRange, link: String) {
-        attributedString.addAttributes(attributes, range: range)
+        label.append(.init(string: label.length == .zero ? address : ":\(address)"))
+        label.addAttribute(.font, value: font, range: NSRange(location: .zero, length: label.length))
+        return (label, url)
     }
 }
 
 // MARK: Detect link ADM address
 // - ex: https://anydomainOrIP?address=U9821606738809290000&label=John+Doe
-final class MarkdownLinkAdm: MarkdownLink {
-    private static let regex =
-        "(?i)\\b((?:https?://|www\\d{0,3}[.]|[a-z0-9.\\-]+[.][a-z]{2,4}/)(?:[^\\s()<>]+(\\?address=U([0-9]{6,20}))[^\\s()<>]+)+(?:\\(([^\\s()<>]+|(\\([^\\s()<>]+\\)))*\\)|[^\\s`!()\\[\\]{};:'\".,<>?«»“”‘’]))"
+final class MarkdownLinkAdm: MarkdownAdmLink {
+    static let expression = makeExpression(
+        #"(?i)\b(?:https?://|www\d{0,3}[.]|[a-z0-9.\-]{1,253}[.][a-z]{2,4}/)"#
+            + #"[^\s()<>]{0,2000}?\?address=U[0-9]{6,20}"#
+            + #"(?:[^\s()<>]{0,2000}[^\s`!()\[\]{};:'".,<>?«»“”‘’])?"#
+    )
 
-    override var regex: String {
-        return MarkdownLinkAdm.regex
-    }
+    func makeLink(
+        _ match: NSTextCheckingResult,
+        text: NSAttributedString
+    ) -> (text: NSMutableAttributedString, url: URL)? {
+        guard
+            let adm = text.attributedSubstring(from: match.range).string.getAdamantAddress(),
+            var components = URLComponents(string: "adm:\(adm.address)")
+        else { return nil }
 
-    var attributes: [NSAttributedString.Key: AnyObject] {
-        var attributes = [NSAttributedString.Key: AnyObject]()
-        if let font = font {
-            attributes[NSAttributedString.Key.font] = font
-        }
-        if let color = color {
-            attributes[NSAttributedString.Key.foregroundColor] = color
-        }
-        attributes[NSAttributedString.Key.underlineStyle] = 0 as AnyObject
-        attributes[NSAttributedString.Key.underlineColor] = UIColor.clear
-        return attributes
-    }
+        components.queryItems = [
+            adm.name.map { URLQueryItem(name: "label", value: $0) },
+            adm.message.map { URLQueryItem(name: "message", value: $0) }
+        ].compactMap { $0 }
 
-    override func match(_ match: NSTextCheckingResult, attributedString: NSMutableAttributedString) {
-        let nsString = (attributedString.string as NSString)
-        let urlString = nsString.substring(with: match.range)
-
-        guard let adm = urlString.getAdamantAddress(),
-            var urlComponents = URLComponents(string: "adm:\(adm.address)")
-        else {
-            return
-        }
-
-        var queryItems: [URLQueryItem] = []
-        if let name = adm.name {
-            queryItems.append(URLQueryItem(name: "label", value: name))
-        }
-        if let message = adm.message {
-            queryItems.append(URLQueryItem(name: "message", value: message))
-        }
-        urlComponents.queryItems = queryItems
-        guard let url = urlComponents.url else { return }
-
-        // replace url with adm address
-        attributedString.replaceCharacters(in: match.range, with: adm.address)
-
-        let formatRange = NSRange(
-            location: match.range.location,
-            length: adm.address.count
+        let address = NSMutableAttributedString(
+            string: adm.address,
+            attributes: text.attributes(at: match.range.location, effectiveRange: nil)
         )
-        formatText(attributedString, range: formatRange, link: url.absoluteString)
-        addAttributes(attributedString, range: formatRange, link: url.absoluteString)
-    }
 
-    override func addAttributes(_ attributedString: NSMutableAttributedString, range: NSRange, link: String) {
-        attributedString.addAttributes(attributes, range: range)
+        return components.url.map { (address, $0) }
+    }
+}
+
+private func makeExpression(_ pattern: String) -> NSRegularExpression {
+    do {
+        return try NSRegularExpression(pattern: pattern, options: .dotMatchesLineSeparators)
+    } catch {
+        preconditionFailure("Wrong regular expression: \(pattern)")
     }
 }
 
@@ -231,8 +174,10 @@ final class MarkdownCodeAdamant: MarkdownCommonElement {
         }
         font.flatMap { codeAttributes[NSAttributedString.Key.font] = $0 }
 
-        let updatedRange = (attributedString.string as NSString).range(of: matchString)
-        attributedString.addAttributes(codeAttributes, range: NSRange(location: range.location, length: updatedRange.length))
+        attributedString.addAttributes(
+            codeAttributes,
+            range: NSRange(location: range.location, length: matchString.utf16.count)
+        )
     }
 
     func match(_ match: NSTextCheckingResult, attributedString: NSMutableAttributedString) {
