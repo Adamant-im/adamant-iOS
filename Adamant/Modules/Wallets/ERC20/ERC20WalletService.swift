@@ -461,7 +461,7 @@ extension ERC20WalletService: SwinjectDependentService {
 extension ERC20WalletService {
     func getTransaction(by hash: String, waitsForConnectivity: Bool) async throws -> EthTransaction {
         let sender = wallet?.address
-        let details: Web3Core.TransactionDetails? = try? await erc20ApiService.requestWeb3(waitsForConnectivity: waitsForConnectivity) { web3 in
+        let details = try await erc20ApiService.requestWeb3(waitsForConnectivity: waitsForConnectivity) { web3 in
             try await web3.eth.transactionDetails(hash)
         }.get()
 
@@ -469,13 +469,10 @@ extension ERC20WalletService {
             try await web3.eth.transactionReceipt(hash)
         }.get()
 
-        guard let tx = details?.transaction else {
-            throw WalletServiceError.remoteServiceError(message: "Transaction details are required to construct transaction.")
-        }
-
+        let tx = details.transaction
         let isOutgoing: Bool = {
             guard let sender = sender else { return false }
-            return details?.transaction.sender?.address == sender
+            return tx.sender?.address == sender
         }()
 
         let timestamp: Date? = await {
@@ -489,12 +486,13 @@ extension ERC20WalletService {
         }()
 
         let confirmations: String? = await {
-            guard let blockNumber = details?.blockNumber else { return nil }
+            guard let blockNumber = details.blockNumber else { return nil }
             do {
                 let currentBlock = try await erc20ApiService.requestWeb3(waitsForConnectivity: waitsForConnectivity) { web3 in
                     try await web3.eth.blockNumber()
                 }.get()
-                return String(currentBlock - blockNumber)
+                // Another node may be a few blocks behind
+                return String(currentBlock > blockNumber ? currentBlock - blockNumber : 0)
             } catch {
                 return nil
             }
@@ -504,7 +502,7 @@ extension ERC20WalletService {
             date: timestamp,
             gasUsed: receipt?.gasUsed,
             gasPrice: receipt?.effectiveGasPrice,
-            blockNumber: details?.blockNumber.map { String($0) },
+            blockNumber: details.blockNumber.map { String($0) },
             confirmations: confirmations,
             receiptStatus: receipt?.status ?? .notYetProcessed,
             isOutgoing: isOutgoing,
@@ -551,7 +549,7 @@ extension ERC20WalletService {
 
 #if DEBUG
     extension ERC20WalletService {
-        @available(*, deprecated, message: "For testing purposes only")
+        /// For tests only
         func setWalletForTests(_ wallet: EthWallet?) {
             self.ethWallet = wallet
         }

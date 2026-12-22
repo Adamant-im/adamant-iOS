@@ -599,7 +599,7 @@ extension EthWalletService {
 
 #if DEBUG
     extension EthWalletService {
-        @available(*, deprecated, message: "For testing purposes only")
+        /// For tests only
         func setWalletForTests(_ wallet: EthWallet?) {
             self.ethWallet = wallet
         }
@@ -664,79 +664,59 @@ extension EthWalletService {
             isOutgoing = false
         }
 
-        // MARK: 2. Transaction receipt
-        do {
-            let receipt = try await ethApiService.requestWeb3(waitsForConnectivity: false) { web3 in
-                try await web3.eth.transactionReceipt(hash)
-            }.get()
+        // MARK: 2. A transaction that isn't in a block yet has no receipt
+        guard let blockNumber = details.blockNumber else {
+            return details.transaction.asEthTransaction(
+                date: nil,
+                gasUsed: nil,
+                gasPrice: nil,
+                blockNumber: nil,
+                confirmations: nil,
+                receiptStatus: .notYetProcessed,
+                isOutgoing: isOutgoing,
+                hash: details.transaction.txHash ?? hash
+            )
+        }
 
-            // MARK: 3. Check if transaction is delivered
-            guard receipt.status == .ok,
-                let blockNumber = details.blockNumber
-            else {
-                let transaction = details.transaction.asEthTransaction(
-                    date: nil,
-                    gasUsed: receipt.gasUsed,
-                    gasPrice: receipt.effectiveGasPrice,
-                    blockNumber: nil,
-                    confirmations: nil,
-                    receiptStatus: receipt.status,
-                    isOutgoing: isOutgoing
-                )
-                return transaction
-            }
+        // MARK: 3. Transaction receipt
+        let receipt = try await ethApiService.requestWeb3(waitsForConnectivity: false) { web3 in
+            try await web3.eth.transactionReceipt(hash)
+        }.get()
 
-            // MARK: 4. Block timestamp & confirmations
-            let currentBlock = try await ethApiService.requestWeb3(waitsForConnectivity: false) { web3 in
-                try await web3.eth.blockNumber()
-            }.get()
-
-            let timestamp: Date? = await {
-                let blockHex = "0x" + String(receipt.blockNumber, radix: 16)
-                do {
-                    return try await ethApiService.fetchBlockTimestamp(blockNumberHex: blockHex)
-                } catch {
-                    return nil
-                }
-            }()
-
-            let confirmations = currentBlock - blockNumber
-
-            let transaction = details.transaction.asEthTransaction(
-                date: timestamp,
+        // MARK: 4. Check if transaction is delivered
+        guard receipt.status == .ok else {
+            return details.transaction.asEthTransaction(
+                date: nil,
                 gasUsed: receipt.gasUsed,
                 gasPrice: receipt.effectiveGasPrice,
-                blockNumber: String(blockNumber),
-                confirmations: String(confirmations),
+                blockNumber: nil,
+                confirmations: nil,
                 receiptStatus: receipt.status,
-                isOutgoing: isOutgoing,
-                hash: details.transaction.txHash
+                isOutgoing: isOutgoing
             )
-
-            return transaction
-        } catch let error as Web3Error {
-            switch error {
-            // Transaction not delivired yet
-            case .inputError, .nodeError:
-                let transaction = details.transaction.asEthTransaction(
-                    date: nil,
-                    gasUsed: nil,
-                    gasPrice: nil,
-                    blockNumber: nil,
-                    confirmations: nil,
-                    receiptStatus: TransactionReceipt.TXStatus.notYetProcessed,
-                    isOutgoing: isOutgoing
-                )
-                return transaction
-
-            default:
-                throw error
-            }
-        } catch _ as URLError {
-            throw WalletServiceError.networkError
-        } catch {
-            throw error
         }
+
+        // MARK: 5. Block timestamp & confirmations
+        let currentBlock = try await ethApiService.requestWeb3(waitsForConnectivity: false) { web3 in
+            try await web3.eth.blockNumber()
+        }.get()
+
+        let blockHex = "0x" + String(receipt.blockNumber, radix: 16)
+        let timestamp = try? await ethApiService.fetchBlockTimestamp(blockNumberHex: blockHex)
+
+        // Another node may be a few blocks behind
+        let confirmations = currentBlock > blockNumber ? currentBlock - blockNumber : 0
+
+        return details.transaction.asEthTransaction(
+            date: timestamp,
+            gasUsed: receipt.gasUsed,
+            gasPrice: receipt.effectiveGasPrice,
+            blockNumber: String(blockNumber),
+            confirmations: String(confirmations),
+            receiptStatus: receipt.status,
+            isOutgoing: isOutgoing,
+            hash: details.transaction.txHash
+        )
     }
 
     func getTransactionsHistory(

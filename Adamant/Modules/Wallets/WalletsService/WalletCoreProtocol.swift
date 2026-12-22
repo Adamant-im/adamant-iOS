@@ -65,7 +65,7 @@ extension WalletServiceError: RichError {
                 tokenName
             )
 
-        case .remoteServiceError(let message, let error):
+        case .remoteServiceError(let message, _):
             return String.adamant.sharedErrors.remoteServerError(message: message)
 
         case .apiError(let error):
@@ -191,7 +191,7 @@ extension ChatsProviderError {
         case .networkError:
             return .networkError
 
-        case .serverError(let e as ApiServiceError):
+        case .serverError(.unknown(let e as ApiServiceError)):
             return .apiError(e)
 
         case .serverError(let e):
