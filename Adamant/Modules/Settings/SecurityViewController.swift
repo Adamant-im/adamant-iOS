@@ -209,7 +209,7 @@ final class SecurityViewController: FormViewController {
         }
 
         // Section
-        let notificationsSection = Section(Sections.notifications.localized) {
+        let notificationsSection = Section(Sections.notifications.localized) { [weak self] in
             $0.tag = Sections.notifications.tag
             $0.hidden = Condition.function(
                 [],
@@ -260,7 +260,7 @@ final class SecurityViewController: FormViewController {
             self?.present(safari, animated: true, completion: nil)
         }
 
-        let ansSection = Section(Sections.aboutNotificationTypes.localized) {
+        let ansSection = Section(Sections.aboutNotificationTypes.localized) { [weak self] in
             $0.tag = Sections.aboutNotificationTypes.tag
             $0.hidden = Condition.function(
                 [],

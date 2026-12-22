@@ -48,8 +48,8 @@ extension AccountViewController {
         }
 
         let reason = enabled ? String.adamant.security.biometryOnReason : String.adamant.security.biometryOffReason
-        localAuth.authorizeUser(reason: reason) { result in
-            Task { @MainActor [weak self] in
+        localAuth.authorizeUser(reason: reason) { [weak self] result in
+            Task { @MainActor in
                 switch result {
                 case .success:
                     self?.dialogService.showSuccess(withMessage: String.adamant.alert.done)

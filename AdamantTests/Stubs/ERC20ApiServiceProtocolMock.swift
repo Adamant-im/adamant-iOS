@@ -13,7 +13,7 @@ import web3swift
 
 @testable import Adamant
 
-final class ERC20ApiServiceProtocolMock: ERC20ApiServiceProtocol {
+final class ERC20ApiServiceProtocolMock: ERC20ApiServiceProtocol, @unchecked Sendable {
 
     var keystoreManager: KeystoreManager?
     var api: EthApiCore!
@@ -55,6 +55,10 @@ final class ERC20ApiServiceProtocolMock: ERC20ApiServiceProtocol {
 
     func setKeystoreManager(_ keystoreManager: KeystoreManager) async {
         await api.setKeystoreManager(keystoreManager)
+    }
+
+    func fetchBlockTimestamp(blockNumberHex: String) async throws -> Date {
+        fatalError("\(#file).\(#function) is not implemented")
     }
 
     var nodesInfo: CommonKit.NodesListInfo {

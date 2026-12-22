@@ -10,7 +10,7 @@ import Combine
 
 extension AsyncSequence where Self: Sendable {
     public func sink(
-        receiveValue: @escaping @Sendable (Element) async -> Void,
+        receiveValue: @escaping @isolated(any) @Sendable (Element) async -> Void,
         receiveCompletion: @escaping @Sendable (Error?) async -> Void = { _ in }
     ) -> AnyCancellable {
         Task {

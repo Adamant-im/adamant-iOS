@@ -779,7 +779,7 @@ class TransactionDetailsViewControllerBase: FormViewController {
 
         // MARK: Inconsistent Reason
 
-        let inconsistentReasonSection = Section(Sections.inconsistentReason.localized) {
+        let inconsistentReasonSection = Section(Sections.inconsistentReason.localized) { [weak self] in
             $0.tag = Sections.inconsistentReason.tag
             $0.hidden = Condition.function(
                 [],
@@ -814,7 +814,7 @@ class TransactionDetailsViewControllerBase: FormViewController {
 
         // MARK: Actions section
 
-        let actionsSection = Section(Sections.actions.localized) {
+        let actionsSection = Section(Sections.actions.localized) { [weak self] in
             $0.tag = Sections.actions.tag
             $0.hidden = Condition.function(
                 [],
@@ -881,10 +881,8 @@ class TransactionDetailsViewControllerBase: FormViewController {
         let currentFiat = currencyInfo.currentCurrency.rawValue
 
         Task {
-            var tickers = try await currencyInfo.getHistory(
-                for: currencySymbol,
-                date: date
-            ).get()
+            let history = await currencyInfo.getHistory(for: currencySymbol, date: date)
+            guard case .success(let tickers) = history else { return }
 
             isFiatSet = true
 
@@ -905,18 +903,10 @@ class TransactionDetailsViewControllerBase: FormViewController {
             if let feeCurrencySymbol = feeCurrencySymbol,
                 feeCurrencySymbol != currencySymbol
             {
-                tickers = try await currencyInfo.getHistory(
-                    for: feeCurrencySymbol,
-                    date: date
-                ).get()
-
+                let feeHistory = await currencyInfo.getHistory(for: feeCurrencySymbol, date: date)
                 guard
-                    let feeTicker = tickers[
-                        .init(
-                            crypto: feeCurrencySymbol,
-                            fiat: currentFiat
-                        )
-                    ]
+                    case .success(let feeTickers) = feeHistory,
+                    let feeTicker = feeTickers[.init(crypto: feeCurrencySymbol, fiat: currentFiat)]
                 else { return }
 
                 ticker = feeTicker

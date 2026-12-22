@@ -118,11 +118,11 @@ final class StorageUsageViewModel: ObservableObject {
 
 extension StorageUsageViewModel {
     fileprivate func updateCacheSize() {
-        Task.detached { [filesStorage] in
+        Task.detached { [weak self, filesStorage] in
             let size = (try? filesStorage.getCacheSize().get()) ?? .zero
 
-            Task { @MainActor [weak self] in
-                guard let self = self else { return }
+            Task { @MainActor in
+                guard let self else { return }
                 storageUsedDescription = formatSize(size)
             }
         }

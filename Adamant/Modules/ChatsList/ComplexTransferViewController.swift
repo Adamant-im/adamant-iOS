@@ -132,7 +132,6 @@ extension ComplexTransferViewController: PagingViewControllerDataSource {
 
         return DispatchQueue.onMainThreadSyncSafe {
             let service = services[index]
-            let admService = services.first { $0.core.nodeGroups.contains(.adm) }
             let vc = screensFactory.makeTransferVC(service: service)
 
             vc.delegate = self
@@ -146,7 +145,7 @@ extension ComplexTransferViewController: PagingViewControllerDataSource {
             vc.recipientIsReadonly = true
             vc.commentsEnabled = service.core.commentsEnabledForRichMessages && partner?.isDummy != true
             vc.showProgressView(animated: false)
-            
+
             Task {
                 do {
                     let walletAddress = try await service.core
@@ -171,37 +170,37 @@ extension ComplexTransferViewController: PagingViewControllerDataSource {
                     }
                 } catch let error as WalletServiceError {
                     switch error {
-                        case .walletNotInitiated:
-                            vc.showAlertView(
-                                message: error.message,
-                                animated: true,
-                                secondaryMessage: String.adamant.learnMore(),
-                                secondaryMessageURL: "https://news.adamant.im/chats-and-uninitialized-accounts-in-adamant-5035438e2fcd"
-                            )
-                        default:
-                            vc.showAlertView(
-                                message: error.message,
-                                animated: true
-                            )
+                    case .walletNotInitiated:
+                        vc.showAlertView(
+                            message: error.message,
+                            animated: true,
+                            secondaryMessage: String.adamant.learnMore(),
+                            secondaryMessageURL: "https://news.adamant.im/chats-and-uninitialized-accounts-in-adamant-5035438e2fcd"
+                        )
+                    default:
+                        vc.showAlertView(
+                            message: error.message,
+                            animated: true
+                        )
                     }
                 } catch let error as ApiServiceError {
                     switch error {
-                        case .noEndpointsAvailable(_):
-                            vc.showAlertView(
-                                message: String.localizedStringWithFormat(
-                                    .localized(
-                                        "ApiService.InternalError.NoNodesAvailable",
-                                        comment: "Wallet Services: Shared error, user has not yet initiated a specific wallet."
-                                    ),
-                                    String(services[index].core.tokenSymbol)
+                    case .noEndpointsAvailable(_):
+                        vc.showAlertView(
+                            message: String.localizedStringWithFormat(
+                                .localized(
+                                    "ApiService.InternalError.NoNodesAvailable",
+                                    comment: "Wallet Services: Shared error, user has not yet initiated a specific wallet."
                                 ),
-                                animated: true
-                            )
-                        default:
-                            vc.showAlertView(
-                                message: error.localizedDescription,
-                                animated: true
-                            )
+                                String(services[index].core.tokenSymbol)
+                            ),
+                            animated: true
+                        )
+                    default:
+                        vc.showAlertView(
+                            message: error.localizedDescription,
+                            animated: true
+                        )
                     }
                 } catch {
                     vc.showAlertView(
@@ -231,7 +230,7 @@ extension ComplexTransferViewController: PagingViewControllerDataSource {
             }) {
                 network = type(of: service).tokenNetworkSymbol
             }
-            
+
             let item = WalletCollectionViewCellModel(
                 index: index,
                 coinID: service.tokenUniqueID,
@@ -242,7 +241,7 @@ extension ComplexTransferViewController: PagingViewControllerDataSource {
                 balance: wallet.balance,
                 notificationBadgeCount: 0
             )
-            
+
             let model = AccountWalletCellState(model: item)
             return model
         }

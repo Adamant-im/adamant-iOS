@@ -11,7 +11,7 @@ import Foundation
 
 @testable import Adamant
 
-final class DashApiServiceProtocolMock: DashApiServiceProtocol {
+final class DashApiServiceProtocolMock: DashApiServiceProtocol, @unchecked Sendable {
     var api: DashApiCore!
 
     func request<Output>(

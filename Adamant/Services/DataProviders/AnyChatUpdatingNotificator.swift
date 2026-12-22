@@ -11,7 +11,7 @@ import Foundation
 
 protocol AnyChatUpdatingNotificator {
     var needToShowChatUpdateSpinnerObserver: AnyObservable<Bool> { get }
-    
+
     func updateLastUpdateTime()
     func startMonitoring()
     func stopMonitoring()
@@ -20,42 +20,42 @@ protocol AnyChatUpdatingNotificator {
 final class ChatUpdatingNotificator: AnyChatUpdatingNotificator {
     @ObservableValue private var needToShowChatUpdateSpinner: Bool = false
     private var lastUpdate: Date?
-    private var continuation: AsyncThrowingStream<Bool, Error>.Continuation?
+    private var continuation: AsyncStream<Void>.Continuation?
     private var dateOfLongAwait: Date? {
         lastUpdate?.addingTimeInterval(AppDelegate.Constants.updateChatsInterval + 3)
     }
-    
+
     var needToShowChatUpdateSpinnerObserver: AnyObservable<Bool> { $needToShowChatUpdateSpinner.eraseToAnyPublisher() }
-    
+
     init() {}
-    
+
     func updateLastUpdateTime() {
         self.lastUpdate = .init()
         needToShowChatUpdateSpinner = false
     }
-    
+
     func startMonitoring() {
         guard continuation == nil else { return }
-        let stream = AsyncThrowingStream<Bool, Error> { continuation in
+        let stream = AsyncStream<Void> { continuation in
             self.continuation = continuation
         }
-        
+
         Task {
-            for try await bool in stream {
+            for await _ in stream {
                 if let dateOfLongAwait, dateOfLongAwait <= .now {
                     needToShowChatUpdateSpinner = dateOfLongAwait <= .now
                 } else {
                     needToShowChatUpdateSpinner = false
                 }
-                
-                try await Task.sleep(interval: 0.5)
+
+                try? await Task.sleep(interval: 0.5)
                 guard !Task.isCancelled else { return }
-                self.continuation?.yield(true)
+                self.continuation?.yield()
             }
         }
-        self.continuation?.yield(true)
+        self.continuation?.yield()
     }
-    
+
     func stopMonitoring() {
         continuation?.finish()
         continuation = nil

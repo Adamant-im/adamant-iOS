@@ -19,21 +19,19 @@ struct TransactionStatusInfo {
 
 extension TransactionStatusInfo {
     init(error: Error) {
-        self.init(sentDate: nil, status: .pending, isChecked: !error.isNoAnswerFromNodes)
+        self.init(sentDate: nil, status: .pending, isChecked: !isNoAnswerFromNodes(error))
     }
 }
 
-extension Error {
-    fileprivate var isNoAnswerFromNodes: Bool {
-        switch self {
-        case WalletServiceError.networkError, WalletServiceError.requestCancelled:
-            true
-        case WalletServiceError.apiError(let error):
-            error.isNoAnswerFromNodes
-        case ApiServiceError.networkError, ApiServiceError.requestCancelled, ApiServiceError.noEndpointsAvailable:
-            true
-        default:
-            self is URLError || self is CancellationError
-        }
+private func isNoAnswerFromNodes(_ error: Error) -> Bool {
+    switch error {
+    case WalletServiceError.networkError, WalletServiceError.requestCancelled:
+        true
+    case WalletServiceError.apiError(let error):
+        isNoAnswerFromNodes(error)
+    case ApiServiceError.networkError, ApiServiceError.requestCancelled, ApiServiceError.noEndpointsAvailable:
+        true
+    default:
+        error is URLError || error is CancellationError
     }
 }

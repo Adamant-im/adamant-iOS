@@ -64,8 +64,7 @@ final class HealthCheckTests: XCTestCase {
 
         let isFinished = expectation(description: "The request is finished")
         Task {
-            let result = await task.value
-            XCTAssertThrowsError(try result.get())
+            if case .success = await task.value { XCTFail("The request must be cancelled") }
             isFinished.fulfill()
         }
 

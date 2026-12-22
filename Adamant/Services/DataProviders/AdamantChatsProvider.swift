@@ -871,7 +871,7 @@ extension AdamantChatsProvider {
             )
         }
 
-        let transaction = try await sendMessageToServer(
+        _ = try await sendMessageToServer(
             senderId: loggedAccount.address,
             recipientId: recipientId,
             transaction: transactionLocaly,
@@ -1397,8 +1397,7 @@ extension AdamantChatsProvider {
 
             return transaction
         } catch {
-            guard case (let apiError) = (error as? ApiServiceError),
-                case (.serverError(let text)) = apiError,
+            guard case ApiServiceError.serverError(let text) = error,
                 text.contains("Transaction is already confirmed")
                     || text.contains("Transaction is already processed")
             else {

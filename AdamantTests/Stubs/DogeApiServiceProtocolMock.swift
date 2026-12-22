@@ -11,7 +11,7 @@ import Foundation
 
 @testable import Adamant
 
-final class DogeApiServiceProtocolMock: DogeApiServiceProtocol, DogeInternalApiProtocol {
+final class DogeApiServiceProtocolMock: DogeApiServiceProtocol, DogeInternalApiProtocol, @unchecked Sendable {
 
     var api: DogeInternalApiProtocol {
         self

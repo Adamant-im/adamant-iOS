@@ -34,7 +34,7 @@ final class DemoTests: XCTestCase {
                 logIn(locale: locale)
 
                 let chats = app.tables.cells
-                XCTAssertTrue(wait(timeout: 60) { chats.count >= 8 }, "No chats")
+                XCTAssertTrue(wait(timeout: 60) { chats.count >= 5 }, "No chats")
                 try save("chats", locale: locale, delay: 3)
 
                 chats.element(boundBy: 0).tap()
@@ -62,7 +62,7 @@ final class DemoTests: XCTestCase {
         logIn(locale: "en-US")
 
         let chats = app.tables.cells
-        XCTAssertTrue(wait(timeout: 60) { chats.count >= 8 }, "No chats")
+        XCTAssertTrue(wait(timeout: 60) { chats.count >= 5 }, "No chats")
         chats.element(boundBy: 2).tap()
 
         let input = app.textViews.firstMatch

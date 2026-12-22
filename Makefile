@@ -16,6 +16,7 @@ help: ## Show the commands
 setup: $(SECRETS) ## Install tools and create placeholder secrets
 	@command -v brew > /dev/null || { echo "Install Homebrew first: https://brew.sh"; exit 1; }
 	brew install sourcery xcbeautify
+	$(MAKE) mocks
 
 # The file of release builds is never overwritten
 $(SECRETS):
@@ -35,10 +36,10 @@ format: ## Format changed Swift files
 build: $(SECRETS) ## Build the app
 	set -o pipefail; $(XCODEBUILD) build | xcbeautify --quiet
 
-test: $(SECRETS) ## Run unit tests
+test: $(SECRETS) mocks ## Run unit tests
 	set -o pipefail; $(XCODEBUILD) test | xcbeautify
 
-uitest: $(SECRETS) ## Run UI tests with a demo server
+uitest: $(SECRETS) mocks ## Run UI tests with a demo server
 	set -o pipefail; scripts/ui_tests.sh -destination '$(DESTINATION)' | xcbeautify
 
 localizations: ## Check that all languages have all strings

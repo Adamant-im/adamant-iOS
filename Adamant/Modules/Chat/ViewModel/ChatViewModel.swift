@@ -1211,7 +1211,7 @@ extension ChatViewModel {
             .sink { [weak self] _ in self?.updateAttachmentButtonAvailability() }
             .store(in: &subscriptions)
 
-        Task {
+        Task { [self] in
             await chatsProvider.isUpdatingOvertiming
                 .receive(on: DispatchQueue.main)
                 .sink { [weak self] in
@@ -1680,7 +1680,7 @@ extension ChatViewModel {
 
     fileprivate func waitForChatLoading(with address: String) async {
         await withUnsafeContinuation { continuation in
-            Task {
+            Task { [self] in
                 await chatsProvider.chatLoadingStatusPublisher
                     .filter { dict in
                         dict.contains {

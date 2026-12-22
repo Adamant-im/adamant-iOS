@@ -308,8 +308,8 @@ final class ChatListViewController: KeyboardObservingViewController {
 
         NotificationCenter.default
             .notifications(named: .AdamantChatsProvider.initiallySyncedChanged, object: nil)
-            .sink { @MainActor notification in
-                Task { [weak self] in
+            .sink { @MainActor [weak self] notification in
+                Task {
                     await self?.handleInitiallySyncedNotification(notification)
                 }
             }
@@ -336,7 +336,7 @@ final class ChatListViewController: KeyboardObservingViewController {
             }
             .store(in: &subscriptions)
 
-        Task {
+        Task { [self] in
             let chatsProviderState = await chatsProvider.isUpdatingOvertiming
 
             chatsProviderState
@@ -956,7 +956,7 @@ extension ChatListViewController: NewChatViewControllerDelegate {
 // MARK: - Working with in-app notifications
 extension ChatListViewController {
     private func showNotification(for transaction: ChatTransaction) {
-        Task {
+        Task { [self] in
             // MARK: 0. Do not show notifications for initial sync
             guard await chatsProvider.isInitiallySynced else {
                 return
@@ -1637,7 +1637,7 @@ extension ChatListViewController: UISearchBarDelegate, UISearchResultsUpdating, 
         }
 
         searchController?.dismiss(animated: true) { [weak self] in
-            guard let presenter = self, let tableView = presenter.tableView else {
+            guard let presenter = self, presenter.tableView != nil else {
                 return
             }
 
@@ -1647,7 +1647,7 @@ extension ChatListViewController: UISearchBarDelegate, UISearchResultsUpdating, 
 
     func didSelected(_ chatroom: Chatroom) {
         searchController?.dismiss(animated: true) { [weak self] in
-            guard let presenter = self, let tableView = presenter.tableView else {
+            guard let presenter = self, presenter.tableView != nil else {
                 return
             }
 

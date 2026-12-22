@@ -541,8 +541,8 @@ extension ChatFileService {
                 fileType: file.fileType,
                 fileExtension: file.file.extension ?? .empty,
                 isPreview: false,
-                downloadProgress: { [synchronizer] value in
-                    synchronizer.send { [weak self] in
+                downloadProgress: { [weak self, synchronizer] value in
+                    synchronizer.send {
                         fileProgress.completedUnitCount = Int64(value.fractionCompleted * Double(fileWeight))
 
                         self?.sendProgress(
@@ -934,7 +934,7 @@ extension ChatFileService {
         storageProtocol: NetworkFileProtocolType,
         saveEncrypted: Bool
     ) -> Task<UploadFileResult, Error> {
-        return Task {
+        return Task { [self] in
             let uploadProgress: @Sendable (Int) -> Void = { [synchronizer, file] value in
                 synchronizer.send { [weak self] in
                     self?.sendProgress(

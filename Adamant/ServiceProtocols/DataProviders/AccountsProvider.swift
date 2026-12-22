@@ -109,7 +109,7 @@ extension AdamantContacts {
     }
 
     var welcomeMessage: SystemMessage? {
-        if let regionCode = Locale.current.regionCode,
+        if let regionCode = Locale.current.region?.identifier,
             prohibitedRegions.contains(regionCode)
         {
             return nil

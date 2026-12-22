@@ -813,7 +813,7 @@ extension BtcWalletService: PrivateKeyGenerator {
 
 #if DEBUG
     extension BtcWalletService {
-        @available(*, deprecated, message: "For testing purposes only")
+        /// For tests only
         func setWalletForTests(_ wallet: BtcWallet?) {
             self.btcWallet = wallet
         }

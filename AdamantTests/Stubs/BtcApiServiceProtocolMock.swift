@@ -11,7 +11,7 @@ import Foundation
 
 @testable import Adamant
 
-final class BtcApiServiceProtocolMock: BtcApiServiceProtocol {
+final class BtcApiServiceProtocolMock: BtcApiServiceProtocol, @unchecked Sendable {
 
     var api: BtcApiCore!
 

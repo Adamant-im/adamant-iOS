@@ -9,6 +9,7 @@
 import CommonKit
 import Foundation
 import MyLittlePinpad
+import UIKit
 
 extension LoginViewController {
     /// Shows pinpad in main.async queue
@@ -43,8 +44,8 @@ extension LoginViewController {
             return
         }
 
-        localAuth.authorizeUser(reason: .adamant.login.loginIntoPrevAccount) { result in
-            Task { @MainActor [weak self] in
+        localAuth.authorizeUser(reason: .adamant.login.loginIntoPrevAccount) { [weak self] result in
+            Task { @MainActor in
                 switch result {
                 case .success:
                     self?.loginIntoSavedAccount()
@@ -132,7 +133,7 @@ extension LoginViewController: PinpadViewControllerDelegate {
     }
 
     nonisolated func pinpadDidTapBiometryButton(_ pinpad: PinpadViewController) {
-        Task { @MainActor in
+        Task { @MainActor [self] in
             localAuth.authorizeUser(
                 reason: String.adamant.login.loginIntoPrevAccount,
                 completion: { [weak self] result in

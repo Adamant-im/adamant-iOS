@@ -585,7 +585,7 @@ extension DashWalletService {
 
 #if DEBUG
     extension DashWalletService {
-        @available(*, deprecated, message: "For testing purposes only")
+        /// For tests only
         func setWalletForTests(_ wallet: DashWallet?) {
             self.dashWallet = wallet
         }

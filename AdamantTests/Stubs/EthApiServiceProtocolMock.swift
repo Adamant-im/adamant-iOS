@@ -13,7 +13,7 @@ import web3swift
 
 @testable import Adamant
 
-final class EthApiServiceProtocolMock: EthApiServiceProtocol {
+final class EthApiServiceProtocolMock: EthApiServiceProtocol, @unchecked Sendable {
 
     var api: EthApiCore!
     var web3: Web3!
@@ -41,6 +41,10 @@ final class EthApiServiceProtocolMock: EthApiServiceProtocol {
 
     func setKeystoreManager(_ keystoreManager: KeystoreManager) async {
         await api.setKeystoreManager(keystoreManager)
+    }
+
+    func fetchBlockTimestamp(blockNumberHex: String) async throws -> Date {
+        fatalError("\(#file).\(#function) is not implemented")
     }
 
     var nodesInfo: CommonKit.NodesListInfo {

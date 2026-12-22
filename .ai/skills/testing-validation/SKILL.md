@@ -36,7 +36,7 @@ When Xcode isn't available locally, push a branch and open a pull request: `.git
 - **Unit tests**: `AdamantTests/`
 - **UI tests**: `AdamantUITests/`. They work with `scripts/demo_server.py`, which imitates all nodes. Add answers there when the app starts to use new requests
 - **Test stubs and mocks**: `AdamantTests/Stubs/`
-- **Generated mocks**: `AdamantTests/Stubs/Generated/`, made by Sourcery for protocols with the `// sourcery: AutoMockable` comment during a build. They are not in git
+- **Generated mocks**: `AdamantTests/Stubs/Generated/`, made by Sourcery for protocols with the `// sourcery: AutoMockable` comment (`make mocks`). They are not in git. Xcode compiles only the mocks that exist before a build starts, so generate them again after changing a protocol
 - **Test extensions**: `AdamantTests/Extensions/`
 
 ## Test Requirements

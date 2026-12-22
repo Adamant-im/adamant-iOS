@@ -102,7 +102,7 @@ final class DashWalletServiceTests: XCTestCase {
         case .remoteServiceError?:
             break
         default:
-            XCTFail("Expected .remoteServiceError, but got \(result.error) error")
+            XCTFail("Expected .remoteServiceError, but got \(String(describing: result.error)) error")
         }
     }
 

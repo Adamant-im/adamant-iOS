@@ -8,7 +8,7 @@
 
 import BitcoinKit
 
-extension UnspentTransaction: Equatable {
+extension UnspentTransaction: @retroactive Equatable {
     public static func == (lhs: UnspentTransaction, rhs: UnspentTransaction) -> Bool {
         lhs.output == rhs.output && lhs.outpoint == rhs.outpoint
     }

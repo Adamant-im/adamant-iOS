@@ -39,7 +39,7 @@ To run the app on your own device, choose your team and change the bundle identi
 | Run UI tests with a demo server                    | `make uitest`        |
 | Format changed Swift files                         | `make format`        |
 | Format staged files on every commit                | `make hooks`         |
-| Generate mocks (a build does it too)               | `make mocks`         |
+| Generate mocks after changing protocols            | `make mocks`         |
 | Check that all languages have all strings          | `make localizations` |
 | Update coins, tokens and nodes                     | `make wallets`       |
 

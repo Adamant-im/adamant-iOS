@@ -40,6 +40,8 @@ jobs:
         run: python3 scripts/check_localizations.py
       - name: Install tools
         run: brew install sourcery
+      - name: Generate mocks
+        run: make mocks
       - name: Create placeholder secrets
         run: cp Templates/AdamantSecret.swift.template CommonKit/Sources/CommonKit/AdamantSecret.swift
       - name: Build for testing

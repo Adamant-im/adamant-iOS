@@ -8,6 +8,7 @@
 
 import Foundation
 import MyLittlePinpad
+import UIKit
 
 extension String.adamant {
     enum pinpad {

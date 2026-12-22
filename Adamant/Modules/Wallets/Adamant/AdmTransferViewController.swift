@@ -70,7 +70,7 @@ final class AdmTransferViewController: TransferViewControllerBase {
         dialogService.showProgress(withMessage: String.adamant.transfer.transferProcessingMessage, userInteractionEnable: false)
 
         // Check recipient
-        Task {
+        Task { [self] in
             do {
                 let account = try await accountsProvider.getAccount(byAddress: recipient)
 

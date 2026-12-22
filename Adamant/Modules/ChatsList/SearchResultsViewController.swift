@@ -360,7 +360,7 @@ final class SearchResultsViewController: UITableViewController {
         else { return }
 
         Task {
-            let account = try await accountsProvider.getAccount(byAddress: searchText)
+            guard let account = try? await accountsProvider.getAccount(byAddress: searchText) else { return }
             newAccount = account
 
             tableView.reloadData()
