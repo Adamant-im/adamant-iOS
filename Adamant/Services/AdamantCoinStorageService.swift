@@ -49,16 +49,10 @@ final class AdamantCoinStorageService: NSObject, CoinStorageService {
         let privateContext = coreDataStack.container.viewContext
         privateContext.mergePolicy = NSMergePolicy(merge: NSMergePolicyType.mergeByPropertyObjectTrumpMergePolicyType)
 
-        var coinTransactions: [CoinTransaction] = []
+        var savedIds = Set(self.transactions.map { $0.txId })
 
         transactions.forEach { transaction in
-            let isExist = self.transactions.contains { tx in
-                tx.txId == transaction.txId
-            }
-            let isLocalExist = coinTransactions.contains { tx in
-                tx.txId == transaction.txId
-            }
-            guard !isExist, !isLocalExist else { return }
+            guard savedIds.insert(transaction.txId).inserted else { return }
 
             let coinTransaction = CoinTransaction(context: privateContext)
             coinTransaction.amount = NSDecimalNumber(decimal: transaction.amountValue ?? 0)
@@ -72,8 +66,6 @@ final class AdamantCoinStorageService: NSObject, CoinStorageService {
             coinTransaction.blockchainType = blockchainType
             coinTransaction.fee = NSDecimalNumber(decimal: transaction.feeValue ?? 0)
             coinTransaction.nonceRaw = transaction.nonceRaw
-
-            coinTransactions.append(coinTransaction)
         }
 
         try? privateContext.save()
@@ -107,28 +99,29 @@ extension AdamantCoinStorageService {
         .sink { [weak self] notification in
             let changes = notification.managedObjectContextChanges(of: CoinTransaction.self)
 
-            if let inserted = changes.inserted, !inserted.isEmpty {
-                let filteredInserted: [TransactionDetails] = inserted.filter {
-                    $0.coinId == self?.coinId
-                }
-                self?.transactions.append(contentsOf: filteredInserted)
+            let inserted: [TransactionDetails] = (changes.inserted ?? []).filter { $0.coinId == self?.coinId }
+
+            if !inserted.isEmpty {
+                self?.transactions.append(contentsOf: inserted)
             }
 
             if let updated = changes.updated, !updated.isEmpty {
-                let filteredUpdated = updated.filter { $0.coinId == self?.coinId }
-
-                filteredUpdated.forEach { coinTransaction in
-                    guard
-                        let index = self?.transactions.firstIndex(where: {
-                            $0.txId == coinTransaction.txId
-                        })
-                    else { return }
-
-                    self?.transactions[index] = coinTransaction
-                }
+                self?.replaceTransactions(with: updated)
             }
         }
         .store(in: &subscriptions)
+    }
+
+    fileprivate func replaceTransactions(with updated: Set<CoinTransaction>) {
+        let updatedTransactions = Dictionary(
+            updated.filter { $0.coinId == coinId }.map { ($0.txId, $0) },
+            uniquingKeysWith: { first, _ in first }
+        )
+
+        guard !updatedTransactions.isEmpty else { return }
+
+        // Subscribers are notified once for all changes
+        transactions = transactions.map { updatedTransactions[$0.txId] ?? $0 }
     }
 
     fileprivate func getTransactionController() -> NSFetchedResultsController<CoinTransaction> {
@@ -157,7 +150,7 @@ extension AdamantCoinStorageService {
     /// - Returns: Transaction, if found
     fileprivate func getTransactionFromDB(id: String, context: NSManagedObjectContext) -> CoinTransaction? {
         let request = NSFetchRequest<CoinTransaction>(entityName: CoinTransaction.entityCoinName)
-        request.predicate = NSPredicate(format: "transactionId == %@", String(id))
+        request.predicate = NSPredicate(format: "transactionId == %@ AND coinId == %@", id, coinId)
         request.fetchLimit = 1
 
         do {
