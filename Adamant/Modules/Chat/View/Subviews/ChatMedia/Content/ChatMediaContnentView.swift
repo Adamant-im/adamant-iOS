@@ -263,7 +263,7 @@ extension ChatMediaContentView.FileModel {
         guard UIDevice.current.userInterfaceIdiom == .phone else {
             return defaultStackWidth
         }
-        return UIScreen.main.bounds.width - screenSpace
+        return UIWindowScene.activeWindowSize.width - screenSpace
     }
 }
 

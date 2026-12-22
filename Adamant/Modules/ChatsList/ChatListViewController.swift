@@ -217,7 +217,7 @@ final class ChatListViewController: KeyboardObservingViewController {
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
 
-        if UIScreen.main.traitCollection.userInterfaceIdiom == .pad {
+        if UIDevice.current.userInterfaceIdiom == .pad {
             var insets = tableView.contentInset
             if let rect = self.tabBarController?.tabBar.frame {
                 insets.bottom = rect.height
@@ -1010,7 +1010,7 @@ extension ChatListViewController {
         // MARK: 1. Create and config ViewController
         let vc = chatViewController(for: chatroom, with: message)
 
-        if let split = self.splitViewController, UIScreen.main.traitCollection.userInterfaceIdiom == .pad {
+        if let split = self.splitViewController, UIDevice.current.userInterfaceIdiom == .pad {
             let chat = UINavigationController(rootViewController: vc)
             split.showDetailViewController(chat, sender: self)
             tabBarController?.selectedIndex = .zero

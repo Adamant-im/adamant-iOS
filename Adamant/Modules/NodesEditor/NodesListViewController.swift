@@ -325,7 +325,7 @@ extension NodesListViewController: NodeEditorDelegate {
             break
         }
 
-        if UIScreen.main.traitCollection.userInterfaceIdiom == .pad {
+        if UIDevice.current.userInterfaceIdiom == .pad {
             navigationController?.popToViewController(self, animated: true)
         } else {
             dismiss(animated: true, completion: nil)
@@ -387,7 +387,7 @@ extension NodesListViewController {
 
         editor.delegate = self
         editor.node = node
-        if UIScreen.main.traitCollection.userInterfaceIdiom == .pad {
+        if UIDevice.current.userInterfaceIdiom == .pad {
             self.navigationController?.pushViewController(editor, animated: true)
         } else {
             let navigator = UINavigationController(rootViewController: editor)

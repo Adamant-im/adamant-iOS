@@ -266,7 +266,7 @@ final class ChatMessageCell: TextMessageCell, ChatModelView {
     ) {
         let paddingLeft: CGFloat = 10
         let origin = CGPoint(
-            x: UIScreen.main.bounds.width + paddingLeft,
+            x: bounds.width + paddingLeft,
             y: containerView.frame.minY
                 + containerView.frame.height
                 * 0.5

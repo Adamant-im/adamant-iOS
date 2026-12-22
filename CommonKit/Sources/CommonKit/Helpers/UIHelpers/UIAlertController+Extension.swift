@@ -20,7 +20,7 @@ extension UIAlertController {
         source: SourceView?
     ) {
         let style =
-            source == nil && UIScreen.main.traitCollection.userInterfaceIdiom == .pad
+            source == nil && UIDevice.current.userInterfaceIdiom == .pad
             ? .alert
             : preferredStyleSafe
 

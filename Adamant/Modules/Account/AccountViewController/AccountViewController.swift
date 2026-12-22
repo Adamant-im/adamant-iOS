@@ -700,11 +700,11 @@ final class AccountViewController: FormViewController {
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
 
-        if UIScreen.main.traitCollection.userInterfaceIdiom == .pad {
+        if UIDevice.current.userInterfaceIdiom == .pad {
             tableView.contentInset = UIEdgeInsets(top: 0, left: 0, bottom: 100, right: 0)
         }
 
-        if UIScreen.main.traitCollection.userInterfaceIdiom == .pad, !initiated {
+        if UIDevice.current.userInterfaceIdiom == .pad, !initiated {
             layoutTableHeaderView()
             if !initiated {
                 initiated = true

@@ -33,7 +33,7 @@ final class AdamantDialogService: DialogService {
 
     func setup(window: UIWindow) {
         self.window = window
-        popupManager.setup()
+        window.windowScene.map { popupManager.setup(windowScene: $0) }
     }
 }
 
@@ -175,6 +175,7 @@ extension AdamantDialogService {
 
     func showNoConnectionNotification() {
         popupManager.showNotification(
+            id: noConnectionNotificationId,
             icon: .asset(named: "error"),
             title: .adamant.alert.noInternetNotificationTitle,
             description: .adamant.alert.noInternetNotificationBoby,
@@ -184,7 +185,7 @@ extension AdamantDialogService {
     }
 
     func dissmisNoConnectionNotification() {
-        popupManager.dismissNotification()
+        popupManager.dismissNotification(id: noConnectionNotificationId)
     }
 
     private func sendErrorEmail(errorDescription: String) {
@@ -726,3 +727,5 @@ private let warningImage = UIImage(
     systemName: "multiply.circle",
     withConfiguration: UIImage.SymbolConfiguration(pointSize: 25, weight: .light)
 )!
+
+private let noConnectionNotificationId = "noConnection"

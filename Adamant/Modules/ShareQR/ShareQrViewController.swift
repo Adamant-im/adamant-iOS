@@ -110,7 +110,7 @@ final class ShareQrViewController: FormViewController {
             }
         }
 
-        if UIScreen.main.traitCollection.userInterfaceIdiom == .pad {
+        if UIDevice.current.userInterfaceIdiom == .pad {
             qrRow.cell.height = { 450.0 }
         }
 

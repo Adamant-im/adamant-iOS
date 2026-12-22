@@ -55,7 +55,7 @@ final class OnboardPage: SwiftyOnboardPage {
         addSubview(mainImageView)
         addSubview(textView)
 
-        let space = UIScreen.main.bounds.height / 1.7
+        let space = UIWindowScene.activeWindowSize.height / 1.7
         mainImageView.contentMode = .scaleAspectFit
         mainImageView.snp.makeConstraints { make in
             make.horizontalEdges.equalToSuperview().inset(20)
