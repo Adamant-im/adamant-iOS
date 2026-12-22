@@ -28,6 +28,7 @@ To run the app on your own device, choose your team and change the bundle identi
 | `Adamant.Dev`     | Development and tests. The app is installed next to the released one |
 | `Adamant.Test`    | Builds for testers                                               |
 | `Adamant.Release` | App Store builds                                                 |
+| `Adamant.UITests` | UI tests, they need the demo server                              |
 
 ## Commands
 
@@ -35,6 +36,7 @@ To run the app on your own device, choose your team and change the bundle identi
 | -------------------------------------------------- | -------------------- |
 | Build the app                                      | `make build`         |
 | Run unit tests                                     | `make test`          |
+| Run UI tests with a demo server                    | `make uitest`        |
 | Format changed Swift files                         | `make format`        |
 | Format staged files on every commit                | `make hooks`         |
 | Generate mocks (a build does it too)               | `make mocks`         |
@@ -44,6 +46,17 @@ To run the app on your own device, choose your team and change the bundle identi
 Use another simulator with `make test DESTINATION='platform=iOS Simulator,name=iPad Pro 13-inch (M5)'`.
 
 CI builds the app and runs the tests with two versions of Xcode for every pull request.
+
+## Demo server
+
+`scripts/demo_server.py` answers instead of all nodes with made-up chats, balances and transactions, so UI tests and screenshots need neither real accounts nor the network. `make uitest` starts it. To use it by hand, run `python3 scripts/demo_server.py` (it needs `pynacl` and `pillow`) and add the launch argument `-demoServer http://127.0.0.1:8080/en-US` to the scheme. Only debug builds have this argument. The passphrase of the demo account is at the top of the script.
+
+## App Store page
+
+Texts are in `AppStore/metadata`, pictures are in `AppStore/screenshots`. To update the pictures:
+
+1. Run the "App Store screenshots" workflow and download its artifacts to `build/raw/iphone` and `build/raw/ipad`
+2. Run `scripts/app_store_screenshots.py build/raw` on a Mac: it adds frames and captions
 
 ## Localization
 
@@ -71,7 +84,8 @@ Dependencies are Swift packages. Their exact versions are pinned in `Adamant.xcw
 
 1. Run `make wallets` and commit the changes
 2. Set `MARKETING_VERSION` of all targets. `CURRENT_PROJECT_VERSION` has to be greater than in the previous build of the same version
-3. Merge to `develop`, then `develop` to `master`
-4. Put the real `AdamantSecret.swift` in place. With placeholders, the update can't read what the released app stored in Keychain, and users have to log in again
-5. Archive the `Adamant.Release` scheme, upload it to App Store Connect and check it in TestFlight on iPhone, iPad and Mac
-6. Tag the commit with the version and publish the release on GitHub
+3. Update `AppStore/metadata/*/release_notes.txt`, and the screenshots if the main screens changed
+4. Merge to `develop`, then `develop` to `master`
+5. Put the real `AdamantSecret.swift` in place. With placeholders, the update can't read what the released app stored in Keychain, and users have to log in again
+6. Archive the `Adamant.Release` scheme, upload it to App Store Connect and check it in TestFlight on iPhone, iPad and Mac
+7. Tag the commit with the version and publish the release on GitHub

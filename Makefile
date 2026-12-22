@@ -8,7 +8,7 @@ XCODEBUILD = xcodebuild -workspace $(WORKSPACE) -scheme $(SCHEME) -destination '
 SHELL = /bin/bash
 
 .DEFAULT_GOAL := help
-.PHONY: help setup hooks mocks format build test localizations wallets
+.PHONY: help setup hooks mocks format build test uitest localizations wallets
 
 help: ## Show the commands
 	@grep -hE '^[a-z]+:.*## ' $(MAKEFILE_LIST) | awk -F ':.*## ' '{ printf "  make %-14s %s\n", $$1, $$2 }'
@@ -37,6 +37,9 @@ build: $(SECRETS) ## Build the app
 
 test: $(SECRETS) ## Run unit tests
 	set -o pipefail; $(XCODEBUILD) test | xcbeautify
+
+uitest: $(SECRETS) ## Run UI tests with a demo server
+	set -o pipefail; scripts/ui_tests.sh -destination '$(DESTINATION)' | xcbeautify
 
 localizations: ## Check that all languages have all strings
 	python3 scripts/check_localizations.py

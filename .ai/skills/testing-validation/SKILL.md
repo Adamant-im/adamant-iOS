@@ -22,6 +22,7 @@ Run before considering any change complete:
 
 - **Build the project** without errors and new warnings: `make build`
 - **Run unit tests**: `make test`
+- **Run UI tests** when screens or networking are changed: `make uitest`
 - **Check strings** when texts are changed: `make localizations`
 - **Format changed files**: `make format`
 - **Test on both iPhone and iPad simulators** when UI changes are involved
@@ -33,6 +34,7 @@ When Xcode isn't available locally, push a branch and open a pull request: `.git
 ## Test Organization
 
 - **Unit tests**: `AdamantTests/`
+- **UI tests**: `AdamantUITests/`. They work with `scripts/demo_server.py`, which imitates all nodes. Add answers there when the app starts to use new requests
 - **Test stubs and mocks**: `AdamantTests/Stubs/`
 - **Generated mocks**: `AdamantTests/Stubs/Generated/`, made by Sourcery for protocols with the `// sourcery: AutoMockable` comment during a build. They are not in git
 - **Test extensions**: `AdamantTests/Extensions/`

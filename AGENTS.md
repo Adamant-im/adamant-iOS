@@ -91,6 +91,7 @@ A change is not complete until all conditions hold:
 
 - `make setup` — install tools and create placeholder secrets
 - `make build`, `make test` — build the app and run unit tests in a simulator
+- `make uitest` — run UI tests with a demo server, no real accounts are needed
 - `make format` — format changed Swift files
 - `make localizations` — check strings in all languages
 - `make wallets` — update coins, tokens and nodes from `adamant-wallets`

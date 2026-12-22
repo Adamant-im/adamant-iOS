@@ -217,6 +217,7 @@ final class AccountViewController: FormViewController {
             $0.tag = Rows.visibleWallets.tag
             $0.title = Rows.visibleWallets.localized
             $0.cell.imageView?.image = Rows.visibleWallets.image
+            $0.cell.accessibilityIdentifier = Rows.visibleWallets.tag
             $0.cell.selectionStyle = .gray
         }.cellUpdate { (cell, row) in
             cell.accessoryType = .disclosureIndicator
@@ -246,6 +247,7 @@ final class AccountViewController: FormViewController {
             $0.title = Rows.nodes.localized
             $0.tag = Rows.nodes.tag
             $0.cell.imageView?.image = Rows.nodes.image
+            $0.cell.accessibilityIdentifier = Rows.nodes.tag
             $0.cell.selectionStyle = .gray
         }.cellUpdate { (cell, row) in
             cell.accessoryType = .disclosureIndicator

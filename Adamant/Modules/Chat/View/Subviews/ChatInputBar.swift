@@ -180,6 +180,7 @@ extension ChatInputBar {
         sendButton.setSize(.init(width: buttonWidth, height: buttonHeight), animated: false)
         sendButton.title = nil
         sendButton.image = .asset(named: "Arrow")
+        sendButton.accessibilityIdentifier = "sendButton"
     }
 
     fileprivate func configureTextView() {

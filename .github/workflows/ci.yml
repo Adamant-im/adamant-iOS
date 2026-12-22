@@ -18,7 +18,7 @@ jobs:
   test:
     name: Build and test (${{ matrix.xcode }})
     runs-on: ${{ matrix.runner }}
-    timeout-minutes: 60
+    timeout-minutes: 90
     strategy:
       fail-fast: false
       matrix:
@@ -32,6 +32,8 @@ jobs:
     env:
       DEVELOPER_DIR: /Applications/Xcode_${{ matrix.xcode }}.app/Contents/Developer
       HOMEBREW_NO_AUTO_UPDATE: "1"
+      # Keychain works in a simulator only when the app is signed, no certificate is needed for that
+      SIGNING: CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY=-
     steps:
       - uses: actions/checkout@v7
       - name: Check localizations
@@ -49,7 +51,7 @@ jobs:
             -derivedDataPath build/DerivedData \
             -skipMacroValidation -skipPackagePluginValidation \
             -IDEBuildingContinueBuildingAfterErrors=YES \
-            CODE_SIGNING_ALLOWED=NO | tee build.log | xcbeautify --quiet
+            $SIGNING | tee build.log | xcbeautify --quiet
       - name: Test
         run: |
           set -o pipefail
@@ -58,7 +60,22 @@ jobs:
             -destination '${{ matrix.destination }}' \
             -derivedDataPath build/DerivedData \
             -resultBundlePath build/Tests.xcresult \
-            CODE_SIGNING_ALLOWED=NO | tee test.log | xcbeautify
+            $SIGNING | tee test.log | xcbeautify
+      - name: UI tests
+        run: |
+          set -o pipefail
+          scripts/ui_tests.sh \
+            -destination '${{ matrix.destination }}' \
+            -derivedDataPath build/DerivedData \
+            -resultBundlePath build/UITests.xcresult \
+            $SIGNING | tee ui_test.log | xcbeautify
+      - name: Upload the result of UI tests
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: ui-tests-xcode-${{ matrix.xcode }}
+          path: build/UITests.xcresult
+          if-no-files-found: ignore
       - name: Upload logs
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v7
@@ -67,5 +84,6 @@ jobs:
           path: |
             build.log
             test.log
+            ui_test.log
             Adamant.xcworkspace/xcshareddata/swiftpm/Package.resolved
           if-no-files-found: ignore

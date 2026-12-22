@@ -76,7 +76,7 @@ final class MainInterface {
 
         NotificationCenter.default
             .notifications(named: .AdamantAccountService.userLoggedOut)
-            .sink { @MainActor [weak self] _ in self?.resetScreens() }
+            .sink { [weak self] _ in await self?.resetScreens() }
             .store(in: &subscriptions)
     }
 
@@ -130,6 +130,7 @@ extension MainInterface {
             viewController.tabBarItem.title = item.title
             viewController.tabBarItem.image = .asset(named: item.image)
             viewController.tabBarItem.badgeColor = .adamant.primary
+            viewController.tabBarItem.accessibilityIdentifier = item.image
         }
 
         rootViewController.view.backgroundColor = .adamant.backgroundColor

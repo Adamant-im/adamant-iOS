@@ -309,6 +309,7 @@ final class LoginViewController: FormViewController {
             <<< ButtonRow {
                 $0.tag = Rows.loginButton.tag
                 $0.title = Rows.loginButton.localized
+                $0.cell.accessibilityIdentifier = Rows.loginButton.tag
                 $0.disabled = Condition.function(
                     [Rows.passphrase.tag],
                     { form -> Bool in

@@ -81,6 +81,13 @@
 			remoteGlobalIDString = E913C8ED1FFFA51D001A83F7;
 			remoteInfo = Adamant;
 		};
+		D3C0DE000000000000000001 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = E913C8E61FFFA51D001A83F7 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = E913C8ED1FFFA51D001A83F7;
+			remoteInfo = Adamant;
+		};
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXCopyFilesBuildPhase section */
@@ -107,6 +114,7 @@
 		E957E12D229B10F80019732A /* TransferNotificationContentExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = TransferNotificationContentExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		E96D64DB2295CD4700CA5587 /* NotificationServiceExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = NotificationServiceExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		E9EC344420066D4A00C0E546 /* AdamantTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = AdamantTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		D3C0DE000000000000000002 /* AdamantUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = AdamantUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -222,6 +230,11 @@
 			path = MessageNotificationContentExtension;
 			sourceTree = "<group>";
 		};
+		D3C0DE000000000000000003 /* AdamantUITests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = AdamantUITests;
+			sourceTree = "<group>";
+		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -299,6 +312,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		D3C0DE000000000000000004 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -316,6 +336,7 @@
 			children = (
 				D3A85E0B2DA1C18D0007B599 /* Adamant */,
 				D3A860A12DA1C1930007B599 /* AdamantTests */,
+				D3C0DE000000000000000003 /* AdamantUITests */,
 				D3A860F82DA1C1980007B599 /* NotificationsShared */,
 				D3A861672DA1C1AD0007B599 /* NotificationServiceExtension */,
 				D3A861962DA1C1B10007B599 /* TransferNotificationContentExtension */,
@@ -331,6 +352,7 @@
 			children = (
 				E913C8EE1FFFA51D001A83F7 /* Adamant.app */,
 				E9EC344420066D4A00C0E546 /* AdamantTests.xctest */,
+				D3C0DE000000000000000002 /* AdamantUITests.xctest */,
 				E96D64DB2295CD4700CA5587 /* NotificationServiceExtension.appex */,
 				E957E12D229B10F80019732A /* TransferNotificationContentExtension.appex */,
 				E9079A7B229DEF9C0022CA0D /* MessageNotificationContentExtension.appex */,
@@ -498,6 +520,27 @@
 			productReference = E9EC344420066D4A00C0E546 /* AdamantTests.xctest */;
 			productType = "com.apple.product-type.bundle.unit-test";
 		};
+		D3C0DE000000000000000007 /* AdamantUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = D3C0DE00000000000000000B /* Build configuration list for PBXNativeTarget "AdamantUITests" */;
+			buildPhases = (
+				D3C0DE000000000000000005 /* Sources */,
+				D3C0DE000000000000000004 /* Frameworks */,
+				D3C0DE000000000000000006 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				D3C0DE000000000000000008 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				D3C0DE000000000000000003 /* AdamantUITests */,
+			);
+			name = AdamantUITests;
+			productName = AdamantUITests;
+			productReference = D3C0DE000000000000000002 /* AdamantUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -557,6 +600,10 @@
 						ProvisioningStyle = Automatic;
 						TestTargetID = E913C8ED1FFFA51D001A83F7;
 					};
+					D3C0DE000000000000000007 = {
+						CreatedOnToolsVersion = 26.0;
+						TestTargetID = E913C8ED1FFFA51D001A83F7;
+					};
 				};
 			};
 			buildConfigurationList = E913C8E91FFFA51D001A83F7 /* Build configuration list for PBXProject "Adamant" */;
@@ -597,6 +644,7 @@
 			targets = (
 				E913C8ED1FFFA51D001A83F7 /* Adamant */,
 				E9EC344320066D4A00C0E546 /* AdamantTests */,
+				D3C0DE000000000000000007 /* AdamantUITests */,
 				E96D64DA2295CD4700CA5587 /* NotificationServiceExtension */,
 				E957E12C229B10F80019732A /* TransferNotificationContentExtension */,
 				E9079A7A229DEF9C0022CA0D /* MessageNotificationContentExtension */,
@@ -634,6 +682,13 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		E9EC344220066D4A00C0E546 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		D3C0DE000000000000000006 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -721,6 +776,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		D3C0DE000000000000000005 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
@@ -746,6 +808,11 @@
 			isa = PBXTargetDependency;
 			target = E913C8ED1FFFA51D001A83F7 /* Adamant */;
 			targetProxy = E9EC344920066D4A00C0E546 /* PBXContainerItemProxy */;
+		};
+		D3C0DE000000000000000008 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = E913C8ED1FFFA51D001A83F7 /* Adamant */;
+			targetProxy = D3C0DE000000000000000001 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -1161,6 +1228,36 @@
 			};
 			name = Release;
 		};
+		D3C0DE000000000000000009 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = J2L77FMN46;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				PRODUCT_BUNDLE_IDENTIFIER = im.adamant.AdamantUITests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = Adamant;
+			};
+			name = Debug;
+		};
+		D3C0DE00000000000000000A /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = J2L77FMN46;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				PRODUCT_BUNDLE_IDENTIFIER = im.adamant.AdamantUITests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = Adamant;
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -1214,6 +1311,15 @@
 			buildConfigurations = (
 				E9EC344C20066D4A00C0E546 /* Debug */,
 				E9EC344D20066D4A00C0E546 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		D3C0DE00000000000000000B /* Build configuration list for PBXNativeTarget "AdamantUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				D3C0DE000000000000000009 /* Debug */,
+				D3C0DE00000000000000000A /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

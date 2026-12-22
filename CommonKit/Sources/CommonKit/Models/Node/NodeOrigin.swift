@@ -61,9 +61,18 @@ extension NodeOrigin {
     }
 
     public func asURL() -> URL? {
-        asURL(forcePort: true)
+        #if DEBUG
+            if let demoServer { return demoServer.appendingPathComponent(host) }
+        #endif
+
+        return asURL(forcePort: true)
     }
 }
+
+#if DEBUG
+    /// Answers instead of all nodes in UI tests, see `scripts/demo_server.py`
+    private let demoServer = UserDefaults.standard.string(forKey: "demoServer").flatMap { URL(string: $0) }
+#endif
 
 extension NodeOrigin {
     fileprivate func asURL(forcePort: Bool, useWsPort: Bool = false) -> URL? {
