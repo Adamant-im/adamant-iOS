@@ -1,0 +1,77 @@
+name: CI
+
+on:
+  push:
+    branches: [develop, master, chore/modernize]
+  pull_request:
+    branches: [develop, master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Build and test (${{ matrix.xcode }})
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-26
+            xcode: "26.6"
+            destination: platform=iOS Simulator,name=iPhone 17,OS=26.5
+          - runner: xcode-27
+            xcode: "27.2"
+            destination: platform=iOS Simulator,name=iPhone 17,OS=27.2
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_${{ matrix.xcode }}.app/Contents/Developer
+      HOMEBREW_NO_AUTO_UPDATE: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install tools
+        run: brew install sourcery
+      - name: Create placeholder secrets
+        run: |
+          cat > CommonKit/Sources/CommonKit/AdamantSecret.swift <<'SWIFT'
+          import Foundation
+          enum AdamantSecret {
+              static let appIdentifierPrefix: String = "ci.placeholder"
+              static let keychainValuePassword: String = "ci.placeholder"
+              static let oldKeychainPass: String = "ci.placeholder"
+          }
+          SWIFT
+      - name: Install pods
+        run: pod install
+      - name: Build for testing
+        run: |
+          set -o pipefail
+          xcodebuild build-for-testing \
+            -workspace Adamant.xcworkspace -scheme Adamant.Dev \
+            -destination '${{ matrix.destination }}' \
+            -derivedDataPath build/DerivedData \
+            -skipMacroValidation -skipPackagePluginValidation \
+            CODE_SIGNING_ALLOWED=NO | tee build.log | xcbeautify --quiet
+      - name: Test
+        run: |
+          set -o pipefail
+          xcodebuild test-without-building \
+            -workspace Adamant.xcworkspace -scheme Adamant.Dev \
+            -destination '${{ matrix.destination }}' \
+            -derivedDataPath build/DerivedData \
+            -resultBundlePath build/Tests.xcresult \
+            CODE_SIGNING_ALLOWED=NO | tee test.log | xcbeautify
+      - name: Upload logs
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: logs-xcode-${{ matrix.xcode }}
+          path: |
+            build.log
+            test.log
+          if-no-files-found: ignore
