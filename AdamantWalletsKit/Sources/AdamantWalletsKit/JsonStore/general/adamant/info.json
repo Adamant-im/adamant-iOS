@@ -35,59 +35,42 @@
     "displayName": "adm-node",
     "list": [
       { "url": "https://clown.adamant.im" },
-      { "url": "https://lake.adamant.im" },
+      {
+        "url": "https://lake.adamant.im",
+        "alt_ip": "http://46.4.37.157:36666"
+      },
       {
         "url": "https://endless.adamant.im",
-        "alt_ip": "http://149.102.157.15:36666"
+        "alt_ip": "http://169.58.72.175:36666"
       },
-      { "url": "https://bid.adamant.im" },
+      {
+        "url": "https://bid.adamant.im",
+        "alt_ip": "http://159.69.31.136:36666"
+      },
       {
         "url": "https://debate.adamant.im",
-        "alt_ip": "http://147.93.10.209:36666"
+        "alt_ip": "http://62.72.43.66:36666"
       },
-      { "url": "http://78.47.205.206:36666" },
       { "url": "http://184.94.215.92:45555" },
-      { "url": "https://node2.blockchain2fa.io" },
       {
-        "url": "https://phecda.adm.im",
-        "alt_ip": "http://46.250.234.248:36666"
-      },
-      {
-        "url": "https://tegmine.adm.im"
+        "url": "https://tegmine.adm.im",
+        "alt_ip": "http://147.93.131.80:36666"
       },
       {
         "url": "https://tauri.adm.im",
-        "alt_ip": "http://154.26.159.245:36666"
+        "alt_ip": "http://169.58.146.140:36666"
       },
       {
-        "url": "https://dschubba.adm.im"
-      },
-      {
-        "url": "https://tauri.bbry.org",
-        "alt_ip": "http://54.197.36.175:36666"
-      },
-      {
-        "url": "https://endless.bbry.org",
-        "alt_ip": "http://54.197.36.175:46666"
-      },
-      {
-        "url": "https://debate.bbry.org",
-        "alt_ip": "http://54.197.36.175:56666"
-      },
-      {
-        "url": "https://lake.bbry.org",
-        "alt_ip": "http://100.42.184.57:27579"
+        "url": "https://dschubba.adm.im",
+        "alt_ip": "http://167.86.99.198:36666"
       },
       {
         "url": "https://sunshine.bbry.org",
-        "alt_ip": "http://23.105.226.67:28785"
+        "alt_ip": "http://147.93.131.80:28785"
       },
       {
         "url": "https://clown.bbry.org",
         "alt_ip": "http://65.108.52.254:6687"
-      },
-      {
-        "url": "http://100.42.184.57:27579"
       }
     ],
     "healthCheck": {
@@ -96,7 +79,7 @@
       "onScreenUpdateInterval": 10000,
       "threshold": 10
     },
-    "minVersion": "0.8.0",
+    "minVersion": "0.10.0",
     "nodeTimeCorrection": 500
   },
   "services": {
@@ -110,19 +93,11 @@
       "list": [
         {
           "url": "https://info.adamant.im",
-          "alt_ip": "http://5.161.98.136:33088"
+          "alt_ip": "http://46.4.37.157:33088"
         },
         {
           "url": "https://info2.adm.im",
-          "alt_ip": "http://207.180.210.95:33088"
-        },
-        {
-          "url": "https://currencyinfo1.bbry.org",
-          "alt_ip": "http://147.93.132.93:1948"
-        },
-        {
-          "url": "https://currencyinfo2.bbry.org",
-          "alt_ip": "http://51.15.238.199:18958"
+          "alt_ip": "http://195.26.255.137:33088"
         }
       ],
       "healthCheck": {
@@ -142,19 +117,15 @@
       "list": [
         {
           "url": "https://ipfs4.adm.im",
-          "alt_ip": "http://95.216.45.88:44099"
+          "alt_ip": "http://209.188.7.216:44099"
         },
         {
           "url": "https://ipfs6.adamant.business",
-          "alt_ip": "http://75.119.138.235:44099"
+          "alt_ip": "http://195.201.242.108:44100"
         },
         {
           "url": "https://ipfs4.bbry.org",
           "alt_ip": "http://65.108.52.254:61399"
-        },
-        {
-          "url": "https://ipfs6.bbry.org",
-          "alt_ip": "http://100.42.184.57:56777"
         }
       ],
       "healthCheck": {
@@ -162,7 +133,8 @@
         "crucialUpdateInterval": 30000,
         "onScreenUpdateInterval": 10000,
         "threshold": 6000000
-      }
+      },
+      "minVersion": "0.1.0"
     }
   },
   "links": [
@@ -189,14 +161,14 @@
       "list": [
         {
           "url": "https://testnode1.adamant.im",
-          "alt_ip": "http://162.55.32.80:36667"
+          "alt_ip": "http://167.86.99.198:36667"
         },
         {
           "url": "http://81.0.247.181:36667"
         },
         {
           "url": "https://testnode3.adm.im",
-          "alt_ip": "http://95.217.19.144:36667"
+          "alt_ip": "http://167.86.113.240:36667"
         }
       ],
       "healthCheck": {
@@ -205,7 +177,7 @@
         "onScreenUpdateInterval": 10000,
         "threshold": 10
       },
-      "minVersion": "0.9.0",
+      "minVersion": "0.10.0",
       "nodeTimeCorrection": 500
     },
     "services": {
@@ -219,19 +191,11 @@
         "list": [
           {
             "url": "https://info.adamant.im",
-            "alt_ip": "http://5.161.98.136:33088"
+            "alt_ip": "http://46.4.37.157:33088"
           },
           {
             "url": "https://info2.adm.im",
-            "alt_ip": "http://207.180.210.95:33088"
-          },
-          {
-            "url": "https://currencyinfo1.bbry.org",
-            "alt_ip": "http://147.93.132.93:1948"
-          },
-          {
-            "url": "https://currencyinfo2.bbry.org",
-            "alt_ip": "http://51.15.238.199:18958"
+            "alt_ip": "http://195.26.255.137:33088"
           }
         ],
         "healthCheck": {
@@ -261,7 +225,8 @@
           "crucialUpdateInterval": 30000,
           "onScreenUpdateInterval": 10000,
           "threshold": 6000000
-        }
+        },
+        "minVersion": "0.1.0"
       }
     }
   },
@@ -273,9 +238,6 @@
     "nodes": {
       "displayName": "adm-node",
       "list": [
-        {
-          "url": "http://37g5to2z6bdoeegun4hms2hvkfbdxh4rcon4e3p267wtfkh4ji2ns6id.onion"
-        },
         {
           "url": "http://fqjcvsibnbwhlwxndzqzziapiwoidgn24avfiauu4wo2fc3yyiy2qcid.onion"
         },
@@ -301,7 +263,7 @@
         "onScreenUpdateInterval": 10000,
         "threshold": 10
       },
-      "minVersion": "0.8.0",
+      "minVersion": "0.10.0",
       "nodeTimeCorrection": 500
     },
     "services": {
@@ -339,9 +301,6 @@
             "url": "http://z455rax4mwcseyc7efog7czrbwdvphwocatl5sjcc6htcoj2k2vz7dad.onion"
           },
           {
-            "url": "http://cds45bjd7ynxkffxpzfifnm55r6vmhgocvpvonjmry3mrskuhda6z7qd.onion"
-          },
-          {
             "url": "http://3ytwoe62bqw264v4rkaqpn5iovdg3oxly5tx2uc5qijkrdqixm6tmdyd.onion"
           }
         ],
@@ -350,7 +309,8 @@
           "crucialUpdateInterval": 30000,
           "onScreenUpdateInterval": 10000,
           "threshold": 6000000
-        }
+        },
+        "minVersion": "0.1.0"
       }
     }
   }

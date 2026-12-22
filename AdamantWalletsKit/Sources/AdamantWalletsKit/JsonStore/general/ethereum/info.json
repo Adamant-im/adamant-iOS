@@ -10,7 +10,7 @@
   "symbol": "ETH",
   "type": "coin",
   "decimals": 18,
-  "cryptoTransferDecimals": 6,
+  "cryptoTransferDecimals": 8,
   "status": "active",
   "qqPrefix": "ethereum",
   "createCoin": true,
@@ -38,20 +38,12 @@
     "displayName": "eth-node",
     "list": [
       {
-        "url": "https://ethnode2.adamant.im",
-        "alt_ip": "http://95.216.114.252:44099"
-      },
-      {
         "url": "https://ethnode3.adamant.im",
         "alt_ip": "http://46.4.37.157:44099"
       },
       {
         "url": "https://ethnode2.bbry.org",
         "alt_ip": "http://65.108.52.254:41311"
-      },
-      {
-        "url": "https://ethnode3.bbry.org",
-        "alt_ip": "http://100.42.184.57:7318"
       }
     ],
     "healthCheck": {
@@ -71,20 +63,12 @@
       },
       "list": [
         {
-          "url": "https://ethnode2.adamant.im",
-          "alt_ip": "http://95.216.114.252:44099"
-        },
-        {
           "url": "https://ethnode3.adamant.im",
           "alt_ip": "http://46.4.37.157:44099"
         },
         {
           "url": "https://ethnode2.bbry.org",
           "alt_ip": "http://65.108.52.254:41311"
-        },
-        {
-          "url": "https://ethnode3.bbry.org",
-          "alt_ip": "http://100.42.184.57:7318"
         }
       ],
       "healthCheck": {
@@ -117,11 +101,8 @@
       "displayName": "eth-node",
       "list": [
         {
-          "url": "http://jpbrp6xapsyfnvyosrpu5wmoi62fqotazkicjeiob32yz77rt7axobqd.onion",
+          "url": "http://rekynxikhumzsme7phumocz3mquy7y3onkw33skmvk2akjkin2iopqqd.onion",
           "hasIndex": true
-        },
-        {
-          "url": "http://rekynxikhumzsme7phumocz3mquy7y3onkw33skmvk2akjkin2iopqqd.onion"
         }
       ],
       "healthCheck": {
@@ -140,9 +121,6 @@
           "docs": "https://github.com/Adamant-im/ETH-transactions-storage?tab=readme-ov-file#api-request-examples"
         },
         "list": [
-          {
-            "url": "http://jpbrp6xapsyfnvyosrpu5wmoi62fqotazkicjeiob32yz77rt7axobqd.onion"
-          },
           {
             "url": "http://rekynxikhumzsme7phumocz3mquy7y3onkw33skmvk2akjkin2iopqqd.onion"
           }

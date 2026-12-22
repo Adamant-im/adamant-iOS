@@ -35,20 +35,12 @@
     "displayName": "btc-node",
     "list": [
       {
-        "url": "https://btcnode1.adamant.im/bitcoind",
-        "alt_ip": "http://176.9.38.204:44099/bitcoind"
-      },
-      {
         "url": "https://btcnode3.adamant.im/bitcoind",
         "alt_ip": "http://195.201.242.108:44099/bitcoind"
       },
       {
-        "url": "https://btcnode1.bbry.org/bitcoind",
-        "alt_ip": "http://100.42.184.57:8617/bitcoind"
-      },
-      {
         "url": "https://btcnode3.bbry.org/bitcoind",
-        "alt_ip": "http://23.105.226.67:39914/bitcoind"
+        "alt_ip": "http://147.93.131.80:39914/bitcoind"
       }
     ],
     "healthCheck": {
@@ -68,20 +60,12 @@
       },
       "list": [
         {
-          "url": "https://btcnode1.adamant.im",
-          "alt_ip": "http://176.9.38.204:44099"
-        },
-        {
           "url": "https://btcnode3.adamant.im",
           "alt_ip": "http://195.201.242.108:44099"
         },
         {
-          "url": "https://btcnode1.bbry.org",
-          "alt_ip": "http://100.42.184.57:8617"
-        },
-        {
           "url": "https://btcnode3.bbry.org",
-          "alt_ip": "http://23.105.226.67:39914"
+          "alt_ip": "http://147.93.131.80:39914"
         }
       ],
       "healthCheck": {
@@ -114,9 +98,6 @@
       "displayName": "btc-node",
       "list": [
         {
-          "url": "http://cc6ibzkfeseuwnmtjc6hlsd44bzg2sr3shbv7n35nj2rk2vm6dmtlnqd.onion/bitcoind"
-        },
-        {
           "url": "http://grnpvgtlrfws3424l726td5lctsod3hq2at4lhiasmedpxygbo5u2bqd.onion/bitcoind"
         }
       ],
@@ -136,9 +117,6 @@
           "docs": "https://github.com/blockstream/esplora/blob/master/API.md"
         },
         "list": [
-          {
-            "url": "http://cc6ibzkfeseuwnmtjc6hlsd44bzg2sr3shbv7n35nj2rk2vm6dmtlnqd.onion"
-          },
           {
             "url": "http://grnpvgtlrfws3424l726td5lctsod3hq2at4lhiasmedpxygbo5u2bqd.onion"
           }
