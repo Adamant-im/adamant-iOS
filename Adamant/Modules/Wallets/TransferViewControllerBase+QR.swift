@@ -8,7 +8,6 @@
 
 import AVFoundation
 import CommonKit
-import EFQRCode
 import Photos
 @preconcurrency import QRCodeReader
 import UIKit
@@ -106,7 +105,7 @@ extension TransferViewControllerBase: UINavigationControllerDelegate, UIImagePic
             return
         }
 
-        let codes = EFQRCode.recognize(cgImage)
+        let codes = AdamantQRTools.recognize(cgImage)
 
         if codes.contains(where: { handleRawAddress($0) }) {
             vibroService.applyVibration(.medium)

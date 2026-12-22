@@ -32,12 +32,11 @@ final class DogeWalletServiceTests: XCTestCase {
         sut.dogeApiService = dogeApiServiceProtocolMock
         transactionFactoryMock = BitcoinKitTransactionFactoryProtocolMock()
         sut.btcTransactionFactory = transactionFactoryMock
-        Matcher.default.register((AddressProtocol & QRCodeConvertible).self) {
+        Matcher.default.register(AddressProtocol.self) {
             $0.lockingScript == $1.lockingScript
                 && $0.lockingScriptPayload == $1.lockingScriptPayload
                 && $0.scriptType == $1.scriptType
                 && $0.stringValue == $1.stringValue
-                && $0.qrcodeString == $1.qrcodeString
         }
     }
 

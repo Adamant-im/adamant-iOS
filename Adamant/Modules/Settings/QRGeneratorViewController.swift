@@ -7,7 +7,6 @@
 //
 
 import CommonKit
-import EFQRCode
 import Eureka
 import Photos
 import UIKit

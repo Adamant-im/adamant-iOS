@@ -10,6 +10,7 @@ import CommonKit
 import Eureka
 import Foundation
 import MyLittlePinpad
+import UIKit
 
 extension AccountViewController {
     func setStayLoggedIn(enabled: Bool) {

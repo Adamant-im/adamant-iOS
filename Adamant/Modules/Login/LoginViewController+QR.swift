@@ -8,7 +8,6 @@
 
 import AVFoundation
 import CommonKit
-import EFQRCode
 import Photos
 @preconcurrency import QRCodeReader
 import UIKit
@@ -99,7 +98,7 @@ extension LoginViewController: UINavigationControllerDelegate, UIImagePickerCont
             return
         }
 
-        let codes = EFQRCode.recognize(cgImage)
+        let codes = AdamantQRTools.recognize(cgImage)
         if codes.count > 0 {
             for aCode in codes {
                 if AdamantUtilities.validateAdamantPassphrase(passphrase: aCode) {

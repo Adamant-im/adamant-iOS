@@ -8,7 +8,8 @@
 
 import Combine
 import CommonKit
-import Firebase
+import FirebaseCore
+import FirebaseCrashlytics
 import Foundation
 
 @MainActor
@@ -71,6 +72,8 @@ final class AdamantCrashlyticsService: CrashlyticsService {
 
     private func updateCrashlyticSDK(isEnabled: Bool) {
         configureIfNeeded()
+        // The SDK is never loaded for users who haven't turned the reports on
+        guard isConfigured else { return }
         Crashlytics.crashlytics().setCrashlyticsCollectionEnabled(isEnabled)
     }
 }

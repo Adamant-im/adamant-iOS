@@ -14,8 +14,4 @@ public protocol AddressProtocol {
     var lockingScript: Data { get }
 }
 
-#if os(iOS) || os(tvOS) || os(watchOS)
-    public typealias Address = AddressProtocol & QRCodeConvertible
-#else
-    public typealias Address = AddressProtocol
-#endif
+public typealias Address = AddressProtocol
