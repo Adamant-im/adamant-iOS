@@ -31,7 +31,8 @@ struct RawBtcInput: Decodable {
     }
 
     let txId: String
-    let prevout: RawBtcOutput
+    /// Newly mined coins have no previous output
+    let prevout: RawBtcOutput?
 }
 
 struct RawBtcOutput: Decodable {
@@ -40,13 +41,14 @@ struct RawBtcOutput: Decodable {
         case value
     }
 
-    let address: String
+    /// Some outputs (`OP_RETURN`, for example) have no address
+    let address: String?
     let value: Decimal
 
     init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
 
-        self.address = try container.decode(String.self, forKey: .address)
+        self.address = try container.decodeIfPresent(String.self, forKey: .address)
 
         let raw = try container.decode(Decimal.self, forKey: .value)
         self.value = raw / BtcWalletService.multiplier
@@ -86,10 +88,10 @@ extension RawBtcTransactionResponse {
         }
 
         // Transfers
-        var myInputs = inputs.filter { $0.prevout.address == address }
+        var myInputs = inputs.compactMap { $0.prevout }.filter { $0.address == address }
         var myOutputs = outputs.filter { $0.address == address }
 
-        var totalInputsValue = myInputs.map { $0.prevout.value }.reduce(0, +) - fee
+        var totalInputsValue = myInputs.map { $0.value }.reduce(0, +) - fee
         var totalOutputsValue = myOutputs.map { $0.value }.reduce(0, +)
 
         if totalInputsValue == totalOutputsValue {
@@ -108,15 +110,15 @@ extension RawBtcTransactionResponse {
 
         if totalInputsValue < totalOutputsValue {
             while let i = myInputs.first {
-                totalInputsValue -= i.prevout.value
-                totalOutputsValue -= i.prevout.value
+                totalInputsValue -= i.value
+                totalOutputsValue -= i.value
 
                 myInputs.removeFirst()
             }
         }
 
-        let senders = Set(inputs.map { $0.prevout.address })
-        let recipients = Set(outputs.map { $0.address })
+        let senders = Set(inputs.compactMap { $0.prevout?.address })
+        let recipients = Set(outputs.compactMap { $0.address })
 
         let sender: String
         let recipient: String

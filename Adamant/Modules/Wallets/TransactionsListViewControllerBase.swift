@@ -240,7 +240,7 @@ class TransactionsListViewControllerBase: UIViewController {
 
     @MainActor
     func loadData(silent: Bool) {
-        loadData(offset: offset, silent: true)
+        loadData(offset: offset, silent: silent)
     }
 
     @MainActor
@@ -248,6 +248,9 @@ class TransactionsListViewControllerBase: UIViewController {
         guard !isBusy else { return }
 
         guard reachabilityMonitor.connection else {
+            finishLoading()
+            guard !silent else { return }
+
             dialogService.showError(
                 withMessage: .adamant.sharedErrors.networkError,
                 supportEmail: false,
@@ -258,15 +261,16 @@ class TransactionsListViewControllerBase: UIViewController {
 
         isBusy = true
         Task {
+            var loadedCount = 0
+
             do {
-                let count = try await walletService.core.loadTransactions(
+                loadedCount = try await walletService.core.loadTransactions(
                     offset: offset,
                     limit: limit
                 )
-                self.offset += count
+                self.offset = offset + loadedCount
                 emptyLabel.isHidden = self.transactions.count > 0
             } catch {
-                isNeedToLoadMoore = false
                 emptyLabel.isHidden = self.transactions.count > 0
 
                 if !silent {
@@ -279,10 +283,30 @@ class TransactionsListViewControllerBase: UIViewController {
                 }
             }
 
-            isBusy = false
-            refreshControl.endRefreshing()
-            updateLoadingView(isHidden: true)
+            finishLoading()
+
+            // Cells that are already on the screen won't ask for the next page
+            if loadedCount > 0, let lastRow = tableView.indexPathsForVisibleRows?.last?.row {
+                loadMoreIfNeeded(displayedRow: lastRow)
+            }
         }.stored(in: taskManager)
+    }
+
+    func finishLoading() {
+        isBusy = false
+        refreshControl.endRefreshing()
+        updateLoadingView(isHidden: true)
+        stopBottomIndicator()
+    }
+
+    private func loadMoreIfNeeded(displayedRow: Int) {
+        guard !isBusy,
+            isNeedToLoadMoore,
+            tableView.numberOfRows(inSection: .zero) - displayedRow < 3
+        else { return }
+
+        bottomActivityIndicatorView.startAnimating()
+        loadData(silent: true)
     }
 
     // MARK: - To override
@@ -318,18 +342,7 @@ class TransactionsListViewControllerBase: UIViewController {
     }
 
     func tableView(_ tableView: UITableView, willDisplay cell: UITableViewCell, forRowAt indexPath: IndexPath) {
-        guard !isBusy,
-            isNeedToLoadMoore,
-            tableView.numberOfRows(inSection: .zero) - indexPath.row < 3
-        else {
-            if tableView.tableFooterView == nil, isBusy {
-                bottomActivityIndicatorView.startAnimating()
-            }
-            return
-        }
-
-        bottomActivityIndicatorView.startAnimating()
-        loadData(silent: true)
+        loadMoreIfNeeded(displayedRow: indexPath.row)
     }
 
     @objc func handleRefresh() {

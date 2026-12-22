@@ -95,8 +95,6 @@ final class DashWalletService: WalletCoreProtocol, WalletStaticCoreProtocol, @un
 
     static let kvsAddress = "dash:address"
 
-    @Atomic var transatrionsIds = [String]()
-
     var lastTransactionId: String? {
         get {
             lastTransactionStorage.getLastTransactionId()
@@ -488,22 +486,14 @@ extension DashWalletService {
             throw WalletServiceError.accountNotFound
         }
 
-        let allTransactionsIds = try await requestTransactionsIds(for: address).reversed()
+        // Nodes return the oldest transactions first
+        let ids = try await requestTransactionsIds(for: address)
+            .reversed()
+            .dropFirst(offset)
+            .prefix(limit)
 
-        let availableToLoad = allTransactionsIds.count - offset
-
-        let maxPerRequest =
-            availableToLoad > limit
-            ? limit
-            : availableToLoad
-
-        let startIndex = allTransactionsIds.index(allTransactionsIds.startIndex, offsetBy: offset)
-        let endIndex = allTransactionsIds.index(startIndex, offsetBy: maxPerRequest)
-        let ids = Array(allTransactionsIds[startIndex..<endIndex])
-
-        let trs = try await getTransactions(by: ids)
-
-        return trs
+        guard !ids.isEmpty else { return [] }
+        return try await getTransactions(by: Array(ids))
     }
 
     func getLocalTransactionHistory() -> [TransactionDetails] {

@@ -188,6 +188,7 @@ final class BtcWalletService: WalletCoreProtocol, WalletStaticCoreProtocol, @unc
 
     @ObservableValue private(set) var transactions: [TransactionDetails] = []
     @ObservableValue private(set) var hasMoreOldTransactions: Bool = true
+    @Atomic private var lastLoadedTxId: String?
 
     var transactionsPublisher: AnyObservable<[TransactionDetails]> {
         $transactions.eraseToAnyPublisher()
@@ -263,6 +264,7 @@ final class BtcWalletService: WalletCoreProtocol, WalletStaticCoreProtocol, @unc
                 }
                 self?.coinStorage.clear()
                 self?.hasMoreOldTransactions = true
+                self?.lastLoadedTxId = nil
                 self?.transactions = []
                 self?.balanceInvalidationSubscription = nil
             }
@@ -762,12 +764,11 @@ extension BtcWalletService {
     }
 
     func getTransactionsHistory(offset: Int, limit: Int) async throws -> [TransactionDetails] {
-        let txId =
-            offset == .zero
-            ? nil
-            : transactions.last?.txId
+        let page = try await getTransactions(fromTx: offset == .zero ? nil : lastLoadedTxId)
 
-        return try await getTransactions(fromTx: txId)
+        // Pages go from the newest transaction to the oldest one
+        if let txId = page.last?.txId { lastLoadedTxId = txId }
+        return page
     }
 
     func getLocalTransactionHistory() -> [TransactionDetails] {

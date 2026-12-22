@@ -309,6 +309,66 @@ final class BtcWalletServiceTests: XCTestCase {
         XCTAssertNil(result.error)
     }
 
+    func test_getTransactionsHistory_nextPageStartsAfterLastLoadedTransaction() async throws {
+        // GIVEN
+        sut.setWalletForTests(try makeWallet())
+        let firstPagePath = BtcApiCommands.getTransactions(for: Constants.btcAddress)
+        let secondPagePath = BtcApiCommands.getTransactions(for: Constants.btcAddress, fromTx: "tx2")
+        await givenTransactions(["tx3", "tx2"], path: firstPagePath)
+        await givenTransactions(["tx1"], path: secondPagePath)
+
+        // WHEN
+        let firstPage = try await sut.getTransactionsHistory(offset: 0, limit: 25)
+        let secondPage = try await sut.getTransactionsHistory(offset: 2, limit: 25)
+
+        // THEN
+        XCTAssertEqual(firstPage.map(\.txId), ["tx3", "tx2"])
+        XCTAssertEqual(secondPage.map(\.txId), ["tx1"])
+    }
+
+    func test_getTransactionsHistory_outputWithoutAddress() async throws {
+        // GIVEN
+        sut.setWalletForTests(try makeWallet())
+        await givenTransactions(["tx"], path: BtcApiCommands.getTransactions(for: Constants.btcAddress))
+
+        // WHEN
+        let transactions = try await sut.getTransactionsHistory(offset: 0, limit: 25)
+
+        // THEN
+        let transaction = try XCTUnwrap(transactions.first)
+        XCTAssertEqual(transaction.senderAddress, Constants.anotherBtcAddress)
+        XCTAssertEqual(transaction.recipientAddress, Constants.btcAddress)
+        XCTAssertEqual(transaction.amountValue, Decimal(string: "0.0005"))
+        XCTAssertFalse(transaction.isOutgoing)
+    }
+
+    /// Every transaction has an `OP_RETURN` output
+    private func givenTransactions(_ ids: [String], path: String) async {
+        let transactions = ids.map {
+            """
+            {"txid":"\($0)","fee":1000,"status":{"confirmed":true,"block_height":1,"block_hash":"hash","block_time":1700000000},
+            "vin":[{"txid":"input","prevout":{"scriptpubkey_address":"\(Constants.anotherBtcAddress)","value":51000}}],
+            "vout":[{"scriptpubkey_address":"\(Constants.btcAddress)","value":50000},{"scriptpubkey_type":"op_return","value":0}]}
+            """
+        }
+        let data = Data("[\(transactions.joined(separator: ","))]".utf8)
+
+        await apiCoreMock.isolated { mock in
+            mock.given(
+                .sendRequestBasic(
+                    origin: .any,
+                    path: .value(path),
+                    method: .any,
+                    parameters: .any([String: Bool].self),
+                    encoding: .any,
+                    timeout: .any,
+                    downloadProgress: .any,
+                    willReturn: APIResponseModel(result: .success(data), data: data, code: 200)
+                )
+            )
+        }
+    }
+
     private func makeWallet(address: String = Constants.btcAddress) throws -> BtcWallet {
         let privateKeyData = "my long passphrase"
             .data(using: .utf8)!
