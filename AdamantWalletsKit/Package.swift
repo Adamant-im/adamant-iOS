@@ -6,7 +6,7 @@ import PackageDescription
 let package = Package(
     name: "AdamantWalletsKit",
     platforms: [
-        .iOS(.v15), .macOS(.v10_15)
+        .iOS(.v16), .macOS(.v10_15)
     ],
     products: [
         .library(

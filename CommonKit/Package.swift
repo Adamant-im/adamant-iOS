@@ -7,7 +7,7 @@ let package = Package(
     name: "CommonKit",
     defaultLocalization: "en",
     platforms: [
-        .iOS(.v15)
+        .iOS(.v16)
     ],
     products: [
         // Products define the executables and libraries a package produces,

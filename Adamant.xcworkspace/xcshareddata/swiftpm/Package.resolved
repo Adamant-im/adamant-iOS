@@ -245,15 +245,6 @@
         }
       },
       {
-        "package": "ProcedureKit",
-        "repositoryURL": "https://github.com/ProcedureKit/ProcedureKit.git",
-        "state": {
-          "branch": null,
-          "revision": "a7fa565e648d90083c7f10c0c6be9bf249dcdbde",
-          "version": "5.2.0"
-        }
-      },
-      {
         "package": "promises",
         "repositoryURL": "https://github.com/google/promises.git",
         "state": {
@@ -281,15 +272,6 @@
         }
       },
       {
-        "package": "Reachability.swift",
-        "repositoryURL": "https://github.com/ashleymills/Reachability.swift",
-        "state": {
-          "branch": null,
-          "revision": "c01bbdf2d633cf049ae1ed1a68a2020a8bda32e2",
-          "version": "5.1.0"
-        }
-      },
-      {
         "package": "RNCryptor",
         "repositoryURL": "https://github.com/RNCryptor/RNCryptor.git",
         "state": {
@@ -314,15 +296,6 @@
           "branch": null,
           "revision": "e1577acf2b6e90086d01a6d5e2b8efdaae033568",
           "version": "2.3.0"
-        }
-      },
-      {
-        "package": "SipHash",
-        "repositoryURL": "https://github.com/attaswift/SipHash",
-        "state": {
-          "branch": null,
-          "revision": "e325083424688055363bbfcb7f1a440d7d7a1bae",
-          "version": "1.2.2"
         }
       },
       {

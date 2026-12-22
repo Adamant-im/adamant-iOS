@@ -26,6 +26,6 @@
       location = "group:Adamant.xcodeproj">
    </FileRef>
    <FileRef
-      location = "group:Pods/Pods.xcodeproj">
+      location = "group:pckg/VendoredUI">
    </FileRef>
 </Workspace>
