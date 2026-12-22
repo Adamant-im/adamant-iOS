@@ -13,7 +13,6 @@ args:
     - XCTest
     - Alamofire
     - BitcoinKit
-    - LiskKit
   testable:
     - Adamant
     - SwiftyMocky

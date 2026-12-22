@@ -2,7 +2,7 @@
 name: code-style
 description: iOS platform rules, Swift conventions, dependency injection patterns, and code quality standards for ADAMANT iOS. Use when writing or reviewing code.
 license: Apache-2.0
-compatibility: Swift 5.9+, iOS 15.0+, UIKit, Swinject
+compatibility: Swift 5 and 6 modes, iOS 16.0+, UIKit and SwiftUI, Swinject
 metadata:
   project: adamant-ios
   domain: code-quality
@@ -14,9 +14,10 @@ Code style conventions, platform rules, and quality standards for ADAMANT iOS.
 
 ## iOS Platform and Swift Rules
 
-- **Target iOS 15.0+** as specified in `Podfile` and package manifests
-- **Use Swift 5.9+** language features as appropriate
-- **Follow UIKit patterns**; this is not a SwiftUI project
+- **Target iOS 16.0+** as specified in the project and package manifests
+- **Use modern Swift** (`async`/`await`, actors, `Sendable`); CommonKit is compiled in the Swift 6 mode
+- **Chats, wallets and login are UIKit**; newer screens in settings are SwiftUI inside `UIHostingController`
+- **The app also runs on Macs with Apple silicon** as "Designed for iPad"; check `isMacOS` branches
 - **Respect iOS lifecycle events** and state restoration
 - **Handle memory warnings and background transitions** properly
 - **Use `@MainActor`** or `DispatchQueue.main.async` for UI updates from background threads
@@ -35,8 +36,8 @@ Code style conventions, platform rules, and quality standards for ADAMANT iOS.
 ## Code Style and Quality Rules
 
 - **Follow existing code style and patterns** in the repository
-- **SwiftLint is configured** but many rules are disabled (see `.swiftlint.yml`); follow the enabled rules strictly
-- **SwiftFormat configuration exists** (`.swiftformat`); use it for consistent formatting
+- **Format code with `make format`**. It runs `swift-format`, which is a part of Xcode, with the `.swiftformat` configuration
+- **Do not add compiler warnings**
 - **Prefer clarity over cleverness**
 - **Write self-documenting code**; add comments only when necessary to explain "why" not "what"
 - **Keep functions focused and reasonably sized**
@@ -48,9 +49,8 @@ Code style conventions, platform rules, and quality standards for ADAMANT iOS.
 
 - **Keep transaction bytes, signing behavior, and verification** compatible with ADAMANT network expectations unless a coordinated protocol update is planned
 - **For protocol-impacting changes**, align with AIPs and update related docs/spec references
-- **Maintain backward compatibility** with existing user data and Core Data models
-- **Use Core Data migrations properly** when schema changes are required
-- **Test migration paths** from previous app versions
+- **Maintain backward compatibility** with data in Keychain and `UserDefaults`
+- **Core Data is stored only in memory** and filled from the blockchain after every login, so its model can be changed without migrations
 
 ## Change Discipline
 
@@ -58,8 +58,7 @@ Code style conventions, platform rules, and quality standards for ADAMANT iOS.
 - **Preserve backward compatibility** for user data and persisted state where possible
 - **When touching legacy code**, improve locally without broad unrelated rewrites
 - **Add or update tests** near the changed behavior
-- **Update localization strings** when adding new user-facing text
-- **Update all supported languages** or mark missing translations with English fallback
+- **Add new user-facing strings to all languages** and run `make localizations`
 
 ## UX Rules for Security-Critical Flows
 

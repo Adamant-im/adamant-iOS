@@ -2,7 +2,7 @@
 name: testing-validation
 description: Testing and validation requirements for ADAMANT iOS. Use when writing tests, validating changes, or ensuring code quality before commits.
 license: Apache-2.0
-compatibility: Xcode, Swift, xcodebuild, SwiftLint
+compatibility: Xcode 26+, Swift, xcodebuild
 metadata:
   project: adamant-ios
   domain: quality
@@ -20,17 +20,22 @@ For any non-trivial change, report exactly what was run.
 
 Run before considering any change complete:
 
-- **Build the project** in Xcode without errors
-- **Run SwiftLint**: `swiftlint` (or via Xcode build phase)
-- **Run unit tests**: `Cmd+U` in Xcode or `xcodebuild test` command
+- **Build the project** without errors and new warnings: `make build`
+- **Run unit tests**: `make test`
+- **Check strings** when texts are changed: `make localizations`
+- **Format changed files**: `make format`
 - **Test on both iPhone and iPad simulators** when UI changes are involved
 - **Test in both light and dark mode** when UI changes are involved
+- **Test in Arabic** when the layout is changed, because it is mirrored
+
+When Xcode isn't available locally, push a branch and open a pull request: `.github/workflows/ci.yml` builds the app and runs the tests on two versions of Xcode, and keeps the logs as artifacts
 
 ## Test Organization
 
 - **Unit tests**: `AdamantTests/`
 - **Disabled/legacy tests**: `AdamantTests/DisabledTests/`
 - **Test stubs and mocks**: `AdamantTests/Stubs/`
+- **Generated mocks**: `AdamantTests/Stubs/Generated/`, made by Sourcery for protocols with the `// sourcery: AutoMockable` comment during a build. They are not in git
 - **Test extensions**: `AdamantTests/Extensions/`
 
 ## Test Requirements
@@ -48,8 +53,7 @@ When adding or modifying code:
 
 - **Standard build**: Build and run in Xcode
 - **Release build**: Test with Release configuration to catch optimization-related issues
-- **Pod dependencies**: Run `pod install` after Podfile changes
-- **Package dependencies**: Ensure Swift Package Manager dependencies resolve correctly
+- **Package dependencies**: Commit `Package.resolved` of the workspace after changing dependencies
 
 ## Edge Cases to Test
 
@@ -80,7 +84,3 @@ Activate this skill when:
 - Setting up CI/CD pipelines
 - Investigating test failures
 - Planning test coverage for new features
-
-## See Also
-
-- [Validation Scripts](scripts/validate-build.sh) for automated validation

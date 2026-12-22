@@ -1,26 +1,45 @@
-# Define variables
-CLI_BINARY_ROOT=scripts/AdamantCLI
-CLI_BINARY=scripts/AdamantCLI/adamant-cli
-CLI_NAME=adamant-cli
+WORKSPACE = Adamant.xcworkspace
+SCHEME ?= Adamant.Dev
+DESTINATION ?= platform=iOS Simulator,name=iPhone 17
+SECRETS = CommonKit/Sources/CommonKit/AdamantSecret.swift
+XCODEBUILD = xcodebuild -workspace $(WORKSPACE) -scheme $(SCHEME) -destination '$(DESTINATION)' \
+	-skipMacroValidation -skipPackagePluginValidation
 
-$(CLI_BINARY):
-	@$(MAKE) -C scripts/AdamantCLI
+SHELL = /bin/bash
 
-.PHONY: configure
-configure: $(CLI_BINARY)
-	@$(MAKE) -C scripts/AdamantCLI -f Makefile
-	@CLI_DIR=$(shell pwd)/$(shell dirname $(CLI_BINARY)); \
-	if ! grep -q "$$CLI_DIR" $(HOME)/.zshrc; then \
-		echo "path+=('$$CLI_DIR')" >> $(HOME)/.zshrc; \
-		source $(HOME)/.zshrc; \
-		echo "Added $$CLI_DIR/AdamantCLI to PATH"; \
-	else \
-		echo "Already in PATH"; \
-	fi
-	@echo "✅ Done. Use '$(CLI_NAME)' without './'."
+.DEFAULT_GOAL := help
+.PHONY: help setup hooks mocks format build test localizations wallets
 
-.PHONY: clean
-clean:
-	@rm -f $(CLI_BINARY)
-	@rm -rf $(CLI_BINARY_ROOT)/build
-	@echo "Removed binary: $(CLI_BINARY)"
+help: ## Show the commands
+	@grep -hE '^[a-z]+:.*## ' $(MAKEFILE_LIST) | awk -F ':.*## ' '{ printf "  make %-14s %s\n", $$1, $$2 }'
+
+setup: $(SECRETS) ## Install tools and create placeholder secrets
+	@command -v brew > /dev/null || { echo "Install Homebrew first: https://brew.sh"; exit 1; }
+	brew install sourcery xcbeautify
+
+# The file of release builds is never overwritten
+$(SECRETS):
+	@cp Templates/AdamantSecret.swift.template $@
+	@echo "Created $@ with placeholders"
+
+hooks: ## Format staged files on every commit
+	git config core.hooksPath .githooks
+
+mocks: ## Generate mocks for tests
+	sourcery --config .sourcery.yml
+
+format: ## Format changed Swift files
+	@{ git diff --name-only --diff-filter=ACMR HEAD -- '*.swift'; git ls-files --others --exclude-standard -- '*.swift'; } \
+		| tr '\n' '\0' | xargs -0 xcrun swift-format format --in-place --configuration .swiftformat
+
+build: $(SECRETS) ## Build the app
+	set -o pipefail; $(XCODEBUILD) build | xcbeautify --quiet
+
+test: $(SECRETS) ## Run unit tests
+	set -o pipefail; $(XCODEBUILD) test | xcbeautify
+
+localizations: ## Check that all languages have all strings
+	python3 scripts/check_localizations.py
+
+wallets: ## Update coins, tokens and nodes from adamant-wallets
+	python3 scripts/update_wallets.py

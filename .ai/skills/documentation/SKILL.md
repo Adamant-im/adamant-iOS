@@ -56,7 +56,7 @@ This is text after the list.
 
 Use these sources when implementing or reviewing changes:
 
-- **This repository**: `README.md`, current code, and passing tests
+- **This repository**: `README.md`, `CONTRIBUTING.md`, current code, and passing tests
 - **ADAMANT Node guidelines baseline**: <https://github.com/Adamant-im/adamant/blob/dev/AGENTS.md>
 - **ADAMANT PWA guidelines**: <https://github.com/Adamant-im/adamant-im/blob/dev/AGENTS.md>
 - **Org-wide issue/label governance**: <https://github.com/Adamant-im/.github>
