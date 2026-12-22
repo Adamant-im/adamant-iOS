@@ -383,8 +383,7 @@ extension EthTransactionShort: Decodable {
         contract_value = BigUInt(contractValueRaw, radix: 16) ?? BigUInt.zero
 
         if !contract_to.isEmpty {
-            let address = "0x" + contract_to.reversed()[..<40].reversed()
-            to = address
+            to = "0x" + contract_to.suffix(40)
         }
     }
 }

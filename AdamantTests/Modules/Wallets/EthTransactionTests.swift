@@ -74,6 +74,17 @@ final class EthTransactionTests: XCTestCase {
         }
     }
 
+    func test_historyItem_withShortContractRecipient_doesNotCrash() throws {
+        let json = """
+            {"time": 1, "txfrom": "0x1", "txto": "0x2", "gas": 21000, "gasprice": 1, "block": 1,
+            "txhash": "\\\\x99", "value": 0, "contract_to": "abc", "contract_value": "ff"}
+            """
+        let transaction = try JSONDecoder().decode(EthTransactionShort.self, from: Data(json.utf8))
+
+        XCTAssertEqual(transaction.to, "0xabc")
+        XCTAssertEqual(transaction.contract_value, 255)
+    }
+
     private func transferData(amount: BigUInt) throws -> Data {
         let address = try XCTUnwrap(EthereumAddress(recipient)).addressData
         let amount = amount.serialize()

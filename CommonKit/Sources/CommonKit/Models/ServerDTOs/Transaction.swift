@@ -84,7 +84,9 @@ extension Transaction: Codable {
         // The protocol stores a timestamp in 4 bytes. A bigger value would overflow the calculations below.
         let timestamp = UInt64(try container.decode(UInt32.self, forKey: .timestamp))
         self.timestamp = timestamp + UInt64(AdamantUtilities.magicAdamantTimeInterval)
-        self.timestampMs = (try? container.decodeIfPresent(UInt64.self, forKey: .timestampMs)) ?? self.timestamp * 1000
+        // The database stores it as Int64
+        let timestampMs = try? container.decodeIfPresent(Int64.self, forKey: .timestampMs)
+        self.timestampMs = timestampMs.flatMap { UInt64(exactly: $0) } ?? self.timestamp * 1000
         self.date = AdamantUtilities.decodeAdamant(timestamp: TimeInterval(timestamp))
     }
 

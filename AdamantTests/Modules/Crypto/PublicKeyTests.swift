@@ -85,14 +85,24 @@ final class PublicKeyTests: XCTestCase {
         XCTAssertThrowsError(try makeTransaction(timestamp: UInt64.max))
     }
 
+    func test_transaction_wrongMillisecondsAreReplaced() throws {
+        XCTAssertEqual(try makeTransaction(timestampMs: "1504371601500").timestampMs, 1_504_371_601_500)
+
+        for value in ["18446744073709551615", "-1", "null"] {
+            let transaction = try makeTransaction(timestampMs: value)
+            XCTAssertEqual(transaction.timestampMs, transaction.timestamp * 1000)
+        }
+    }
+
     private func makeTransaction(
         id: String = "1",
         timestamp: UInt64 = 1,
+        timestampMs: String = "null",
         senderId: String = "U1",
         senderPublicKey: String = ""
     ) throws -> Transaction {
         let json = """
-            {"id":"\(id)","type":0,"timestamp":\(timestamp),"senderPublicKey":"\(senderPublicKey)","senderId":"\(senderId)",
+            {"id":"\(id)","type":0,"timestamp":\(timestamp),"timestampMs":\(timestampMs),"senderPublicKey":"\(senderPublicKey)","senderId":"\(senderId)",
             "amount":0,"fee":0,"asset":{}}
             """
         return try JSONDecoder().decode(Transaction.self, from: Data(json.utf8))
