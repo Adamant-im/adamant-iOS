@@ -33,7 +33,7 @@ jobs:
       DEVELOPER_DIR: /Applications/Xcode_${{ matrix.xcode }}.app/Contents/Developer
       HOMEBREW_NO_AUTO_UPDATE: "1"
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Check localizations
         run: python3 scripts/check_localizations.py
       - name: Install tools
@@ -68,10 +68,11 @@ jobs:
             CODE_SIGNING_ALLOWED=NO | tee test.log | xcbeautify
       - name: Upload logs
         if: ${{ !cancelled() }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: logs-xcode-${{ matrix.xcode }}
           path: |
             build.log
             test.log
+            Adamant.xcworkspace/xcshareddata/swiftpm/Package.resolved
           if-no-files-found: ignore
