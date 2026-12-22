@@ -69,11 +69,19 @@ extension AdamantAccount: Decodable {
         self.multisignatures = try? container.decode([String].self, forKey: .multisignatures)
         self.uMultisignatures = try? container.decode([String].self, forKey: .uMultisignatures)
 
-        let unconfirmedBalance = Decimal(string: try container.decode(String.self, forKey: .unconfirmedBalance))!
-        self.unconfirmedBalance = unconfirmedBalance.shiftedFromAdamant()
-        let balance = Decimal(string: try container.decode(String.self, forKey: .balance))!
-        self.balance = balance.shiftedFromAdamant()
+        self.unconfirmedBalance = try container.decodeBalance(forKey: .unconfirmedBalance)
+        self.balance = try container.decodeBalance(forKey: .balance)
         self.isDummy = false
+    }
+}
+
+extension KeyedDecodingContainer<AdamantAccount.CodingKeys> {
+    fileprivate func decodeBalance(forKey key: Key) throws -> Decimal {
+        guard let balance = Decimal(string: try decode(String.self, forKey: key)) else {
+            throw DecodingError.dataCorruptedError(forKey: key, in: self, debugDescription: "Balance is not a number")
+        }
+
+        return balance.shiftedFromAdamant()
     }
 }
 

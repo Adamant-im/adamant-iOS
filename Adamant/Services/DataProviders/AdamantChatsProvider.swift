@@ -1737,7 +1737,10 @@ extension AdamantChatsProvider {
         context.mergePolicy = NSMergePolicy(merge: NSMergePolicyType.mergeByPropertyObjectTrumpMergePolicyType)
 
         // MARK: 1. Gather partner keys
-        let mapped = messageTransactions.map({ DirectionedTransaction(transaction: $0, isOut: $0.senderId == senderId) })
+        // A node can't be trusted: skip transactions with a sender key of another account
+        let mapped = messageTransactions
+            .filter(\.hasValidSenderKey)
+            .map { DirectionedTransaction(transaction: $0, isOut: $0.senderId == senderId) }
         let grouppedTransactions = Dictionary(grouping: mapped, by: { $0.isOut ? $0.transaction.recipientId : $0.transaction.senderId })
 
         // MARK: 2. Gather Accounts
