@@ -1,0 +1,9 @@
+• Nuevos idiomas: español, francés, japonés y árabe. Se han revisado los textos en los demás idiomas
+• Los envíos de Ethereum y tokens están listos para la próxima actualización de Ethereum
+• Un envío ya no aparece como fallido mientras los nodos no responden
+• Historial de transacciones completo para todas las monedas
+• La app comprueba que las claves recibidas de los nodos pertenecen a tus contactos
+• Los mensajes largos ya no ralentizan los chats
+• Nueva lista de nodos y recuperación más rápida tras problemas de conexión
+• iPad y Mac: el chat abierto aparece resaltado, los menús y las notificaciones funcionan mejor
+• Requiere iOS 16 o macOS 13
