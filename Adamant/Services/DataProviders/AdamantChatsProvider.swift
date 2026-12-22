@@ -54,7 +54,7 @@ actor AdamantChatsProvider: ChatsProvider {
     private let preLoadChatsCount = 5
     private var isConnectedToTheInternet = true
     private var onConnectionToTheInternetRestoredTasks = [() -> Void]()
-    
+
     private let chatUpdatingNotificator: AnyChatUpdatingNotificator
     var isUpdatingOvertiming: AnyObservable<Bool> { chatUpdatingNotificator.needToShowChatUpdateSpinnerObserver }
 
@@ -67,7 +67,6 @@ actor AdamantChatsProvider: ChatsProvider {
             )
         }
     }
-
 
     private var previousAppState: UIApplication.State?
 
@@ -164,8 +163,8 @@ actor AdamantChatsProvider: ChatsProvider {
 
         if let savedAddress: String = store.get(StoreKey.chatProvider.address), savedAddress == loggedAddress {
             if let raw: String = store.get(StoreKey.chatProvider.readedLastHeight),
-               let h = Int64(raw),
-               let chatsMarkAsUnread: Set<String> = store.get(StoreKey.chatProvider.markedChatsAsUnread)
+                let h = Int64(raw),
+                let chatsMarkAsUnread: Set<String> = store.get(StoreKey.chatProvider.markedChatsAsUnread)
             {
                 self.readedLastHeight = h
                 self.chatsMarkAsUnread = chatsMarkAsUnread
@@ -374,7 +373,7 @@ extension AdamantChatsProvider {
             senderId: address,
             privateKey: privateKey
         )
-        
+
         if !isInitiallySynced {
             isInitiallySynced = true
             preLoadChats(array, address: address, withInitial: true)
@@ -390,7 +389,8 @@ extension AdamantChatsProvider {
             removedMessages.contains(String(transaction.id))
         }
 
-        let regular: ArraySlice<Transaction> = withInitial
+        let regular: ArraySlice<Transaction> =
+            withInitial
             ? array.filter { transaction in
                 !removedMessages.contains(String(transaction.id))
             }.prefix(preLoadChatsCount)
@@ -400,7 +400,8 @@ extension AdamantChatsProvider {
         guard !preloadList.isEmpty else { return }
 
         for transaction in preloadList {
-            let recipientAddress = transaction.recipientId == address
+            let recipientAddress =
+                transaction.recipientId == address
                 ? transaction.senderId
                 : transaction.recipientId
 
@@ -908,7 +909,7 @@ extension AdamantChatsProvider {
         let context = NSManagedObjectContext(concurrencyType: .privateQueueConcurrencyType)
         context.parent = stack.container.viewContext
 
-        guard case let .richMessage(payload) = message else {
+        guard case .richMessage(let payload) = message else {
             throw ChatsProviderError.messageNotValid(.empty)
         }
 
@@ -962,7 +963,7 @@ extension AdamantChatsProvider {
             throw ChatsProviderError.transactionNotFound(id: transactionLocalyId)
         }
 
-        guard case let .richMessage(payload) = message else {
+        guard case .richMessage(let payload) = message else {
             throw ChatsProviderError.messageNotValid(.empty)
         }
 
@@ -1396,8 +1397,8 @@ extension AdamantChatsProvider {
 
             return transaction
         } catch {
-            guard case let (apiError) = (error as? ApiServiceError),
-                case let (.serverError(text)) = apiError,
+            guard case (let apiError) = (error as? ApiServiceError),
+                case (.serverError(let text)) = apiError,
                 text.contains("Transaction is already confirmed")
                     || text.contains("Transaction is already processed")
             else {
@@ -1573,7 +1574,7 @@ extension AdamantChatsProvider {
             return nil
         }
     }
-    
+
     nonisolated func getChatTransactionFromDB(id: String) -> ChatTransaction? {
         let request = NSFetchRequest<ChatTransaction>(entityName: "ChatTransaction")
         request.predicate = NSPredicate(format: "transactionId == %@", String(id))
@@ -1737,7 +1738,8 @@ extension AdamantChatsProvider {
 
         // MARK: 1. Gather partner keys
         // A node can't be trusted: skip transactions with a sender key of another account
-        let mapped = messageTransactions
+        let mapped =
+            messageTransactions
             .filter(\.hasValidSenderKey)
             .map { DirectionedTransaction(transaction: $0, isOut: $0.senderId == senderId) }
         let grouppedTransactions = Dictionary(grouping: mapped, by: { $0.isOut ? $0.transaction.recipientId : $0.transaction.senderId })

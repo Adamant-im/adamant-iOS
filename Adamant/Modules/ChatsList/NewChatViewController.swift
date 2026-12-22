@@ -312,7 +312,7 @@ final class NewChatViewController: FormViewController {
                 switch error {
                 case .dummy, .notFound, .notInitiated:
                     self.dialogService.dismissProgress()
-                        
+
                     dialogService.presentDummyChatAlert(
                         for: address,
                         from: nil,
@@ -489,7 +489,6 @@ extension NewChatViewController: UINavigationControllerDelegate, UIImagePickerCo
         }
     }
 
-    
     @MainActor
     func imagePickerController(
         _ picker: UIImagePickerController,
@@ -497,7 +496,7 @@ extension NewChatViewController: UINavigationControllerDelegate, UIImagePickerCo
     ) {
         Task { @MainActor in
             await dismissAsync(picker)
-            
+
             if let image = info[.originalImage] as? UIImage, let cg = image.cgImage {
                 let codes = AdamantQRTools.recognize(cg)
                 if let c = codes.first, let adm = c.getAdamantAddress() {

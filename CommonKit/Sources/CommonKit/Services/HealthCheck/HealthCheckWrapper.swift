@@ -89,7 +89,7 @@ open class HealthCheckWrapper<Service: Sendable, Error: HealthCheckableError>: S
                 switch response {
                 case .success:
                     return response
-                case let .failure(error):
+                case .failure(let error):
                     guard error.isNetworkError else { return response }
                     lastConnectionError = error
                 }

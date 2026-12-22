@@ -111,11 +111,11 @@ final class EthWalletService: WalletCoreProtocol, WalletStaticCoreProtocol, ERC2
     var qqPrefix: String {
         Self.qqPrefix
     }
-    
+
     var balanceCheckInterval: Int? {
         Self.balanceCheckInterval
     }
-    
+
     var balanceValidInterval: Int? {
         Self.balanceValidInterval
     }
@@ -206,7 +206,7 @@ final class EthWalletService: WalletCoreProtocol, WalletStaticCoreProtocol, ERC2
     var hasEnabledNodePublisher: AnyObservable<Bool> {
         ethApiService.hasEnabledNodePublisher
     }
-    
+
     @MainActor
     var hasAllowedNodePublisher: AnyObservable<Bool> {
         ethApiService.hasAllowedNodePublisher
@@ -297,7 +297,7 @@ final class EthWalletService: WalletCoreProtocol, WalletStaticCoreProtocol, ERC2
             await update()
         }
     }
-    
+
     func resetBalanceAndUpdate() {
         Task {
             if let wallet = ethWallet {
@@ -307,13 +307,13 @@ final class EthWalletService: WalletCoreProtocol, WalletStaticCoreProtocol, ERC2
             }
         }
     }
-    
+
     @MainActor
     func update() async {
         guard let wallet = await getWallet() else {
             return
         }
-        
+
         switch state {
         case .notInitiated, .updating, .initiationFailed:
             return
@@ -330,7 +330,7 @@ final class EthWalletService: WalletCoreProtocol, WalletStaticCoreProtocol, ERC2
             wallet.balance = balance
             markBalanceAsFresh(wallet)
         }
-        
+
         walletUpdateSender.send()
 
         setState(.upToDate)
@@ -584,26 +584,26 @@ extension EthWalletService {
         if let address = cachedWalletAddress[address], !address.isEmpty {
             return address
         }
-        
+
         let result = try await apiService.get(key: EthWalletService.kvsAddress, sender: address).get()
-        
+
         guard let result = result else {
             throw WalletServiceError.walletNotInitiated(tokenName: self.tokenSymbol)
         }
-        
+
         cachedWalletAddress[address] = result
-        
+
         return result
     }
 }
 
 #if DEBUG
-extension EthWalletService {
-    @available(*, deprecated, message: "For testing purposes only")
-    func setWalletForTests(_ wallet: EthWallet?) {
-        self.ethWallet = wallet
+    extension EthWalletService {
+        @available(*, deprecated, message: "For testing purposes only")
+        func setWalletForTests(_ wallet: EthWallet?) {
+            self.ethWallet = wallet
+        }
     }
-}
 #endif
 
 // MARK: - KVS
@@ -651,28 +651,28 @@ extension EthWalletService {
 extension EthWalletService {
     func getTransaction(by hash: String) async throws -> EthTransaction {
         let sender = wallet?.address
-        
+
         // MARK: 1. Transaction details
         let details = try await ethApiService.requestWeb3(waitsForConnectivity: false) { web3 in
             try await web3.eth.transactionDetails(hash)
         }.get()
-        
+
         let isOutgoing: Bool
         if let sender = sender {
             isOutgoing = details.transaction.to.address != sender
         } else {
             isOutgoing = false
         }
-        
+
         // MARK: 2. Transaction receipt
         do {
             let receipt = try await ethApiService.requestWeb3(waitsForConnectivity: false) { web3 in
                 try await web3.eth.transactionReceipt(hash)
             }.get()
-            
+
             // MARK: 3. Check if transaction is delivered
             guard receipt.status == .ok,
-                  let blockNumber = details.blockNumber
+                let blockNumber = details.blockNumber
             else {
                 let transaction = details.transaction.asEthTransaction(
                     date: nil,
@@ -685,12 +685,12 @@ extension EthWalletService {
                 )
                 return transaction
             }
-            
+
             // MARK: 4. Block timestamp & confirmations
             let currentBlock = try await ethApiService.requestWeb3(waitsForConnectivity: false) { web3 in
                 try await web3.eth.blockNumber()
             }.get()
-            
+
             let timestamp: Date? = await {
                 let blockHex = "0x" + String(receipt.blockNumber, radix: 16)
                 do {
@@ -699,9 +699,9 @@ extension EthWalletService {
                     return nil
                 }
             }()
-            
+
             let confirmations = currentBlock - blockNumber
-            
+
             let transaction = details.transaction.asEthTransaction(
                 date: timestamp,
                 gasUsed: receipt.gasUsed,
@@ -712,11 +712,11 @@ extension EthWalletService {
                 isOutgoing: isOutgoing,
                 hash: details.transaction.txHash
             )
-            
+
             return transaction
         } catch let error as Web3Error {
             switch error {
-                // Transaction not delivired yet
+            // Transaction not delivired yet
             case .inputError, .nodeError:
                 let transaction = details.transaction.asEthTransaction(
                     date: nil,
@@ -728,7 +728,7 @@ extension EthWalletService {
                     isOutgoing: isOutgoing
                 )
                 return transaction
-                
+
             default:
                 throw error
             }

@@ -30,8 +30,8 @@ final class MainInterface {
 
         var viewControllers: [UIViewController] {
             switch self {
-            case let .split(chats, account): [chats, account]
-            case let .navigation(chats, account): [chats, account]
+            case .split(let chats, let account): [chats, account]
+            case .navigation(let chats, let account): [chats, account]
             }
         }
     }
@@ -138,10 +138,10 @@ extension MainInterface {
 
     private func resetScreens() {
         switch tabs {
-        case let .split(chats, account):
+        case .split(let chats, let account):
             chats.viewControllers = [chatListNavigation, WelcomeViewController()]
             account.viewControllers = [accountNavigation, WelcomeViewController()]
-        case let .navigation(chats, account):
+        case .navigation(let chats, let account):
             chats.popToRootViewController(animated: false)
             account.popToRootViewController(animated: false)
         }

@@ -25,7 +25,7 @@ extension DashWalletService {
                 )
             )
 
-            guard case let .success(data) = response else {
+            guard case .success(let data) = response else {
                 return .failure(.accountNotFound)
             }
 
@@ -59,7 +59,7 @@ extension DashWalletService {
                 requests: params
             )
 
-            guard case let .success(data) = response else {
+            guard case .success(let data) = response else {
                 return .failure(.accountNotFound)
             }
 

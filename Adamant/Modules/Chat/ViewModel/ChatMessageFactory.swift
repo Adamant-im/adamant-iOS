@@ -213,7 +213,11 @@ extension ChatMessageFactory {
 
         let replyMessage = makeAttributed(replyMessageRaw)
         let decodedMessage = transaction.getRichValue(for: RichContentKeys.reply.decodedReplyMessage) ?? "..."
-        let decodedMessageMarkDown = FilePresentationHelper.getFilePresentationText(from: decodedMessage.limited(length: MessageDisplayLimits.previewLength), parsedWith: Self.markdownReplyParser, resolveLinkColor: true)
+        let decodedMessageMarkDown = FilePresentationHelper.getFilePresentationText(
+            from: decodedMessage.limited(length: MessageDisplayLimits.previewLength),
+            parsedWith: Self.markdownReplyParser,
+            resolveLinkColor: true
+        )
         let decodedAttributedMessage = MessageProcessHelper.process(attributedText: decodedMessageMarkDown)
         let reactions = transaction.richContent?[RichContentKeys.react.reactions] as? Set<Reaction>
 
@@ -376,29 +380,30 @@ extension ChatMessageFactory {
             )
         )
     }
-    
+
     func makeAttributed(_ text: String) -> NSMutableAttributedString {
         let attributedString = FilePresentationHelper.getFilePresentationText(
             from: text,
             parsedWith: Self.markdownParser,
             resolveLinkColor: false
         )
-        
+
         let paragraphStyle = NSMutableParagraphStyle()
         paragraphStyle.lineSpacing = lineSpacing
-        
+
         attributedString.addAttribute(
             .paragraphStyle,
             value: paragraphStyle,
             range: NSRange(location: 0, length: attributedString.length)
         )
-        
+
         return attributedString
     }
-    
+
     func decodeMessage(_ transaction: RichMessageTransaction) -> NSMutableAttributedString {
         let decoded = transaction.getRichValue(for: RichContentKeys.reply.decodedReplyMessage) ?? "..."
-        return FilePresentationHelper
+        return
+            FilePresentationHelper
             .getFilePresentationText(
                 from: decoded.limited(length: MessageDisplayLimits.previewLength),
                 parsedWith: Self.markdownReplyParser,
@@ -494,7 +499,7 @@ extension ChatMessageFactory {
         switch content {
         case .file, .message, .reply:
             switch status {
-            case let .delivered(blockchain):
+            case .delivered(let blockchain):
                 return makeMessageTimeString(
                     sentDate: sentDate,
                     blockchain: blockchain,
@@ -574,7 +579,8 @@ extension ChatMessageFactory {
 
     fileprivate func checkTransactionForUnreadReaction(transaction: ChatTransaction) -> Bool {
         if let richTransactions = transaction.richMessageTransactions,
-           !richTransactions.isEmpty {
+            !richTransactions.isEmpty
+        {
             return richTransactions.contains { $0.isUnread }
         }
 
@@ -606,8 +612,8 @@ extension ChatSender {
 
 private let lineSpacing: CGFloat = 1.15
 
-private extension FilePresentationHelper {
-    static func getFilePresentationText(
+extension FilePresentationHelper {
+    fileprivate static func getFilePresentationText(
         from string: String,
         parsedWith parser: MarkdownParser? = nil,
         resolveLinkColor: Bool = false
@@ -619,39 +625,39 @@ private extension FilePresentationHelper {
         // Parts are limited too, but the prefix is searched in the whole text
         let string = string.limited(length: MessageDisplayLimits.length)
         var (emojiPrefix, markdownBody) = extractEmojiPrefixAndBody(from: string)
-        
+
         if !emojiPrefix.isEmpty, !markdownBody.isEmpty, !markdownBody.hasPrefix(" ") {
             markdownBody = " " + markdownBody
         }
 
         var parsedEmodji = parser.parseMessage(emojiPrefix)
         var parsedComment = parser.parseMessage(markdownBody)
-        
+
         if resolveLinkColor {
             parsedEmodji = parsedEmodji.resolveLinkColor()
             parsedComment = parsedComment.resolveLinkColor()
         }
-        
+
         let result = NSMutableAttributedString()
         result.append(parsedEmodji)
         result.append(parsedComment)
         return result
     }
-    
-    static func extractEmojiPrefixAndBody(from string: String) -> (String, String) {
+
+    fileprivate static func extractEmojiPrefixAndBody(from string: String) -> (String, String) {
         let pattern = #"^((?:[📸📄]\d*)+)"#
         let regex = try! NSRegularExpression(pattern: pattern)
         let nsrange = NSRange(string.startIndex..<string.endIndex, in: string)
-        
+
         guard let match = regex.firstMatch(in: string, options: [], range: nsrange),
-              match.range.length > 0
+            match.range.length > 0
         else {
             return ("", string)
         }
-        
+
         let prefix = (string as NSString).substring(with: match.range)
         let body = (string as NSString).substring(from: match.range.length)
-        
+
         let trimmedBody = body.trimmingCharacters(in: .whitespacesAndNewlines)
         return (prefix, trimmedBody)
     }

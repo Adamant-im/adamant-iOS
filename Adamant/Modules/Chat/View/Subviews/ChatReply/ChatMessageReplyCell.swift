@@ -150,7 +150,7 @@ final class ChatMessageReplyCell: MessageContentCell, ChatModelView {
         }
     }
     var copyNotification: (() -> Void)?
-    
+
     var reactionsContanerViewWidth: CGFloat {
         if getReaction(for: model.address) == nil && getReaction(for: model.opponentAddress) == nil {
             return .zero
@@ -239,7 +239,7 @@ final class ChatMessageReplyCell: MessageContentCell, ChatModelView {
 
         cellContainerView.addSubview(reactionsContanerView)
     }
-    
+
     func configureReplyMessageGesture() {
         let tap = UITapGestureRecognizer(target: self, action: #selector(handleReplyTap))
         replyMessageLabel.isUserInteractionEnabled = true
@@ -247,7 +247,7 @@ final class ChatMessageReplyCell: MessageContentCell, ChatModelView {
         messageContainerView.isUserInteractionEnabled = true
         replyMessageLabel.addGestureRecognizer(tap)
     }
-    
+
     func configureMenu() {
         containerView.layer.cornerRadius = 10
 
@@ -541,8 +541,8 @@ final class ChatMessageReplyCell: MessageContentCell, ChatModelView {
     }
 }
 
-private extension ChatMessageReplyCell {
-    func makeContextMenu() -> AMenuSection {
+extension ChatMessageReplyCell {
+    fileprivate func makeContextMenu() -> AMenuSection {
         let remove = AMenuItem.action(
             title: .adamant.chat.remove,
             systemImageName: "trash",
@@ -582,46 +582,47 @@ private extension ChatMessageReplyCell {
         return AMenuSection([reply, copyInPart, copy, report, remove])
     }
 
-    @objc func tapReactionAction() {
+    @objc fileprivate func tapReactionAction() {
         chatMenuManager.presentMenuProgrammatically(for: containerView)
     }
-    
-    @objc func handleReplyTap() {
+
+    @objc fileprivate func handleReplyTap() {
         actionHandler(.scrollTo(message: model))
     }
-    
+
     @objc private func handleLongPressToCopy(_ gesture: UILongPressGestureRecognizer) {
         switch gesture.state {
         case .began:
             didCopy = false
             messageContainerView.animatePressDown()
-            
+
             Task { [weak self] in
                 try? await Task.sleep(interval: quickCopyInterval)
-                
+
                 guard let self = self,
-                      gesture.state == .began || gesture.state == .changed else { return }
-                
+                    gesture.state == .began || gesture.state == .changed
+                else { return }
+
                 await MainActor.run {
                     self.longPressCopyAction()
                     self.didCopy = true
                 }
             }.stored(in: taskManager)
-            
+
         case .ended:
             if !didCopy {
                 taskManager.clean()
                 longPressCopyAction()
             }
-            
+
         case .cancelled, .failed:
             messageContainerView.animatePressUp()
-            
+
         default:
             break
         }
     }
-    
+
     private func longPressCopyAction() {
         messageContainerView.animatePressUp()
         if model.message.string != "" {
@@ -697,7 +698,7 @@ extension ChatMessageReplyCell {
         )
         return cell
     }
-    
+
     func configureLongPressGesture() {
         let longPress = UILongPressGestureRecognizer(target: self, action: #selector(handleLongPressToCopy(_:)))
         longPress.minimumPressDuration = 0.2
@@ -710,7 +711,7 @@ extension ChatMessageReplyCell: ChatCellProtocol {
     func animateMessageHighlight() {
         messageContainerView.animateHighlightOverlay()
     }
-    
+
     func animateReactionHighlight() {
         opponentReactionLabel.animateHighlightOverlay()
     }

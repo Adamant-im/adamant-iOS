@@ -57,30 +57,30 @@ extension WalletServiceError: RichError {
             return String.adamant.transfer.accountNotFound
 
         case .walletNotInitiated(let tokenName):
-                return String.localizedStringWithFormat(
-            .localized(
-                "WalletServices.SharedErrors.WalletNotInitiated",
-                comment: "Wallet Services: Shared error, user has not yet initiated a specific wallet."
-            ),
-            tokenName
+            return String.localizedStringWithFormat(
+                .localized(
+                    "WalletServices.SharedErrors.WalletNotInitiated",
+                    comment: "Wallet Services: Shared error, user has not yet initiated a specific wallet."
+                ),
+                tokenName
             )
 
         case .remoteServiceError(let message, let error):
             return String.adamant.sharedErrors.remoteServerError(message: message)
 
         case .apiError(let error):
-                switch error {
-                    case .noEndpointsAvailable(let nodeGroupName):
-                        return String.localizedStringWithFormat(
-                            .localized(
-                                "ApiService.InternalError.NoNodesAvailable",
-                                comment: "Wallet Services: Shared error, user has not yet initiated a specific wallet."
-                            ),
-                            nodeGroupName
-                        )
-                    default:
-                        return error.localizedDescription
-                }
+            switch error {
+            case .noEndpointsAvailable(let nodeGroupName):
+                return String.localizedStringWithFormat(
+                    .localized(
+                        "ApiService.InternalError.NoNodesAvailable",
+                        comment: "Wallet Services: Shared error, user has not yet initiated a specific wallet."
+                    ),
+                    nodeGroupName
+                )
+            default:
+                return error.localizedDescription
+            }
 
         case .internalError(let message, _):
             return String.adamant.sharedErrors.internalError(message: message)
@@ -309,7 +309,7 @@ protocol WalletCoreProtocol: AnyObject, Sendable {
 
     @MainActor
     var hasEnabledNodePublisher: AnyObservable<Bool> { get }
-    
+
     // It is used to update the balance after the node is turned on
     @MainActor
     var hasAllowedNodePublisher: AnyObservable<Bool> { get }
@@ -428,5 +428,5 @@ protocol RawTransaction {
 }
 
 extension WalletCoreProtocol {
-    static var balanceCheckIntervalDefault: Int { 300000 } // 5 minutes
+    static var balanceCheckIntervalDefault: Int { 300000 }  // 5 minutes
 }

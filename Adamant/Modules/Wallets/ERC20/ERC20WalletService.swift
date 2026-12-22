@@ -67,11 +67,11 @@ final class ERC20WalletService: WalletCoreProtocol, ERC20GasAlgorithmComputable,
     var qqPrefix: String {
         EthWalletService.qqPrefix
     }
-    
+
     var balanceCheckInterval: Int? {
         EthWalletService.balanceCheckInterval
     }
-    
+
     var balanceValidInterval: Int? {
         EthWalletService.balanceValidInterval
     }
@@ -205,7 +205,7 @@ final class ERC20WalletService: WalletCoreProtocol, ERC20GasAlgorithmComputable,
     var hasEnabledNodePublisher: AnyObservable<Bool> {
         erc20ApiService.hasEnabledNodePublisher
     }
-    
+
     @MainActor
     var hasAllowedNodePublisher: AnyObservable<Bool> {
         erc20ApiService.hasAllowedNodePublisher
@@ -224,7 +224,7 @@ final class ERC20WalletService: WalletCoreProtocol, ERC20GasAlgorithmComputable,
         serviceStateChanged = Notification.Name("adamant.erc20Wallet.\(token.symbol).stateChanged")
 
         self.setState(.notInitiated)
-        
+
         // Notifications
         addObservers()
     }
@@ -266,7 +266,7 @@ final class ERC20WalletService: WalletCoreProtocol, ERC20GasAlgorithmComputable,
             await update()
         }
     }
-    
+
     func resetBalanceAndUpdate() {
         Task {
             if let wallet = ethWallet {
@@ -276,13 +276,13 @@ final class ERC20WalletService: WalletCoreProtocol, ERC20GasAlgorithmComputable,
             }
         }
     }
-    
+
     @MainActor
     func update() async {
         guard let wallet = ethWallet else {
             return
-        }     
-        
+        }
+
         switch state {
         case .notInitiated, .updating, .initiationFailed:
             return
@@ -299,7 +299,7 @@ final class ERC20WalletService: WalletCoreProtocol, ERC20GasAlgorithmComputable,
             wallet.balance = balance
             markBalanceAsFresh(wallet)
         }
-        
+
         walletUpdateSender.send()
 
         setState(.upToDate)
@@ -464,20 +464,20 @@ extension ERC20WalletService {
         let details: Web3Core.TransactionDetails? = try? await erc20ApiService.requestWeb3(waitsForConnectivity: waitsForConnectivity) { web3 in
             try await web3.eth.transactionDetails(hash)
         }.get()
-        
+
         let receipt: TransactionReceipt? = try? await erc20ApiService.requestWeb3(waitsForConnectivity: waitsForConnectivity) { web3 in
             try await web3.eth.transactionReceipt(hash)
         }.get()
-        
+
         guard let tx = details?.transaction else {
             throw WalletServiceError.remoteServiceError(message: "Transaction details are required to construct transaction.")
         }
-        
+
         let isOutgoing: Bool = {
             guard let sender = sender else { return false }
             return details?.transaction.sender?.address == sender
         }()
-        
+
         let timestamp: Date? = await {
             guard let blockNumber = receipt?.blockNumber else { return nil }
             let blockHex = "0x" + String(blockNumber, radix: 16)
@@ -487,7 +487,7 @@ extension ERC20WalletService {
                 return nil
             }
         }()
-        
+
         let confirmations: String? = await {
             guard let blockNumber = details?.blockNumber else { return nil }
             do {
@@ -499,7 +499,7 @@ extension ERC20WalletService {
                 return nil
             }
         }()
-        
+
         return tx.asEthTransaction(
             date: timestamp,
             gasUsed: receipt?.gasUsed,

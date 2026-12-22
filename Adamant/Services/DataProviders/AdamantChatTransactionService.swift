@@ -19,7 +19,6 @@ actor AdamantChatTransactionService: ChatTransactionService {
     private let adamantCore: AdamantCore
     private let walletServiceCompose: WalletServiceCompose
 
-
     private lazy var queue: OperationQueue = {
         let queue = OperationQueue()
         queue.maxConcurrentOperationCount = 1

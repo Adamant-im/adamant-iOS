@@ -100,7 +100,7 @@ extension BlockchainHealthCheckWrapper {
         }
 
         switch await service.getStatusInfo(origin: node.mainOrigin) {
-        case let .success(info):
+        case .success(let info):
             return .init(
                 id: node.id,
                 info: info,
@@ -108,7 +108,7 @@ extension BlockchainHealthCheckWrapper {
             )
         case .failure:
             switch await service.getStatusInfo(origin: altOrigin) {
-            case let .success(info):
+            case .success(let info):
                 return .init(
                     id: node.id,
                     info: info,
@@ -199,7 +199,7 @@ extension BlockchainHealthCheckWrapper {
     fileprivate func healthCheckPostProcessing() {
         nodes.forEach { node in
             guard
-                case let .synchronizing(isFinal) = node.connectionStatus,
+                case .synchronizing(let isFinal) = node.connectionStatus,
                 !isFinal
             else { return }
 
@@ -259,7 +259,7 @@ extension Optional where Wrapped == NodeConnectionStatus {
         switch self {
         case .offline, .notAllowed, .none:
             false
-        case let .synchronizing(isFinal):
+        case .synchronizing(let isFinal):
             !isFinal
         case .allowed:
             true

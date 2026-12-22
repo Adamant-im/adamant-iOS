@@ -75,7 +75,8 @@ private struct KeyboardFrameChange: Sendable {
 
         self.frame = frame
         animationDuration = userInfo[UIResponder.keyboardAnimationDurationUserInfoKey] as? TimeInterval ?? .zero
-        animationCurve = (userInfo[UIResponder.keyboardAnimationCurveUserInfoKey] as? UInt)
+        animationCurve =
+            (userInfo[UIResponder.keyboardAnimationCurveUserInfoKey] as? UInt)
             .map { .init(rawValue: $0) } ?? .curveEaseInOut
     }
 }

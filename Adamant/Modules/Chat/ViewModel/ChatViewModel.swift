@@ -260,7 +260,7 @@ final class ChatViewModel: NSObject {
             dialog.send(.freeTokenAlert)
         }
     }
-    
+
     func presentKeyboardOnStartIfNeeded() {
         guard
             !inputText.isEmpty
@@ -298,12 +298,13 @@ final class ChatViewModel: NSObject {
 
     func updatePositionIfNeeded() {
         if let messageIdToShow = messageIdToShow,
-           let transaction = chatsProvider.getChatTransactionFromDB(id: messageIdToShow) {
+            let transaction = chatsProvider.getChatTransactionFromDB(id: messageIdToShow)
+        {
             let chatId = messageId(transaction: transaction)
             scroll(to: chatId)
         }
     }
-    
+
     fileprivate func setUpMessagetoShow(messageId: String?) {
         if let messageId {
             self.messageIdToShow = messageId
@@ -389,7 +390,13 @@ final class ChatViewModel: NSObject {
 
     func preserveMessage(_ message: String, isForceUpdate: Bool = false) {
         guard let partnerAddress = chatroom?.partner?.address else { return }
-        chatPreservation.preserveChatState(message: message, replyMessage: replyMessage, files: filesPicked, forAddress: partnerAddress, isForsedUpdate: isForceUpdate)
+        chatPreservation.preserveChatState(
+            message: message,
+            replyMessage: replyMessage,
+            files: filesPicked,
+            forAddress: partnerAddress,
+            isForsedUpdate: isForceUpdate
+        )
     }
 
     func blockChat() {
@@ -496,11 +503,11 @@ final class ChatViewModel: NSObject {
     func retrySendMessage(id: String) {
         Task {
             guard let transaction = chatTransactions.first(where: { $0.chatMessageId == id }),
-                  let message = messages.first(where: { $0.messageId == id })
+                let message = messages.first(where: { $0.messageId == id })
             else { return }
 
             do {
-                if case let .file(model) = message.content {
+                if case .file(let model) = message.content {
                     try await chatFileService.resendMessage(
                         with: id,
                         text: model.value.content.comment.string,
@@ -515,7 +522,7 @@ final class ChatViewModel: NSObject {
                 switch error {
                 case .invalidTransactionStatus:
                     break
-                case let .serverError(serverError):
+                case .serverError(let serverError):
                     switch serverError {
                     case .timestampIsInTheFuture:
                         dialog.send(.timestampIsInTheFuture)
@@ -761,7 +768,7 @@ final class ChatViewModel: NSObject {
 
         guard !chatFileService.downloadingFiles.keys.contains(file.file.id),
             !chatFileService.uploadingFiles.contains(file.file.id),
-            case let (.file(fileModel)) = message?.content
+            case (.file(let fileModel)) = message?.content
         else { return }
 
         let chatFiles = fileModel.value.content.fileModel.files
@@ -989,7 +996,7 @@ final class ChatViewModel: NSObject {
     func updatePreviewFor(indexes: [IndexPath]) {
         indexes.forEach { index in
             guard let message = messages[safe: index.section],
-                case let .file(model) = message.content
+                case .file(let model) = message.content
             else { return }
 
             autoDownloadContentIfNeeded(
@@ -1092,7 +1099,7 @@ extension ChatViewModel {
     func unredMessageCount() -> Int? {
         unreadMessagesIds?.count
     }
-    
+
     func shortVibro() {
         vibroService.applyVibration(.rigid)
     }
@@ -1124,7 +1131,7 @@ extension ChatViewModel {
         self.replyMessage = nil
         self.filesPicked = nil
         self.inputText = ""
-        
+
         try await chatFileService.sendFile(
             text: text,
             chatroom: chatroom,
@@ -1266,29 +1273,29 @@ extension ChatViewModel {
             .debounce(for: .milliseconds(50), scheduler: DispatchQueue.main)
             .sink { [weak self] in self?.updateTransactions(performFetch: false) }
             .store(in: &subscriptions)
-        
+
         undateDraftSubscription()
     }
-    
+
     fileprivate func undateDraftSubscription() {
         $inputText
             .sink { [weak self] _ in
                 self?.draftSender.send()
             }
             .store(in: &subscriptions)
-        
+
         $replyMessage
             .sink { [weak self] _ in
                 self?.draftSender.send()
             }
             .store(in: &subscriptions)
-        
+
         $filesPicked
             .sink { [weak self] _ in
                 self?.draftSender.send()
             }
             .store(in: &subscriptions)
-        
+
         draftSender
             .debounce(for: .seconds(10), scheduler: DispatchQueue.main)
             .sink { [weak self] text in
@@ -1297,15 +1304,17 @@ extension ChatViewModel {
             }
             .store(in: &subscriptions)
     }
-    
+
     fileprivate func makeStartPosition() {
         guard messageIdToShow == nil,
-              let address = chatroom?.partner?.address else {
+            let address = chatroom?.partner?.address
+        else {
             startPosition = nil
             return
         }
 
-        startPosition = chatsProvider
+        startPosition =
+            chatsProvider
             .getChatPositon(for: address)
             .map { RestorePosition(offset: $0, oldCollectionHeight: $1) }
     }
@@ -1374,7 +1383,7 @@ extension ChatViewModel {
         }
 
         indexes.forEach { index in
-            guard case let .file(model) = messages[index].content else { return }
+            guard case .file(let model) = messages[index].content else { return }
 
             model.value.content.fileModel.files.forEach { file in
                 setupFileFields(file, messages: &messages, index: index)
@@ -1392,7 +1401,7 @@ extension ChatViewModel {
             guard let message = messages[safe: index.section] else { return }
 
             switch message.content {
-            case let .file(model):
+            case .file(let model):
                 autoDownloadContentIfNeeded(
                     messageId: message.messageId,
                     files: model.value.content.fileModel.files
@@ -1527,26 +1536,26 @@ extension ChatViewModel {
         filesPicked: [FileResult]? = nil
     ) async {
         switch error as? ChatsProviderError {
-            case .messageNotValid:
-                inputText = sentText
-            case .notEnoughMoneyToSend:
-                inputText = sentText
-                self.filesPicked = filesPicked
-                guard await transfersProvider.hasTransactions else {
-                    dialog.send(.freeTokenAlert)
-                    return
-                }
-            case let .serverError(error):
-                switch error {
-                    case .timestampIsInTheFuture:
-                        dialog.send(.timestampIsInTheFuture)
-                    default: dialog.send(.warning(error.localizedDescription))
-                }
-            case .invalidPublicKey:
-                dialog.send(.warning(String.adamant.sharedErrors.invalidPublicKey))
-            case .accountNotFound, .accountNotInitiated, .dependencyError, .internalError, .networkError, .notLogged, .requestCancelled, .transactionNotFound,
-                    .invalidTransactionStatus, .none:
-                break
+        case .messageNotValid:
+            inputText = sentText
+        case .notEnoughMoneyToSend:
+            inputText = sentText
+            self.filesPicked = filesPicked
+            guard await transfersProvider.hasTransactions else {
+                dialog.send(.freeTokenAlert)
+                return
+            }
+        case .serverError(let error):
+            switch error {
+            case .timestampIsInTheFuture:
+                dialog.send(.timestampIsInTheFuture)
+            default: dialog.send(.warning(error.localizedDescription))
+            }
+        case .invalidPublicKey:
+            dialog.send(.warning(String.adamant.sharedErrors.invalidPublicKey))
+        case .accountNotFound, .accountNotInitiated, .dependencyError, .internalError, .networkError, .notLogged, .requestCancelled, .transactionNotFound,
+            .invalidTransactionStatus, .none:
+            break
         }
     }
 
@@ -1734,7 +1743,7 @@ extension ChatViewModel {
         if model.txStatus == .failed {
             return .failed
         }
-        
+
         if model.content.fileModel.files.contains(where: { $0.isUploading }) {
             return .uploading
         }
@@ -1758,7 +1767,7 @@ extension ChatViewModel {
             if model.content.fileModel.files.contains(where: { $0.file.nonce.isEmpty }) {
                 return .unableToDownload
             }
-            
+
             if model.content.fileModel.files.count > 1 {
                 let ids = model.content.fileModel.files.map { $0.file.id }
                 let uniqueIds = Set(ids)
@@ -1838,7 +1847,7 @@ extension ChatViewModel {
 
     fileprivate func updateSeparatorId() {
         guard !separatorState.didAddSeparator, !messages.isEmpty else { return }
-        
+
         if separatorState.shouldUpdateSeparator {
             separatorState.isFirstUpdate = false
             guard let firstUnreadId = unreadMessagesIds?.first else {
@@ -1846,7 +1855,7 @@ extension ChatViewModel {
                 separatorState.separatorIndex = nil
                 return
             }
-            
+
             separatorState.didAddSeparator = true
             separatorState.separatorId = firstUnreadId
             separatorState.isEnterFromRemoteNotifivation = false
@@ -1864,10 +1873,11 @@ extension ChatViewModel {
 
         separatorState.separatorIndex = index - 1
     }
-    
+
     fileprivate func messageId(transaction: ChatTransaction) -> String {
         if let richTransaction = transaction as? RichMessageTransaction,
-           let reactToId = richTransaction.getRichValue(for: RichContentKeys.react.reactto_id) {
+            let reactToId = richTransaction.getRichValue(for: RichContentKeys.react.reactto_id)
+        {
             animationType = .reaction
             return reactToId
         } else {
@@ -1880,26 +1890,26 @@ extension ChatViewModel {
 extension ChatMessage {
     fileprivate var messageModel: MessageModel {
         switch content {
-        case let .message(model):
+        case .message(let model):
             return model.value
-        case let .reply(model):
+        case .reply(let model):
             return model.value
-        case let .transaction(model):
+        case .transaction(let model):
             return model.value
-        case let .file(model):
+        case .file(let model):
             return model.value
         }
     }
 
     fileprivate var isFromCurrentSender: Bool {
         switch content {
-        case let .message(model):
+        case .message(let model):
             return model.value.isFromCurrentSender
-        case let .reply(model):
+        case .reply(let model):
             return model.value.isFromCurrentSender
-        case let .transaction(model):
+        case .transaction(let model):
             return model.value.isFromCurrentSender
-        case let .file(model):
+        case .file(let model):
             return model.value.isFromCurrentSender
         }
     }
@@ -1907,32 +1917,32 @@ extension ChatMessage {
     fileprivate var isHidden: Bool {
         get {
             switch content {
-            case let .message(model):
+            case .message(let model):
                 return model.value.isHidden
-            case let .reply(model):
+            case .reply(let model):
                 return model.value.isHidden
-            case let .transaction(model):
+            case .transaction(let model):
                 return model.value.content.isHidden
-            case let .file(model):
+            case .file(let model):
                 return model.value.content.isHidden
             }
         }
 
         set {
             switch content {
-            case let .message(model):
+            case .message(let model):
                 var model = model.value
                 model.isHidden = newValue
                 content = .message(.init(value: model))
-            case let .reply(model):
+            case .reply(let model):
                 var model = model.value
                 model.isHidden = newValue
                 content = .reply(.init(value: model))
-            case let .transaction(model):
+            case .transaction(let model):
                 var model = model.value
                 model.content.isHidden = newValue
                 content = .transaction(.init(value: model))
-            case let .file(model):
+            case .file(let model):
                 var model = model.value
                 model.content.isHidden = newValue
                 content = .file(.init(value: model))
@@ -1943,32 +1953,32 @@ extension ChatMessage {
     fileprivate var swipeState: ChatSwipeWrapperModel.State {
         get {
             switch content {
-            case let .message(model):
+            case .message(let model):
                 return model.value.swipeState
-            case let .reply(model):
+            case .reply(let model):
                 return model.value.swipeState
-            case let .transaction(model):
+            case .transaction(let model):
                 return model.value.swipeState
-            case let .file(model):
+            case .file(let model):
                 return model.value.swipeState
             }
         }
 
         set {
             switch content {
-            case let .message(model):
+            case .message(let model):
                 var model = model.value
                 model.swipeState = newValue
                 content = .message(.init(value: model))
-            case let .reply(model):
+            case .reply(let model):
                 var model = model.value
                 model.swipeState = newValue
                 content = .reply(.init(value: model))
-            case let .transaction(model):
+            case .transaction(let model):
                 var model = model.value
                 model.swipeState = newValue
                 content = .transaction(.init(value: model))
-            case let .file(model):
+            case .file(let model):
                 var model = model.value
                 model.swipeState = newValue
                 content = .file(.init(value: model))
@@ -1977,7 +1987,7 @@ extension ChatMessage {
     }
 
     fileprivate func getFiles() -> [ChatFile] {
-        guard case let .file(model) = content else { return [] }
+        guard case .file(let model) = content else { return [] }
         return model.value.content.fileModel.files
     }
 
@@ -1986,7 +1996,7 @@ extension ChatMessage {
         mutateFile: (inout ChatFile) -> Void,
         mutateModel: (inout ChatMediaContainerView.Model) -> Void
     ) {
-        guard case let .file(fileModel) = content else { return }
+        guard case .file(let fileModel) = content else { return }
         var model = fileModel.value
 
         guard
@@ -2010,7 +2020,7 @@ extension ChatMessage {
     fileprivate mutating func updateFileFields(
         mutateModel: (inout ChatMediaContainerView.Model) -> Void
     ) {
-        guard case let .file(fileModel) = content else { return }
+        guard case .file(let fileModel) = content else { return }
         var model = fileModel.value
         let previousValue = model
         mutateModel(&model)

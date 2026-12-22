@@ -49,11 +49,11 @@ final class DashWalletService: WalletCoreProtocol, WalletStaticCoreProtocol, @un
     var qqPrefix: String {
         return Self.qqPrefix
     }
-    
+
     var balanceCheckInterval: Int? {
         Self.balanceCheckInterval
     }
-    
+
     var balanceValidInterval: Int? {
         Self.balanceValidInterval
     }
@@ -113,7 +113,7 @@ final class DashWalletService: WalletCoreProtocol, WalletStaticCoreProtocol, @un
     var hasEnabledNodePublisher: AnyObservable<Bool> {
         dashApiService.hasEnabledNodePublisher
     }
-    
+
     @MainActor
     var hasAllowedNodePublisher: AnyObservable<Bool> {
         dashApiService.hasAllowedNodePublisher
@@ -228,7 +228,7 @@ final class DashWalletService: WalletCoreProtocol, WalletStaticCoreProtocol, @un
             await update()
         }
     }
-    
+
     func resetBalanceAndUpdate() {
         Task {
             if let wallet = dashWallet {
@@ -238,13 +238,13 @@ final class DashWalletService: WalletCoreProtocol, WalletStaticCoreProtocol, @un
             }
         }
     }
-    
+
     @MainActor
     func update() async {
         guard let wallet = dashWallet else {
             return
         }
-        
+
         switch state {
         case .notInitiated, .updating, .initiationFailed:
             return
@@ -261,9 +261,9 @@ final class DashWalletService: WalletCoreProtocol, WalletStaticCoreProtocol, @un
             wallet.balance = balance
             markBalanceAsFresh(wallet)
         }
-        
+
         walletUpdateSender.send()
-        
+
         setState(.upToDate)
     }
 
@@ -457,13 +457,13 @@ extension DashWalletService {
         if let address = cachedWalletAddress[address], !address.isEmpty {
             return address
         }
-        
+
         let result = try await apiService.get(key: DashWalletService.kvsAddress, sender: address).get()
-        
+
         guard let result = result else {
             throw WalletServiceError.walletNotInitiated(tokenName: self.tokenSymbol)
         }
-        
+
         cachedWalletAddress[address] = result
         return result
     }

@@ -152,10 +152,10 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         } else {
             dialogService.showError(withMessage: "Failed to register TransfersProvider autoupdate. Please, report a bug", supportEmail: true, error: nil)
         }
-        
+
         // Setup wallet auto update
         if let service = container.resolve(WalletAutoUpdateService.self) {
-            Task { await service.start()}
+            Task { await service.start() }
         }
 
         if let addressBookService = container.resolve(AddressBookService.self) {

@@ -43,7 +43,6 @@ class NotificationService: UNNotificationServiceExtension {
     var contentHandler: ((UNNotificationContent) -> Void)?
     var bestAttemptContent: UNMutableNotificationContent?
     var shouldIgnoreNotification = false
-    
 
     override func didReceive(_ request: UNNotificationRequest, withContentHandler contentHandler: @escaping (UNNotificationContent) -> Void) {
         shouldIgnoreNotification = false
@@ -82,9 +81,10 @@ class NotificationService: UNNotificationServiceExtension {
             return
         }
         let lastReadIds = UserDefaultsManager.lastReceivedId
-        
+
         if let lastReadIds,
-           lastReadIds.contains(String(transaction.id)) {
+            lastReadIds.contains(String(transaction.id))
+        {
             shouldIgnoreNotification = true
         }
 
@@ -115,7 +115,7 @@ class NotificationService: UNNotificationServiceExtension {
             partnerName = partnerAddress.checkAndReplaceSystemWallets()
             bestAttemptContent.userInfo[AdamantNotificationUserInfoKeys.partnerNoDislpayNameKey] = AdamantNotificationUserInfoKeys.partnerNoDisplayNameValue
         }
-        
+
         var isReaction = false
 
         // MARK: 5. Content
@@ -332,7 +332,7 @@ class NotificationService: UNNotificationServiceExtension {
         if let data = try? JSONEncoder().encode(transaction), let transactionRaw = String(data: data, encoding: .utf8) {
             bestAttemptContent.userInfo[AdamantNotificationUserInfoKeys.transaction] = transactionRaw
         }
-        
+
         // MARK: 8 Set current budge and Message
         var badgeValue = (Int(SecureStore.get(StoreKey.notificationsService.customBadgeNumber) ?? "0") ?? 0)
         if !shouldIgnoreNotification {
@@ -340,7 +340,7 @@ class NotificationService: UNNotificationServiceExtension {
         } else {
             bestAttemptContent.body = ""
         }
-        
+
         bestAttemptContent.userInfo[AdamantNotificationUserInfoKeys.decodedMessage] = decodedMessage
         bestAttemptContent.badge = NSNumber(value: badgeValue)
         SecureStore.set(String(badgeValue), for: StoreKey.notificationsService.customBadgeNumber)
@@ -352,7 +352,8 @@ class NotificationService: UNNotificationServiceExtension {
         // Called just before the extension will be terminated by the system.
         // Use this as an opportunity to deliver your "best attempt" at modified content, otherwise the original push payload will be used.
         if let contentHandler = contentHandler,
-           let bestAttemptContent = bestAttemptContent {
+            let bestAttemptContent = bestAttemptContent
+        {
             contentHandler(bestAttemptContent)
         }
     }

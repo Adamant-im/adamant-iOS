@@ -147,7 +147,7 @@ class TransferViewControllerBase: FormViewController {
             case .fee: return .localized("TransferScene.Row.TransactionFee", comment: "Transfer: transfer fee")
             case .total: return .localized("TransferScene.Row.Total", comment: "Transfer: total amount of transaction: money to transfer adding fee")
             case .comments: return .localized("TransferScene.Row.Comments", comment: "Transfer: transfer comment")
-            case let .blockchainComments(coin):
+            case .blockchainComments(let coin):
                 return String.localizedStringWithFormat(
                     .localized(
                         "TransferScene.Row.Blockchain.Comments",
@@ -184,7 +184,7 @@ class TransferViewControllerBase: FormViewController {
             case .recipient: return .localized("TransferScene.Section.Recipient", comment: "Transfer: 'Recipient info' section")
             case .transferInfo: return .localized("TransferScene.Section.TransferInfo", comment: "Transfer: 'Transfer info' section")
             case .comments: return .localized("TransferScene.Row.Comments", comment: "Transfer: transfer comment")
-            case let .blockchainComments(coin):
+            case .blockchainComments(let coin):
                 return String.localizedStringWithFormat(
                     .localized(
                         "TransferScene.Row.Blockchain.Comments",
@@ -851,7 +851,7 @@ class TransferViewControllerBase: FormViewController {
             dialogService.showWarning(withMessage: .adamant.sharedErrors.networkError)
             return
         }
-        
+
         for group in walletCore.nodeGroups {
             guard apiServiceCompose.get(group)?.hasSupportedNode == true else {
                 dialogService.showWarning(

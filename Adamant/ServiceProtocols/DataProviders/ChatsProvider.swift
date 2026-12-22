@@ -51,7 +51,7 @@ extension ChatsProviderError {
 
         var wrappedError: Error? {
             switch self {
-            case let .unknown(error): error
+            case .unknown(let error): error
             default: nil
             }
         }
@@ -60,7 +60,7 @@ extension ChatsProviderError {
             switch self {
             case .timestampIsInTheFuture:
                 .adamant.alert.timeAheadError
-            case let .unknown(error):
+            case .unknown(let error):
                 error.localizedDescription
             }
         }

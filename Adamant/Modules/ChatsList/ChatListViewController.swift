@@ -138,10 +138,10 @@ final class ChatListViewController: KeyboardObservingViewController {
     private var loadNewChatTask: Task<(), Never>?
     private var subscriptions = Set<AnyCancellable>()
     private var swipedIndex: IndexPath?
-    
+
     // MARK: Subjects
     private var unreadBadgeUpdateSubject = ObservableSender<Int?>()
-    
+
     // MARK: Init
 
     init(
@@ -350,24 +350,24 @@ final class ChatListViewController: KeyboardObservingViewController {
             .receive(on: DispatchQueue.main)
             .sink { [weak self] in
                 guard let deselectedIndex = self?.chatDeselectedIndex,
-                      let cell = self?.tableView.cellForRow(at: deselectedIndex) as? ChatTableViewCell,
-                      let chatroom = self?.chatsController?.fetchedObjects?[safe: deselectedIndex.row]
+                    let cell = self?.tableView.cellForRow(at: deselectedIndex) as? ChatTableViewCell,
+                    let chatroom = self?.chatsController?.fetchedObjects?[safe: deselectedIndex.row]
                 else { return }
                 self?.configureCell(cell, for: chatroom)
             }
             .store(in: &subscriptions)
-        
+
         chatPreservation.forceUpdateNotifier
             .receive(on: DispatchQueue.main)
             .sink { [weak self] in
                 guard let index = self?.tableView.indexPathForSelectedRow,
-                          let cell = self?.tableView.cellForRow(at: index) as? ChatTableViewCell,
-                          let chatroom = self?.chatsController?.fetchedObjects?[safe: index.row]
+                    let cell = self?.tableView.cellForRow(at: index) as? ChatTableViewCell,
+                    let chatroom = self?.chatsController?.fetchedObjects?[safe: index.row]
                 else { return }
                 self?.configureCell(cell, for: chatroom)
             }
             .store(in: &subscriptions)
-        
+
         unreadBadgeUpdateSubject
             .debounce(for: .seconds(currentChatBudgeUpdateDelay), scheduler: DispatchQueue.main)
             .sink { [weak self] count in
@@ -453,7 +453,7 @@ final class ChatListViewController: KeyboardObservingViewController {
             navigationController?.pushViewController(controller, animated: true)
         }
     }
-    
+
     // MARK: Helpers
     func chatViewController(
         for chatroom: Chatroom,
@@ -604,7 +604,7 @@ extension ChatListViewController: UITableViewDelegate, UITableViewDataSource {
 
     func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
         if !isMacOS { chatDeselectedIndex = indexPath }
-        
+
         if isBusy,
             indexPath.row == lastSystemChatPositionRow,
             let cell = tableView.cellForRow(at: indexPath),
@@ -637,7 +637,7 @@ extension ChatListViewController: UITableViewDelegate, UITableViewDataSource {
         let offsetY = scrollView.contentOffset.y + scrollView.safeAreaInsets.top
         scrollUpButton.isHidden = offsetY < cellHeight * 0.75
     }
-    
+
     func scrollViewDidEndDragging(_ scrollView: UIScrollView, willDecelerate decelerate: Bool) {
         guard scrollView.contentOffset.y <= 0, scrollView.contentOffset.y < -100 else { return }
 
@@ -648,11 +648,11 @@ extension ChatListViewController: UITableViewDelegate, UITableViewDataSource {
             }
         }
     }
-    
+
     func scrollViewWillBeginDragging(_ scrollView: UIScrollView) {
         isScrolling = true
     }
-    
+
     func scrollViewDidEndDecelerating(_ scrollView: UIScrollView) {
         isScrolling = false
     }
@@ -803,7 +803,8 @@ extension ChatListViewController: NSFetchedResultsControllerDelegate {
             let unreadObjects = controller.fetchedObjects as? [ChatTransaction]
 
             if let lastUnread = unreadObjects?.max(by: { ($0.sentDate ?? .distantPast) < ($1.sentDate ?? .distantPast) }),
-               lastUnread.chatroom == selectedChatRoom {
+                lastUnread.chatroom == selectedChatRoom
+            {
                 unreadBadgeUpdateSubject.send(controller.fetchedObjects?.count)
             } else {
                 unreadBadgeUpdateSubject.send(nil)
@@ -995,7 +996,7 @@ extension ChatListViewController {
                 image: image
             ) { [weak self] in
                 guard let self else { return }
-                
+
                 self.presentChatroom(chatroom, with: transaction.chatMessageId)
             }
         }
@@ -1032,132 +1033,145 @@ extension ChatListViewController {
         let buyAndSellVC = screensFactory.makeBuyAndSell()
         navigationController?.pushViewController(buyAndSellVC, animated: true)
     }
-    
+
     private func shortDescription(for transaction: ChatTransaction) -> NSAttributedString? {
         switch transaction {
-            case let message as MessageTransaction:
-                guard let text = message.message else {
-                    return nil
-                }
-                var attributedText = markdownParser.parsePreview(text).resolveLinkColor()
-                attributedText = MessageProcessHelper.process(attributedText: attributedText)
-                
-                if message.isOutgoing {
-                    let prefix = markdownParser.parse("\(String.adamant.chatList.sentMessagePrefix)")
-                    attributedText.insert(prefix, at: 0)
-                }
-                
-                return attributedText
-                
-            case let transfer as TransferTransaction:
-                if let admService = walletServiceCompose.getWallet(
-                    by: AdmWalletService.richMessageType
-                )?.core as? AdmWalletService {
-                    return markdownParser.parsePreview(admService.shortDescription(for: transfer))
-                }
-                
+        case let message as MessageTransaction:
+            guard let text = message.message else {
                 return nil
-            case let richMessage as RichMessageTransaction:
-                if let type = richMessage.richType,
-                   let provider = walletServiceCompose.getWallet(by: type) {
-                    return provider.core.shortDescription(for: richMessage)
-                }
-                
-                if richMessage.additionalType == .reaction,
-                   let content = richMessage.richContent,
-                   let reaction = content[RichContentKeys.react.react_message] as? String {
-                    let prefix = richMessage.isOutgoing
+            }
+            var attributedText = markdownParser.parsePreview(text).resolveLinkColor()
+            attributedText = MessageProcessHelper.process(attributedText: attributedText)
+
+            if message.isOutgoing {
+                let prefix = markdownParser.parse("\(String.adamant.chatList.sentMessagePrefix)")
+                attributedText.insert(prefix, at: 0)
+            }
+
+            return attributedText
+
+        case let transfer as TransferTransaction:
+            if let admService = walletServiceCompose.getWallet(
+                by: AdmWalletService.richMessageType
+            )?.core as? AdmWalletService {
+                return markdownParser.parsePreview(admService.shortDescription(for: transfer))
+            }
+
+            return nil
+        case let richMessage as RichMessageTransaction:
+            if let type = richMessage.richType,
+                let provider = walletServiceCompose.getWallet(by: type)
+            {
+                return provider.core.shortDescription(for: richMessage)
+            }
+
+            if richMessage.additionalType == .reaction,
+                let content = richMessage.richContent,
+                let reaction = content[RichContentKeys.react.react_message] as? String
+            {
+                let prefix =
+                    richMessage.isOutgoing
                     ? "\(String.adamant.chatList.sentMessagePrefix)"
                     : ""
-                    
-                    let text = reaction.isEmpty
+
+                let text =
+                    reaction.isEmpty
                     ? NSMutableAttributedString(string: "\(prefix)\(String.adamant.chatList.removedReaction) \(reaction)")
                     : NSMutableAttributedString(string: "\(prefix)\(String.adamant.chatList.reacted) \(reaction)")
-                    
-                    return text
+
+                return text
+            }
+
+            if [.file, .reply].contains(richMessage.additionalType),
+                let rawContent = richMessage.richContent
+            {
+
+                let youPrefixText = richMessage.isOutgoing ? String.adamant.chatList.sentMessagePrefix : ""
+
+                if richMessage.additionalType == .reply,
+                    let replyText = rawContent[RichContentKeys.reply.replyMessage] as? String
+                {
+                    return getRawReplyPresentation(isOutgoing: richMessage.isOutgoing, text: replyText)
                 }
-                
-                if [.file, .reply].contains(richMessage.additionalType),
-                   let rawContent = richMessage.richContent {
-                    
-                    let youPrefixText = richMessage.isOutgoing ? String.adamant.chatList.sentMessagePrefix : ""
-                    
-                    if richMessage.additionalType == .reply,
-                       let replyText = rawContent[RichContentKeys.reply.replyMessage] as? String {
-                        return getRawReplyPresentation(isOutgoing: richMessage.isOutgoing, text: replyText)
-                    }
-                    
-                    let result = NSMutableAttributedString(attributedString: markdownParser.parse(youPrefixText))
-                    
-                    let replyAttributedText = richMessage.additionalType == .reply
+
+                let result = NSMutableAttributedString(attributedString: markdownParser.parse(youPrefixText))
+
+                let replyAttributedText =
+                    richMessage.additionalType == .reply
                     ? makeReplayNSAttributedString()
                     : NSAttributedString()
-                    
-                    result.append(replyAttributedText)
-                    
-                    let content = (rawContent[RichContentKeys.reply.replyMessage] as? [String: Any]) ?? rawContent
-                                        
-                    let text = FilePresentationHelper.getFilePresentationText(content, parsedWith: markdownParser, resolveLinkColor: true)
-                    
-                    result.append(text)
-                    
-                    let formattedResult = MessageProcessHelper.process(attributedText: result)
-                    
-                    return formattedResult
-                }
-                
-                if let serialized = richMessage.serializedMessage() {
-                    return NSAttributedString(string: serialized.limited(length: MessageDisplayLimits.previewLength))
-                }
-                
-                return nil
-                
-            default:
-                return nil
+
+                result.append(replyAttributedText)
+
+                let content = (rawContent[RichContentKeys.reply.replyMessage] as? [String: Any]) ?? rawContent
+
+                let text = FilePresentationHelper.getFilePresentationText(content, parsedWith: markdownParser, resolveLinkColor: true)
+
+                result.append(text)
+
+                let formattedResult = MessageProcessHelper.process(attributedText: result)
+
+                return formattedResult
+            }
+
+            if let serialized = richMessage.serializedMessage() {
+                return NSAttributedString(string: serialized.limited(length: MessageDisplayLimits.previewLength))
+            }
+
+            return nil
+
+        default:
+            return nil
         }
     }
-    
+
     private func shortDescription(for address: String) -> NSAttributedString? {
         var descriptionParts: [NSAttributedString] = []
-        
+
         if let preservedMessage = chatPreservation.getPreservedMessageFor(address: address) {
             var attributedText = markdownParser.parsePreview(preservedMessage).resolveLinkColor()
             attributedText = MessageProcessHelper.process(attributedText: attributedText)
             descriptionParts.append(attributedText)
         }
-        
+
         if let files = chatPreservation.getPreservedFiles(for: address), !files.isEmpty {
             let mediaCount = files.count(where: { $0.type.isMedia })
             let otherCount = files.count(where: { !$0.type.isMedia })
-            
-            let text = FilePresentationHelper.getFilePresentationText(mediaFilesCount: mediaCount, otherFilesCount: otherCount, comment: "", parsedWith: markdownParser, resolveLinkColor: true)
-            
+
+            let text = FilePresentationHelper.getFilePresentationText(
+                mediaFilesCount: mediaCount,
+                otherFilesCount: otherCount,
+                comment: "",
+                parsedWith: markdownParser,
+                resolveLinkColor: true
+            )
+
             descriptionParts.insert(text, at: 0)
         }
-        
+
         guard descriptionParts.contains(where: { !$0.string.trimmingCharacters(in: CharacterSet.whitespacesAndNewlines).isEmpty }) else {
             return nil
         }
-        
+
         if chatPreservation.getReplyMessage(address: address) != nil {
             let replyImageAttachment = NSTextAttachment()
             replyImageAttachment.image = UIImage(systemName: "arrowshape.turn.up.left")?.withTintColor(.adamant.primary)
             replyImageAttachment.bounds = CGRect(x: .zero, y: -3, width: 23, height: 20)
-            
+
             descriptionParts.insert(NSAttributedString(attachment: replyImageAttachment), at: 0)
         }
-        
+
         let draftPrefix = NSMutableAttributedString(string: "✏️: ")
         descriptionParts.insert(draftPrefix, at: 0)
-        
+
         let result: NSMutableAttributedString = .init(string: "")
         for part in descriptionParts {
             result.append(part)
         }
-        
+
         return result
     }
-    
+
     private func getRawReplyPresentation(isOutgoing: Bool, text: String) -> NSMutableAttributedString {
         let prefix =
             isOutgoing
@@ -1179,10 +1193,10 @@ extension ChatListViewController {
 
         let extraSpace = isOutgoing ? "  " : ""
         let imageString = NSAttributedString(attachment: replyImageAttachment)
-        
+
         let markDownText = markdownParser.parsePreview(text).resolveLinkColor()
         markDownText.insert(NSAttributedString(string: extraSpace), at: 0)
-        
+
         let fullString = NSMutableAttributedString(string: prefix)
         if isOutgoing {
             fullString.append(imageString)
@@ -1191,23 +1205,23 @@ extension ChatListViewController {
 
         return MessageProcessHelper.process(attributedText: fullString)
     }
-    
+
     private func makeReplayNSAttributedString() -> NSMutableAttributedString {
         let replyImageAttachment = NSTextAttachment()
-        
+
         replyImageAttachment.image = UIImage(
             systemName: "arrowshape.turn.up.left"
         )?.withTintColor(.adamant.primary)
-        
+
         replyImageAttachment.bounds = CGRect(
             x: .zero,
             y: -3,
             width: 23,
             height: 20
         )
-        
+
         let fullString = NSMutableAttributedString(attachment: replyImageAttachment)
-        
+
         return fullString
     }
 }
@@ -1645,7 +1659,7 @@ extension ChatListViewController: UISearchBarDelegate, UISearchResultsUpdating, 
         account.chatroom?.isForcedVisible = true
         newChatController(didSelectAccount: account, preMessage: nil, name: nil)
     }
-    
+
     func updateSelectedRow(chatroom: Chatroom) {
         if let indexPath = tableView.indexPathForSelectedRow {
             tableView.deselectRow(at: indexPath, animated: true)
@@ -1689,4 +1703,4 @@ extension UITableView {
 }
 
 //delay badge update for current chat to not update it if user will read it instantly
-fileprivate let currentChatBudgeUpdateDelay: TimeInterval = 1.0
+private let currentChatBudgeUpdateDelay: TimeInterval = 1.0

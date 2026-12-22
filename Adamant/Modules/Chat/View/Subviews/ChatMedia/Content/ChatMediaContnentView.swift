@@ -282,7 +282,7 @@ extension ChatMediaContentView.Model {
         if isReply {
             spaceCount += 2
         }
-        
+
         if !comment.string.isEmpty {
             spaceCount += 2
         }

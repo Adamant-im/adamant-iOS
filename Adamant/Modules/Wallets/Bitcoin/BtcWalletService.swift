@@ -101,11 +101,11 @@ final class BtcWalletService: WalletCoreProtocol, WalletStaticCoreProtocol, @unc
     var qqPrefix: String {
         return Self.qqPrefix
     }
-    
+
     var balanceCheckInterval: Int? {
         Self.balanceCheckInterval
     }
-    
+
     var balanceValidInterval: Int? {
         Self.balanceValidInterval
     }
@@ -207,7 +207,7 @@ final class BtcWalletService: WalletCoreProtocol, WalletStaticCoreProtocol, @unc
     var hasEnabledNodePublisher: AnyObservable<Bool> {
         btcApiService.hasEnabledNodePublisher
     }
-    
+
     @MainActor
     var hasAllowedNodePublisher: AnyObservable<Bool> {
         btcApiService.hasAllowedNodePublisher
@@ -278,7 +278,7 @@ final class BtcWalletService: WalletCoreProtocol, WalletStaticCoreProtocol, @unc
             }
             .store(in: &subscriptions)
     }
-    
+
     func update() {
         Task {
             await update()
@@ -294,7 +294,7 @@ final class BtcWalletService: WalletCoreProtocol, WalletStaticCoreProtocol, @unc
             }
         }
     }
-    
+
     @MainActor
     func update() async {
         guard let wallet = btcWallet else {
@@ -317,9 +317,9 @@ final class BtcWalletService: WalletCoreProtocol, WalletStaticCoreProtocol, @unc
             wallet.balance = balance
             markBalanceAsFresh(wallet)
         }
-        
+
         walletUpdateSender.send()
-        
+
         setState(.upToDate)
 
         if let rate = try? await getFeeRate() {
@@ -407,18 +407,18 @@ final class BtcWalletService: WalletCoreProtocol, WalletStaticCoreProtocol, @unc
         if let address = cachedWalletAddress[address], !address.isEmpty {
             return address
         }
-        
+
         let result = try await apiService.get(key: BtcWalletService.kvsAddress, sender: address).get()
-        
+
         guard let result = result else {
             throw WalletServiceError.walletNotInitiated(tokenName: self.tokenSymbol)
         }
-        
+
         cachedWalletAddress[address] = result
-        
+
         return result
     }
-    
+
     private func isValid(bech32 address: String) -> Bool {
         guard let decoded = try? SegwitAddrCoder().decode(hrp: "bc", addr: address) else {
             return false

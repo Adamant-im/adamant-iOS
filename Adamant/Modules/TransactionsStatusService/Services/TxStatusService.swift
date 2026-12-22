@@ -66,9 +66,9 @@ final class TxStatusService: TxStatusServiceProtocol {
         oldPendingAttempts = .zero
         status = .notInitiated
         saveStatuses()
-        
+
         await updateStatus()
-        
+
         subscription = Task { [weak self] in
             while await self?.observationIteration() == true {
                 try Task.checkCancellation()

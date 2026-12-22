@@ -118,12 +118,13 @@ final class MessageRenderingTests: XCTestCase {
         guard range.location != NSNotFound else { return nil }
 
         var linkRange = NSRange()
-        let url = text.attribute(
-            .link,
-            at: range.location,
-            longestEffectiveRange: &linkRange,
-            in: NSRange(location: .zero, length: text.length)
-        ) as? URL
+        let url =
+            text.attribute(
+                .link,
+                at: range.location,
+                longestEffectiveRange: &linkRange,
+                in: NSRange(location: .zero, length: text.length)
+            ) as? URL
 
         return url?.absoluteString
     }
