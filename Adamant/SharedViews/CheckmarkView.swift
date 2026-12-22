@@ -31,7 +31,7 @@ final class CheckmarkView: UIView {
     }
 
     private lazy var spinner: UIActivityIndicatorView = {
-        let view = UIActivityIndicatorView(style: .gray)
+        let view = UIActivityIndicatorView(style: .medium)
         view.isHidden = true
         view.color = .adamant.textColor
         return view

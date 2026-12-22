@@ -145,9 +145,13 @@ final class AccountViewController: FormViewController {
         navigationItem.largeTitleDisplayMode = .never
 
         // MARK: Status Bar
-        let statusBarView = UIView(frame: UIApplication.shared.statusBarFrame)
+        let statusBarView = UIView()
         statusBarView.backgroundColor = UIColor.adamant.backgroundColor
         view.addSubview(statusBarView)
+        statusBarView.snp.makeConstraints { make in
+            make.top.directionalHorizontalEdges.equalToSuperview()
+            make.bottom.equalTo(view.safeAreaLayoutGuide.snp.top)
+        }
 
         // MARK: Transfers controller
         Task {

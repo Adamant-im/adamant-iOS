@@ -626,8 +626,7 @@ extension UITextField {
     }
 
     fileprivate func makePasteButton(_ handler: @escaping (String) -> Void) -> UIButton {
-        let button = UIButton(type: .custom)
-        button.imageEdgeInsets = UITextField.buttonImageEdgeInsets
+        let button = UITextField.makeImageButton()
         button.setImage(.asset(named: "clipboard"), for: .normal)
         button.addAction(
             UIAction { [weak self] _ in

@@ -23,7 +23,7 @@ extension String.adamant {
     }
 }
 
-final class DogeTransaction: BaseBtcTransaction {
+final class DogeTransaction: BaseBtcTransaction, @unchecked Sendable {
     override var defaultCurrencySymbol: String? { DogeWalletService.currencySymbol }
 }
 

@@ -11,37 +11,34 @@ import UIKit
 
 extension UITextField {
 
-    private final class UITextField_AssociatedKeys: @unchecked Sendable {
-        var clearButtonTint = "uitextfield_clearButtonTint"
-        var originalImage = "uitextfield_originalImage"
-
-        private init() {}
-
-        static let shared: UITextField_AssociatedKeys = .init()
+    /// Only addresses of these variables are used
+    private enum AssociatedKeys {
+        nonisolated(unsafe) static var clearButtonTint: UInt8 = 0
+        nonisolated(unsafe) static var originalImage: UInt8 = 0
     }
 
     private var originalImage: UIImage? {
         get {
-            if let cl = objc_getAssociatedObject(self, &UITextField_AssociatedKeys.shared.originalImage) as? Wrapper<UIImage> {
+            if let cl = objc_getAssociatedObject(self, &AssociatedKeys.originalImage) as? Wrapper<UIImage> {
                 return cl.underlying
             }
             return nil
         }
         set {
-            objc_setAssociatedObject(self, &UITextField_AssociatedKeys.shared.originalImage, Wrapper<UIImage>(newValue), .OBJC_ASSOCIATION_RETAIN)
+            objc_setAssociatedObject(self, &AssociatedKeys.originalImage, Wrapper<UIImage>(newValue), .OBJC_ASSOCIATION_RETAIN)
         }
     }
 
     var clearButtonTint: UIColor? {
         get {
-            if let cl = objc_getAssociatedObject(self, &UITextField_AssociatedKeys.shared.clearButtonTint) as? Wrapper<UIColor> {
+            if let cl = objc_getAssociatedObject(self, &AssociatedKeys.clearButtonTint) as? Wrapper<UIColor> {
                 return cl.underlying
             }
             return nil
         }
         set {
             UITextField.runOnce
-            objc_setAssociatedObject(self, &UITextField_AssociatedKeys.shared.clearButtonTint, Wrapper<UIColor>(newValue), .OBJC_ASSOCIATION_RETAIN)
+            objc_setAssociatedObject(self, &AssociatedKeys.clearButtonTint, Wrapper<UIColor>(newValue), .OBJC_ASSOCIATION_RETAIN)
             applyClearButtonTint()
         }
     }
@@ -150,8 +147,15 @@ extension UITextField {
     // MARK: - Password toggle button
 
     static var buttonContainerHeight: CGFloat { 28 }
-    static var buttonImageEdgeInsets: UIEdgeInsets {
-        UIEdgeInsets(top: 3, left: 3, bottom: 3, right: 3)
+
+    static func makeImageButton() -> UIButton {
+        var configuration = UIButton.Configuration.plain()
+        configuration.contentInsets = .init(top: 3, leading: 3, bottom: 3, trailing: 3)
+
+        // Buttons of the system type paint the images over with the tint color
+        let button = UIButton(type: .custom)
+        button.configuration = configuration
+        return button
     }
 
     func enablePasswordToggle() {
@@ -171,8 +175,7 @@ extension UITextField {
     }
 
     func makePasswordButton() -> UIButton {
-        let button = UIButton(type: .custom)
-        button.imageEdgeInsets = UITextField.buttonImageEdgeInsets
+        let button = UITextField.makeImageButton()
         updatePasswordToggleImage(button)
         button.addTarget(self, action: #selector(togglePasswordView(_:)), for: .touchUpInside)
         return button

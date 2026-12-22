@@ -1504,7 +1504,7 @@ extension AdamantChatsProvider {
         }
     }
 
-    func getChatController(for chatroom: Chatroom) -> NSFetchedResultsController<ChatTransaction> {
+    @MainActor func getChatController(for chatroom: Chatroom) -> NSFetchedResultsController<ChatTransaction> {
         guard let context = chatroom.managedObjectContext else {
             fatalError()
         }

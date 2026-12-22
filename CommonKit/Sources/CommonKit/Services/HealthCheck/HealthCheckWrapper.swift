@@ -179,12 +179,12 @@ extension HealthCheckWrapper {
 
         NotificationCenter.default
             .notifications(named: UIApplication.didBecomeActiveNotification, object: nil)
-            .sink { @HealthCheckActor [weak self] _ in self?.didBecomeActiveAction() }
+            .sink { [weak self] _ in await self?.didBecomeActiveAction() }
             .store(in: &subscriptions)
 
         NotificationCenter.default
             .notifications(named: UIApplication.willResignActiveNotification, object: nil)
-            .sink { @HealthCheckActor [weak self] _ in self?.willResignActiveAction() }
+            .sink { [weak self] _ in await self?.willResignActiveAction() }
             .store(in: &subscriptions)
     }
 

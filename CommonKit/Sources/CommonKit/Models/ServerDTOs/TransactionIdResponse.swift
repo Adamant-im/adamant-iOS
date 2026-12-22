@@ -8,7 +8,7 @@
 
 import Foundation
 
-public final class TransactionIdResponse: ServerResponse {
+public final class TransactionIdResponse: ServerResponse, @unchecked Sendable {
     public let transactionId: UInt64?
 
     public required init(from decoder: Decoder) throws {

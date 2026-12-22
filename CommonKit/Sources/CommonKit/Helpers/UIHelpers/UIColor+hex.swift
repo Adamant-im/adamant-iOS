@@ -11,8 +11,7 @@ import UIKit
 extension UIColor {
     public convenience init(hex hexString: String) {
         let hex = hexString.trimmingCharacters(in: CharacterSet.alphanumerics.inverted)
-        var int = UInt32()
-        Scanner(string: hex).scanHexInt32(&int)
+        let int = UInt32(hex, radix: 16) ?? .zero
         let a: UInt32
         let r: UInt32
         let g: UInt32

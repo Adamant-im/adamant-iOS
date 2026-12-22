@@ -412,7 +412,7 @@ extension AdamantAccountService {
             
             self.state = .loggedIn
             return account
-        } catch let error as ApiServiceError {
+        } catch {
             self.state = .notLogged
             
             switch error {
@@ -422,8 +422,6 @@ extension AdamantAccountService {
                 default:
                     throw AccountServiceError.apiError(error: error)
             }
-        } catch {
-            throw AccountServiceError.internalError(message: error.localizedDescription, error: error)
         }
     }
     

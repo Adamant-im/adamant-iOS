@@ -49,8 +49,6 @@ final class CoinInfoDTOViewController: UIViewController {
     }
 
     private func setDataSource(for coinInfo: CoinInfoDTO) {
-        guard let data = try? JSONEncoder().encode(coinInfo) else { return }
-
         func flatten(value: Any, prefix: String) {
             let mirror = Mirror(reflecting: value)
 

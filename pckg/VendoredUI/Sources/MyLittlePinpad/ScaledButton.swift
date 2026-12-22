@@ -20,8 +20,11 @@ class ScaledButton: RoundedButton {
 		contentHorizontalAlignment = .fill
 		contentVerticalAlignment = .fill
 		imageView?.contentMode = .scaleAspectFit
-		let m = (bounds.width - bounds.width * imageScale) / 2
-		imageEdgeInsets = UIEdgeInsets(top: m, left: m, bottom: m, right: m)
+	}
+	
+	override func imageRect(forContentRect contentRect: CGRect) -> CGRect {
+		let inset = bounds.width * (1 - imageScale) / 2
+		return super.imageRect(forContentRect: contentRect.insetBy(dx: inset, dy: inset))
 	}
 	
 	override var frame: CGRect {

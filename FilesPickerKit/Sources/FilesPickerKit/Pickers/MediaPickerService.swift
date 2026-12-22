@@ -95,8 +95,8 @@ extension MediaPickerService {
                     )
 
                     let fileSize = try helper.getFileSize(from: url)
-                    let originalSize = helper.getOriginalSize(for: url)
-                    let duration = helper.getVideoDuration(from: url)
+                    let originalSize = await helper.getOriginalSize(for: url)
+                    let duration = await helper.getVideoDuration(from: url)
                     let mimeType = helper.getMimeType(for: url)
 
                     let thumbnailImage = try? await helper.getThumbnailImage(

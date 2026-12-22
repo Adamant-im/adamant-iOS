@@ -1056,11 +1056,13 @@ extension ChatViewModel {
     }
 
     func handlePastedImage(_ image: UIImage) {
-        do {
-            let file = try filesPicker.getFileResult(for: image)
-            processFileResult(.success([file]))
-        } catch {
-            processFileResult(.failure(error))
+        Task {
+            do {
+                let file = try await filesPicker.getFileResult(for: image)
+                processFileResult(.success([file]))
+            } catch {
+                processFileResult(.failure(error))
+            }
         }
     }
 

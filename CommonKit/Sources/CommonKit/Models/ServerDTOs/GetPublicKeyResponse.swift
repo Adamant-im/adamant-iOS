@@ -8,7 +8,7 @@
 
 import Foundation
 
-public final class GetPublicKeyResponse: ServerResponse {
+public final class GetPublicKeyResponse: ServerResponse, @unchecked Sendable {
     public let publicKey: String?
 
     public required init(from decoder: Decoder) throws {

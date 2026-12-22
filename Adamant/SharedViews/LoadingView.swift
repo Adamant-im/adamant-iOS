@@ -12,7 +12,7 @@ import UIKit
 
 final class LoadingView: UIView {
     private let logo = UIImageView(image: .asset(named: "Adamant-logo"))
-    private let spinner = UIActivityIndicatorView(style: .whiteLarge)
+    private let spinner = UIActivityIndicatorView(style: .large)
 
     init() {
         super.init(frame: .zero)

@@ -820,6 +820,6 @@ extension BtcWalletService: PrivateKeyGenerator {
     }
 #endif
 
-final class BtcTransaction: BaseBtcTransaction {
+final class BtcTransaction: BaseBtcTransaction, @unchecked Sendable {
     override var defaultCurrencySymbol: String? { BtcWalletService.currencySymbol }
 }

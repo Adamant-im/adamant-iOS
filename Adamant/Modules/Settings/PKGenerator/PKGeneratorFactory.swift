@@ -24,8 +24,8 @@ struct PKGeneratorFactory {
     }
 }
 
-private struct PKGeneratorAssembly: Assembly {
-    func assemble(container: Container) {
+private struct PKGeneratorAssembly: MainThreadAssembly {
+    func assembleOnMainThread(container: Container) {
         container.register(PKGeneratorViewModel.self) {
             .init(
                 dialogService: $0.resolve(DialogService.self)!,
