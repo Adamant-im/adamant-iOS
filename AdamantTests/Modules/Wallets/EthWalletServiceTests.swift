@@ -191,6 +191,61 @@ final class EthWalletServiceTests: XCTestCase {
         XCTAssertTrue(didCallSendMock)
     }
 
+    func test_createTransaction_estimatesGasForRealTransfer() async throws {
+        // GIVEN
+        await setupKeyStoreManager()
+        makeTransactionsCountMock()
+        ethMock.stubbedEstimateGas = 207_391
+
+        // WHEN
+        let transaction = try await sut.createTransaction(
+            recipient: Constants.toEthAddress,
+            amount: 10,
+            fee: 0.1,
+            comment: nil
+        )
+
+        // THEN
+        let estimated = try XCTUnwrap(ethMock.invokedEstimateGasParameters)
+        XCTAssertEqual(estimated.to.address, Constants.toEthAddress)
+        XCTAssertEqual(estimated.from?.address, Constants.ethAddress)
+        XCTAssertGreaterThan(estimated.value, 0)
+        XCTAssertEqual(transaction.gasLimit, 228_130)
+    }
+
+    func test_createTransaction_failedGasEstimateThrowsError() async throws {
+        // GIVEN
+        await setupKeyStoreManager()
+        makeTransactionsCountMock()
+        ethMock.stubbedEstimateGasError = URLError(.badServerResponse)
+
+        // WHEN
+        let result = await Result(catchingAsync: {
+            try await self.sut.createTransaction(
+                recipient: Constants.toEthAddress,
+                amount: 10,
+                fee: 0.1,
+                comment: nil
+            )
+        })
+
+        // THEN
+        XCTAssertNotNil(result.error)
+    }
+
+    func test_updateFee_estimatesGasForRecipient() async throws {
+        // GIVEN
+        ethMock.stubbedEstimateGas = 100_000
+
+        // WHEN
+        await sut.updateFee(recipient: Constants.toEthAddress)
+
+        // THEN
+        XCTAssertEqual(ethMock.invokedEstimateGasParameters?.to.address, Constants.toEthAddress)
+        // 11 Gwei * 110 000
+        XCTAssertEqual(sut.transactionFee, Decimal(string: "0.00121"))
+    }
+
     private func setupKeyStoreManager() async {
         await ethApiMock.setKeystoreManager(keystoreManager)
         web3ProviderMock.attachedKeystoreManager = keystoreManager

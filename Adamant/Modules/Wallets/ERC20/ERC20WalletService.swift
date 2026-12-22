@@ -160,6 +160,7 @@ final class ERC20WalletService: WalletCoreProtocol, ERC20GasAlgorithmComputable,
     @Atomic private var subscriptions = Set<AnyCancellable>()
     @Atomic private var cachedWalletAddress: [String: String] = [:]
     @Atomic private var balanceInvalidationSubscription: AnyCancellable?
+    @Atomic private var feeRecipient: EthereumAddress?
 
     // MARK: - State
     @Atomic private(set) var state: WalletServiceState = .notInitiated
@@ -306,43 +307,49 @@ final class ERC20WalletService: WalletCoreProtocol, ERC20GasAlgorithmComputable,
         await calculateFee()
     }
 
-    func calculateFee(for address: EthereumAddress? = nil) async {
-        // Setting initial
-        var gasPriceCoeficient: Decimal = 1
-        if isIncreaseFeeEnabled {
-            gasPriceCoeficient += token.increasedGasPricePercent / 100
-        }
+    func updateFee(recipient: String?) async {
+        feeRecipient = recipient.flatMap { EthereumAddress($0) }
+        await calculateFee()
+    }
 
-        let gasPrice: BigUInt
-        let gasLimit: BigUInt
+    /// Updates the displayed fee. Default gas values are fine here, but never for sending: see `requestGasParameters`
+    func calculateFee() async {
+        let recipient = feeRecipient
+        async let price = try? getGasPrices()
+        async let limit = try? getGasLimit(to: recipient)
 
-        // Getting gas data
-        do {
-            let gasPriceFromChain = try await getGasPrices()
-            let gasLimitFromChain = try await getGasLimit(to: address)
-            try Task.checkCancellation()
-            
-            gasPrice = gasPriceFromChain
-            gasLimit = gasLimitFromChain
-        } catch {
-            gasPrice = BigUInt(token.defaultGasPriceGwei).toWei()
-            gasLimit = BigUInt(token.defaultGasLimit)
-        }
+        let parameters = makeGasParameters(
+            estimatedPrice: await price ?? BigUInt(token.defaultGasPriceGwei).toWei(),
+            estimatedLimit: await limit ?? BigUInt(token.defaultGasLimit)
+        )
 
-        // Updating localy
-        updateGasAndFee(
-            gasPrice: gasPrice,
-            gasLimit: gasLimit,
-            gasPriceCoeficient: gasPriceCoeficient
-        ) { [weak self] gasPrice, gasLimit, newFee in
-            guard let self else { return }
-            self.gasPrice = gasPrice
-            self.gasLimit = gasLimit
-            guard transactionFee != newFee else { return }
-            transactionFee = newFee
-            isWarningGasPrice = gasPrice >= BigUInt(token.warningGasPriceGwei).toWei()
-            NotificationCenter.default.post(name: transactionFeeUpdated, object: self, userInfo: nil)
-        }
+        guard !Task.isCancelled, recipient == feeRecipient else { return }
+        setGasParameters(parameters)
+    }
+
+    /// Gas for a real transfer. Throws when a node can't estimate it: with a guessed limit
+    /// the transfer may run out of gas, and its fee is spent anyway.
+    func requestGasParameters(for recipient: EthereumAddress) async throws -> GasParameters {
+        async let price = getGasPrices()
+        async let limit = getGasLimit(to: recipient)
+
+        let parameters = makeGasParameters(
+            estimatedPrice: try await price,
+            estimatedLimit: try await limit
+        )
+
+        setGasParameters(parameters)
+        return parameters
+    }
+
+    private func setGasParameters(_ parameters: GasParameters) {
+        gasPrice = parameters.price
+        gasLimit = parameters.limit
+        isWarningGasPrice = parameters.price >= BigUInt(token.warningGasPriceGwei).toWei()
+
+        guard transactionFee != parameters.fee else { return }
+        transactionFee = parameters.fee
+        NotificationCenter.default.post(name: transactionFeeUpdated, object: self, userInfo: nil)
     }
 
     func validate(address: String) -> AddressValidationResult {

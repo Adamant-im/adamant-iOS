@@ -51,11 +51,11 @@ extension ERC20WalletService: WalletServiceTwoStepSend {
             ).transaction
         }.get()
 
-        await calculateFee(for: ethRecipient)
+        let gas = try await requestGasParameters(for: ethRecipient)
 
         let policies: Policies = Policies(
-            gasLimitPolicy: .manual(gasLimit),
-            gasPricePolicy: .manual(gasPrice)
+            gasLimitPolicy: .manual(gas.limit),
+            gasPricePolicy: .manual(gas.price)
         )
 
         try await resolver.resolveAll(for: &tx, with: policies)

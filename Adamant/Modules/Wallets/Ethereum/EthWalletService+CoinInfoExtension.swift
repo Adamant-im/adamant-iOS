@@ -11,7 +11,7 @@ import CommonKit
 
 extension EthWalletService {
     var reliabilityGasPricePercent: BigUInt {
-        BigUInt(Self.coinInfo?.reliabilityGasLimitPercent ?? 10)
+        BigUInt(Self.coinInfo?.reliabilityGasPricePercent ?? 10)
     }
 
     var reliabilityGasLimitPercent: BigUInt {

@@ -214,6 +214,8 @@ class TransferViewControllerBase: FormViewController {
     // MARK: - Properties
 
     private var previousIsReadyToSend: Bool?
+    private var feeRecipient: String?
+    private var feeTask: Task<Void, Never>?
     private var subscriptions: Set<AnyCancellable> = []
 
     var commentsEnabled: Bool = false
@@ -401,9 +403,28 @@ class TransferViewControllerBase: FormViewController {
         addObservers()
 
         setColors()
+        updateFeeIfRecipientChanged()
+    }
+
+    override func viewDidDisappear(_ animated: Bool) {
+        super.viewDidDisappear(animated)
+        guard isMovingFromParent || isBeingDismissed || navigationController?.isBeingDismissed == true else { return }
+
+        feeTask?.cancel()
+        Task { [walletCore] in await walletCore.updateFee(recipient: nil) }
     }
 
     // MARK: - Other
+
+    /// The fee may depend on the recipient: a transfer to a never-used Ethereum address costs more
+    private func updateFeeIfRecipientChanged() {
+        let recipient = recipientAddress.flatMap { validateRecipient($0).isValid ? $0 : nil }
+        guard recipient != feeRecipient else { return }
+
+        feeRecipient = recipient
+        feeTask?.cancel()
+        feeTask = Task { [walletCore] in await walletCore.updateFee(recipient: recipient) }
+    }
 
     private func addObservers() {
         NotificationCenter.default
@@ -631,6 +652,7 @@ class TransferViewControllerBase: FormViewController {
     }
 
     func validateForm(force: Bool = false) {
+        updateFeeIfRecipientChanged()
         guard let wallet = walletCore.wallet else {
             return
         }
@@ -786,6 +808,8 @@ class TransferViewControllerBase: FormViewController {
             )
             return
         }
+
+        await walletCore.updateFee(recipient: recipientAddress)
 
         guard let amount = amount,
             amount > 0

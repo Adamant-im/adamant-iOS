@@ -142,6 +142,7 @@ final class EthWalletService: WalletCoreProtocol, WalletStaticCoreProtocol, ERC2
     @Atomic private(set) var gasLimit: BigUInt = 0
     @Atomic private(set) var isWarningGasPrice = false
     @Atomic private var balanceInvalidationSubscription: AnyCancellable?
+    @Atomic private var feeRecipient: EthereumAddress?
 
     static let transferGas: Decimal = 21000
     static let kvsAddress = "eth:address"
@@ -348,42 +349,49 @@ final class EthWalletService: WalletCoreProtocol, WalletStaticCoreProtocol, ERC2
         }.eraseToAnyCancellable()
     }
 
-    func calculateFee(for address: EthereumAddress? = nil) async {
-        var gasPriceCoeficient: Decimal = 1
-        if isIncreaseFeeEnabled {
-            gasPriceCoeficient += increasedGasPricePercent / 100
-        }
+    func updateFee(recipient: String?) async {
+        feeRecipient = recipient.flatMap { EthereumAddress($0) }
+        await calculateFee()
+    }
 
-        let gasPrice: BigUInt
-        let gasLimit: BigUInt
+    /// Updates the displayed fee. Default gas values are fine here, but never for sending: see `requestGasParameters`
+    func calculateFee() async {
+        let recipient = feeRecipient
+        async let price = try? getGasPrices()
+        async let limit = try? getGasLimit(to: recipient)
 
-        // Getting gas data
-        do {
-            let gasPriceFromChain = try await getGasPrices()
-            let gasLimitFromChain = try await getGasLimit(to: address)
-            try Task.checkCancellation()
-            
-            gasPrice = gasPriceFromChain
-            gasLimit = gasLimitFromChain
-        } catch {
-            gasPrice = BigUInt(defaultGasPriceGwei).toWei()
-            gasLimit = BigUInt(defaultGasLimit)
-        }
+        let parameters = makeGasParameters(
+            estimatedPrice: await price ?? BigUInt(defaultGasPriceGwei).toWei(),
+            estimatedLimit: await limit ?? BigUInt(defaultGasLimit)
+        )
 
-        // Updating localy
-        updateGasAndFee(
-            gasPrice: gasPrice,
-            gasLimit: gasLimit,
-            gasPriceCoeficient: gasPriceCoeficient
-        ) { [weak self] gasPrice, gasLimit, newFee in
-            guard let self else { return }
-            self.gasPrice = gasPrice
-            self.gasLimit = gasLimit
-            guard transactionFee != newFee else { return }
-            transactionFee = newFee
-            isWarningGasPrice = gasPrice >= BigUInt(warningGasPriceGwei).toWei()
-            NotificationCenter.default.post(name: transactionFeeUpdated, object: self, userInfo: nil)
-        }
+        guard !Task.isCancelled, recipient == feeRecipient else { return }
+        setGasParameters(parameters)
+    }
+
+    /// Gas for a real transfer. Throws when a node can't estimate it: with a guessed limit
+    /// the transfer may run out of gas, and its fee is spent anyway.
+    func requestGasParameters(for recipient: EthereumAddress) async throws -> GasParameters {
+        async let price = getGasPrices()
+        async let limit = getGasLimit(to: recipient)
+
+        let parameters = makeGasParameters(
+            estimatedPrice: try await price,
+            estimatedLimit: try await limit
+        )
+
+        setGasParameters(parameters)
+        return parameters
+    }
+
+    private func setGasParameters(_ parameters: GasParameters) {
+        gasPrice = parameters.price
+        gasLimit = parameters.limit
+        isWarningGasPrice = parameters.price >= BigUInt(warningGasPriceGwei).toWei()
+
+        guard transactionFee != parameters.fee else { return }
+        transactionFee = parameters.fee
+        NotificationCenter.default.post(name: transactionFeeUpdated, object: self, userInfo: nil)
     }
 
     // MARK: - Tools
@@ -403,6 +411,9 @@ final class EthWalletService: WalletCoreProtocol, WalletStaticCoreProtocol, ERC2
         var transaction: CodableTransaction = .emptyTransaction
         transaction.from = ethWallet.ethAddress
         transaction.to = address ?? ethWallet.ethAddress
+        // A transfer of nothing is cheaper than a real one since the Glamsterdam upgrade (EIP-8037),
+        // so its estimate would be too low to send any amount
+        transaction.value = 1
 
         return try await ethApiService.requestWeb3(waitsForConnectivity: false) { [transaction] web3 in
             try await web3.eth.estimateGas(for: transaction)

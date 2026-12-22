@@ -50,8 +50,12 @@ final class IEthMock: IEth {
     }
 
     var stubbedEstimateGas: BigUInt = BigUInt(clamping: 22000)
+    var stubbedEstimateGasError: Error?
+    var invokedEstimateGasParameters: CodableTransaction?
 
     func estimateGas(for transaction: CodableTransaction, onBlock: BlockNumber) async throws -> BigUInt {
+        invokedEstimateGasParameters = transaction
+        if let stubbedEstimateGasError { throw stubbedEstimateGasError }
         return stubbedEstimateGas
     }
 

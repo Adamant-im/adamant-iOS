@@ -49,7 +49,7 @@ extension EthWalletService: WalletServiceTwoStepSend {
             throw WalletServiceError.accountNotFound
         }
 
-        guard let bigUIntAmount = Utilities.parseToBigUInt(String(format: "%.18f", amount.doubleValue), units: .ether) else {
+        guard let bigUIntAmount = amount.asWei else {
             throw WalletServiceError.invalidAmount(amount)
         }
 
@@ -71,12 +71,12 @@ extension EthWalletService: WalletServiceTwoStepSend {
         tx.to = ethRecipient
         tx.value = bigUIntAmount
 
-        await calculateFee(for: ethRecipient)
+        let gas = try await requestGasParameters(for: ethRecipient)
 
         let resolver = PolicyResolver(provider: provider)
         let policies: Policies = Policies(
-            gasLimitPolicy: .manual(gasLimit),
-            gasPricePolicy: .manual(gasPrice)
+            gasLimitPolicy: .manual(gas.limit),
+            gasPricePolicy: .manual(gas.price)
         )
 
         do {
@@ -103,5 +103,17 @@ extension EthWalletService: WalletServiceTwoStepSend {
         _ = try await ethApiService.requestWeb3(waitsForConnectivity: false) { web3 in
             try await web3.eth.send(raw: txEncoded)
         }.get()
+    }
+}
+
+extension Decimal {
+    /// Exact amount in wei. `Double` holds only about 16 significant digits, so it must not be used here.
+    var asWei: BigUInt? {
+        guard isFinite, self >= .zero else { return nil }
+
+        var wei = self * pow(10, 18)
+        var rounded = Decimal()
+        NSDecimalRound(&rounded, &wei, .zero, .down)
+        return BigUInt("\(rounded)")
     }
 }
