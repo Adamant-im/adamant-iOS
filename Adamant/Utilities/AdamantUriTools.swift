@@ -22,20 +22,23 @@ enum AdamantAddressParam {
     case amount(Double)
 
     init?(raw: String) {
-        let keyValue = raw.split(separator: "=")
+        let keyValue = raw.split(separator: "=", maxSplits: 1)
         if keyValue.count != 2 {
             return nil
         }
 
+        let valueWithSpaces = keyValue[1].replacingOccurrences(of: "+", with: " ")
+        let value = valueWithSpaces.removingPercentEncoding ?? valueWithSpaces
+
         switch keyValue[0] {
         case "address":
-            self = .address(String(keyValue[1]))
+            self = .address(value)
         case "label":
-            self = AdamantAddressParam.label(keyValue[1].replacingOccurrences(of: "+", with: " ").replacingOccurrences(of: "%20", with: " "))
+            self = AdamantAddressParam.label(value)
         case "message":
-            self = AdamantAddressParam.message(keyValue[1].replacingOccurrences(of: "+", with: " ").replacingOccurrences(of: "%20", with: " "))
+            self = AdamantAddressParam.message(value)
         case "amount":
-            guard let amount = Double(keyValue[1]) else { return nil }
+            guard let amount = Double(value) else { return nil }
             self = AdamantAddressParam.amount(amount)
         default:
             return nil
@@ -121,12 +124,12 @@ final class AdamantUriTools {
             return AdamantUri.passphrase(passphrase: uri)
         }
 
-        let request = uri.split(separator: ":")
+        let request = uri.split(separator: ":", maxSplits: 1)
         guard request.count == 2,
             request[0].caseInsensitiveCompare(AdmWalletService.qqPrefix) == .orderedSame
         else { return nil }
 
-        let addressAndParams = request[1].split(separator: "?")
+        let addressAndParams = request[1].split(separator: "?", maxSplits: 1)
         guard let addressRaw = addressAndParams.first else {
             return nil
         }

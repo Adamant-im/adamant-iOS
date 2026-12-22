@@ -144,28 +144,6 @@
 		D3A860EB2DA1C1940007B599 /* Exceptions for "AdamantTests" folder in "AdamantTests" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
-				DisabledTests/AdamantHealthCheckServiceTests.swift,
-				DisabledTests/AdamantUriBuilding.swift,
-				DisabledTests/AddressGeneratorTests.swift,
-				DisabledTests/AddressValidationTests.swift,
-				"DisabledTests/Core/adamant-core.js",
-				DisabledTests/Core/JSAdamantCore.swift,
-				DisabledTests/Core/JSAdamantCoreTests.swift,
-				DisabledTests/Core/JSModels.swift,
-				DisabledTests/Core/NativeCoreTests.swift,
-				DisabledTests/CurrencyFormatterTests.swift,
-				DisabledTests/FeeTests.swift,
-				DisabledTests/HexAndBytesUtilitiesTest.swift,
-				DisabledTests/NodesAllowanceTests.swift,
-				DisabledTests/Parsing/Account.json,
-				DisabledTests/Parsing/Chat.json,
-				DisabledTests/Parsing/NormalizedTransaction.json,
-				DisabledTests/Parsing/ParsingModelsTests.swift,
-				DisabledTests/Parsing/TransactionChat.json,
-				DisabledTests/Parsing/TransactionSend.json,
-				DisabledTests/PassphraseValidation.swift,
-				DisabledTests/Stubs/ApiServiceStub.swift,
-				DisabledTests/TestTools.swift,
 				Info.plist,
 			);
 			target = E9EC344320066D4A00C0E546 /* AdamantTests */;

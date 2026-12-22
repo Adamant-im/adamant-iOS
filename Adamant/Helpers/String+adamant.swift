@@ -19,26 +19,28 @@ struct AdamantAddress {
 
 extension String {
     func getAdamantAddress() -> AdamantAddress? {
+        // The link can be already encoded. Encoding it again would spoil the values
+        let components =
+            URLComponents(string: self)
+            ?? addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed).flatMap { URLComponents(string: $0) }
+
         guard
-            let urlString = self.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed),
-            let components = URLComponents(string: urlString),
-            let queryItems = components.queryItems,
-            let address = queryItems.filter({ $0.name == "address" }).first?.value
+            let queryItems = components?.queryItems,
+            let address = queryItems.first(where: { $0.name == "address" })?.value
         else {
             return nil
         }
 
-        let name = queryItems.filter({ $0.name == "label" }).first?.value?.replacingOccurrences(of: "+", with: " ").replacingOccurrences(of: "%20", with: " ")
-        let amount = queryItems.filter({ $0.name == "amount" }).first?.value
-        let message = queryItems.filter({ $0.name == "message" }).first?.value?.replacingOccurrences(of: "+", with: " ").replacingOccurrences(
-            of: "%20",
-            with: " "
-        )
-        var amountDouble: Double?
-        if let amount = amount {
-            amountDouble = Double(amount)
+        func text(_ name: String) -> String? {
+            queryItems.first { $0.name == name }?.value?.replacingOccurrences(of: "+", with: " ")
         }
-        return AdamantAddress(address: address, name: name, amount: amountDouble, message: message)
+
+        return AdamantAddress(
+            address: address,
+            name: text("label"),
+            amount: text("amount").flatMap { Double($0) },
+            message: text("message")
+        )
     }
 
     func getLegacyAdamantAddress() -> AdamantAddress? {

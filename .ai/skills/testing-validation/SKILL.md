@@ -33,7 +33,6 @@ When Xcode isn't available locally, push a branch and open a pull request: `.git
 ## Test Organization
 
 - **Unit tests**: `AdamantTests/`
-- **Disabled/legacy tests**: `AdamantTests/DisabledTests/`
 - **Test stubs and mocks**: `AdamantTests/Stubs/`
 - **Generated mocks**: `AdamantTests/Stubs/Generated/`, made by Sourcery for protocols with the `// sourcery: AutoMockable` comment during a build. They are not in git
 - **Test extensions**: `AdamantTests/Extensions/`

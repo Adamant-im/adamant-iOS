@@ -39,15 +39,7 @@ jobs:
       - name: Install tools
         run: brew install sourcery
       - name: Create placeholder secrets
-        run: |
-          cat > CommonKit/Sources/CommonKit/AdamantSecret.swift <<'SWIFT'
-          import Foundation
-          enum AdamantSecret {
-              static let appIdentifierPrefix: String = "ci.placeholder"
-              static let keychainValuePassword: String = "ci.placeholder"
-              static let oldKeychainPass: String = "ci.placeholder"
-          }
-          SWIFT
+        run: cp Templates/AdamantSecret.swift.template CommonKit/Sources/CommonKit/AdamantSecret.swift
       - name: Build for testing
         run: |
           set -o pipefail
