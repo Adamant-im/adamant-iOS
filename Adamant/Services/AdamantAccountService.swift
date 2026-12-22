@@ -61,18 +61,12 @@ final class AdamantAccountService: AccountService, @unchecked Sendable {
 
         NotificationCenter.default
             .notifications(named: UIApplication.didBecomeActiveNotification, object: nil)
-            .sink { @MainActor [weak self] _ in
-                guard self?.previousAppState == .background else { return }
-                self?.previousAppState = .active
-                self?.update(resetBalanceAndUpdate: false, updateOnlyADM: false, updateOnlyVisible: true)
-            }
+            .sink { [weak self] _ in await self?.didBecomeActive() }
             .store(in: &subscriptions)
 
         NotificationCenter.default
             .notifications(named: UIApplication.willResignActiveNotification, object: nil)
-            .sink { @MainActor [weak self] _ in
-                self?.previousAppState = .background
-            }
+            .sink { [weak self] _ in await self?.willResignActive() }
             .store(in: &subscriptions)
 
         connection
@@ -83,6 +77,21 @@ final class AdamantAccountService: AccountService, @unchecked Sendable {
             }.store(in: &subscriptions)
 
         setupSecureStore()
+    }
+}
+
+// MARK: - App state
+extension AdamantAccountService {
+    @MainActor
+    fileprivate func didBecomeActive() {
+        guard previousAppState == .background else { return }
+        previousAppState = .active
+        update(resetBalanceAndUpdate: false, updateOnlyADM: false, updateOnlyVisible: true)
+    }
+
+    @MainActor
+    fileprivate func willResignActive() {
+        previousAppState = .background
     }
 }
 

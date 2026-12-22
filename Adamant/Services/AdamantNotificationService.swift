@@ -84,12 +84,12 @@ final class AdamantNotificationsService: NSObject, NotificationsService {
 
         NotificationCenter.default
             .notifications(named: .AdamantAccountService.userLoggedIn, object: nil)
-            .sink { @MainActor [weak self] _ in self?.onUserLoggedIn() }
+            .sink { [weak self] _ in await self?.onUserLoggedIn() }
             .store(in: &subscriptions)
 
         NotificationCenter.default
             .notifications(named: .AdamantAccountService.userLoggedOut, object: nil)
-            .sink { @MainActor [weak self] _ in self?.onUserLoggedOut() }
+            .sink { [weak self] _ in await self?.onUserLoggedOut() }
             .store(in: &subscriptions)
     }
 
@@ -249,7 +249,10 @@ extension AdamantNotificationsService {
 
         if let number = type.badge {
             DispatchQueue.onMainThreadSyncSafe {
-                content.badge = NSNumber(value: isMacOS ? getBadgeForLeftSplitViewController() ?? 0: UIApplication.shared.applicationIconBadgeNumber + backgroundNotifications + number)
+                content.badge = NSNumber(
+                    value: isMacOS
+                        ? getBadgeForLeftSplitViewController() ?? 0 : UIApplication.shared.applicationIconBadgeNumber + backgroundNotifications + number
+                )
             }
 
             if isBackgroundSession {
@@ -282,7 +285,7 @@ extension AdamantNotificationsService {
 
         DispatchQueue.onMainAsync { [weak self] in
             UIApplication.shared.applicationIconBadgeNumber = appIconBadgeNumber
-            
+
             guard let self = self else { return }
             self.setBadgeForLeftSplitViewController(count: appIconBadgeNumber)
         }
@@ -303,7 +306,7 @@ extension AdamantNotificationsService {
     func setValue(for key: String, value: Bool) {
         SecureStore.set(value, for: key)
     }
-    
+
     private func setBadgeForLeftSplitViewController(count: Int) {
         if let window = UIApplication.shared
             .connectedScenes
@@ -311,12 +314,13 @@ extension AdamantNotificationsService {
             .first?
             .windows
             .first(where: \.isKeyWindow),
-           let tabBar = window.rootViewController as? UITabBarController,
-           let split = tabBar.viewControllers?.first(where: { $0 is UISplitViewController }) as? UISplitViewController {
+            let tabBar = window.rootViewController as? UITabBarController,
+            let split = tabBar.viewControllers?.first(where: { $0 is UISplitViewController }) as? UISplitViewController
+        {
             split.tabBarItem.badgeValue = count > 0 ? String(count) : nil
         }
     }
-    
+
     private func getBadgeForLeftSplitViewController() -> Int? {
         if let window = UIApplication.shared
             .connectedScenes
@@ -324,8 +328,9 @@ extension AdamantNotificationsService {
             .first?
             .windows
             .first(where: \.isKeyWindow),
-           let tabBar = window.rootViewController as? UITabBarController,
-           let split = tabBar.viewControllers?.first(where: { $0 is UISplitViewController }) as? UISplitViewController {
+            let tabBar = window.rootViewController as? UITabBarController,
+            let split = tabBar.viewControllers?.first(where: { $0 is UISplitViewController }) as? UISplitViewController
+        {
             if let badgeValue = split.tabBarItem.badgeValue, let badge = Int(badgeValue) {
                 return badge
             }

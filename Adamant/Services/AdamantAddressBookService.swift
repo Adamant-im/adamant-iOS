@@ -73,7 +73,7 @@ final class AdamantAddressBookService: AddressBookService {
 
         NotificationCenter.default
             .notifications(named: .AdamantAccountService.userLoggedIn)
-            .sink { _ in
+            .sink { [weak self] _ in
                 Task { [weak self] in
                     _ = await self?.update()
                 }
@@ -84,7 +84,7 @@ final class AdamantAddressBookService: AddressBookService {
 
         NotificationCenter.default
             .notifications(named: .AdamantAccountService.userLoggedOut)
-            .sink { _ in
+            .sink { [weak self] _ in
                 Task { [weak self] in
                     _ = await self?.userLoggedOut()
                 }

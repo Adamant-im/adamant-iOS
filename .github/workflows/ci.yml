@@ -48,6 +48,7 @@ jobs:
             -destination '${{ matrix.destination }}' \
             -derivedDataPath build/DerivedData \
             -skipMacroValidation -skipPackagePluginValidation \
+            -IDEBuildingContinueBuildingAfterErrors=YES \
             CODE_SIGNING_ALLOWED=NO | tee build.log | xcbeautify --quiet
       - name: Test
         run: |

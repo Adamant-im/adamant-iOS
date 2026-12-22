@@ -9,6 +9,7 @@
 import SwiftUI
 import Swinject
 
+@MainActor
 struct PKGeneratorFactory {
     private let parent: Assembler
     private let assemblies = [PKGeneratorAssembly()]

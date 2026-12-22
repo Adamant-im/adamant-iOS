@@ -79,7 +79,7 @@ private actor BackgroundTimeCounter {
     }
 
     func start() {
-        Task {
+        Task { [self] in
             backgroundEnteringDate = .now
             isInBackground = await UIApplication.shared.applicationState == .background
 
