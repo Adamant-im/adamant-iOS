@@ -354,7 +354,7 @@ extension NodesListViewController {
 
             let deleteAction = SwipeAction(
                 style: .destructive,
-                title: "Delete"
+                title: String.adamant.alert.delete
             ) { [weak self] _, row, completionHandler in
                 defer { completionHandler?(true) }
 

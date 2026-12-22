@@ -1,0 +1,17 @@
+/* Bundle display name */
+"CFBundleDisplayName" = "ADAMANT";
+
+/* Bundle name */
+"CFBundleName" = "ADAMANT Messenger";
+
+/* Privacy - Camera Usage Description */
+"NSCameraUsageDescription" = "アドレスやパスフレーズのQRコードをスキャンするためにカメラを使用します";
+
+/* Privacy - Face ID Usage Description */
+"NSFaceIDUsageDescription" = "Face IDでADAMANTアカウントにログインします";
+
+/* Privacy - Photo Library Additions Usage Description */
+"NSPhotoLibraryAddUsageDescription" = "パスフレーズやアドレスのQRコードを保存します";
+
+/* Privacy - Photo Library Usage Description */
+"NSPhotoLibraryUsageDescription" = "パスフレーズやアドレスのQRコードを読み取ります";

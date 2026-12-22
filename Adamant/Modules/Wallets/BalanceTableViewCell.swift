@@ -6,6 +6,7 @@
 //  Copyright © 2018 Adamant. All rights reserved.
 //
 
+import CommonKit
 import Eureka
 import FreakingSimpleRoundImageView
 import SnapKit
@@ -33,7 +34,7 @@ public final class BalanceTableViewCell: Cell<BalanceRowValue>, CellType {
     lazy var titleLabel: UILabel = {
         let label = UILabel()
         label.font = .systemFont(ofSize: 17)
-        label.text = "Balance"
+        label.text = .localized("TransferScene.Row.Balance", comment: "Transfer: logged user balance.")
         label.textColor = .adamant.textColor
         return label
     }()

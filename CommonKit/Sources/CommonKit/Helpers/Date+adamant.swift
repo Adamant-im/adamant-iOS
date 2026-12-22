@@ -73,7 +73,10 @@ extension Date {
         } else if yearsAgo < 1 {  // This year, long ago: show month and date
             dateString = Date.formatterDayMonth.string(from: self)
         } else {  // Show full date
-            dateString = DateFormatter.localizedString(from: self, dateStyle: .medium, timeStyle: .none)
+            let formatter = defaultFormatter
+            formatter.dateStyle = .medium
+            formatter.timeStyle = .none
+            dateString = formatter.string(from: self)
         }
 
         return dateString
@@ -113,27 +116,21 @@ extension Date {
 
     fileprivate static var formatterWeekDayMonth: DateFormatter {
         let formatter = DateFormatter()
-        if let localeRaw = UserDefaults.standard.string(forKey: StoreKey.language.languageLocale) {
-            formatter.locale = Locale(identifier: localeRaw)
-        }
+        formatter.locale = String.locale()
         formatter.setLocalizedDateFormatFromTemplate("MMMMEEEEd")
         return formatter
     }
 
     fileprivate static var formatterDayMonth: DateFormatter {
         let formatter = DateFormatter()
-        if let localeRaw = UserDefaults.standard.string(forKey: StoreKey.language.languageLocale) {
-            formatter.locale = Locale(identifier: localeRaw)
-        }
+        formatter.locale = String.locale()
         formatter.setLocalizedDateFormatFromTemplate("MMMMd")
         return formatter
     }
 
     fileprivate var defaultFormatter: DateFormatter {
         let formatter = DateFormatter()
-        if let localeRaw = UserDefaults.standard.string(forKey: StoreKey.language.languageLocale) {
-            formatter.locale = Locale(identifier: localeRaw)
-        }
+        formatter.locale = String.locale()
         return formatter
     }
 
@@ -147,9 +144,6 @@ extension Date {
         let minutes = seconds / 60
         let hours = minutes / 60
         let days = hours / 24
-
-        let formatter = DateComponentsFormatter()
-        formatter.unitsStyle = .full
 
         if days > 0 {
             return String.adamant.dateChatList.days(days)
@@ -166,25 +160,19 @@ extension Date {
 extension String.adamant {
     enum dateChatList {
         static func days(_ days: Int) -> String {
-            return String.localizedStringWithFormat(.localized("Chats.Date.For.Days", comment: "Date chats: Duration in days if longer than one."), days)
+            .localizedPlural("Chats.Date.For.Days", comment: "Date chats: Duration in days if longer than one.", days)
         }
 
         static func hours(_ hours: Int) -> String {
-            return String.localizedStringWithFormat(.localized("Chats.Date.For.Hours", comment: "Date chats: Duration in hours if longer than one."), hours)
+            .localizedPlural("Chats.Date.For.Hours", comment: "Date chats: Duration in hours if longer than one.", hours)
         }
 
         static func minutes(_ minutes: Int) -> String {
-            return String.localizedStringWithFormat(
-                .localized("Chats.Date.For.Minutes", comment: "Date chats: Duration in minutes if longer than one."),
-                minutes
-            )
+            .localizedPlural("Chats.Date.For.Minutes", comment: "Date chats: Duration in minutes if longer than one.", minutes)
         }
 
         static func seconds(_ seconds: Int) -> String {
-            return String.localizedStringWithFormat(
-                .localized("Chats.Date.For.Seconds", comment: "Date chats: Duration in seconds if longer than one."),
-                seconds
-            )
+            .localizedPlural("Chats.Date.For.Seconds", comment: "Date chats: Duration in seconds if longer than one.", seconds)
         }
     }
 }

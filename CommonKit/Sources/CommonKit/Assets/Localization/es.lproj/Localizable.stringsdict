@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>Chats.Date.For.Seconds</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@seconds@</string>
+		<key>seconds</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>hace %d segundo</string>
+			<key>many</key>
+			<string>hace %d segundos</string>
+			<key>other</key>
+			<string>hace %d segundos</string>
+		</dict>
+	</dict>
+	<key>Chats.Date.For.Minutes</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@minutes@</string>
+		<key>minutes</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>hace %d minuto</string>
+			<key>many</key>
+			<string>hace %d minutos</string>
+			<key>other</key>
+			<string>hace %d minutos</string>
+		</dict>
+	</dict>
+	<key>Chats.Date.For.Hours</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@hours@</string>
+		<key>hours</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>hace %d hora</string>
+			<key>many</key>
+			<string>hace %d horas</string>
+			<key>other</key>
+			<string>hace %d horas</string>
+		</dict>
+	</dict>
+	<key>Chats.Date.For.Days</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@days@</string>
+		<key>days</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>hace %d día</string>
+			<key>many</key>
+			<string>hace %d días</string>
+			<key>other</key>
+			<string>hace %d días</string>
+		</dict>
+	</dict>
+	<key>Doge.TransactionDetails.SendersFormat</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@senders@</string>
+		<key>senders</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d remitente</string>
+			<key>many</key>
+			<string>%d remitentes</string>
+			<key>other</key>
+			<string>%d remitentes</string>
+		</dict>
+	</dict>
+	<key>Doge.TransactionDetails.RecipientsFormat</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@recipients@</string>
+		<key>recipients</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d destinatario</string>
+			<key>many</key>
+			<string>%d destinatarios</string>
+			<key>other</key>
+			<string>%d destinatarios</string>
+		</dict>
+	</dict>
+</dict>
+</plist>

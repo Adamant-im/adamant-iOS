@@ -1,0 +1,1338 @@
+/* Notification content: error working with transaction */
+"content.error" = "¡Algo salió mal!";
+
+/* Notification content: error format */
+"content.error.format" = "Algo salió mal: %@";
+
+/* New transfer notification title */
+"transfer.notificationTitle" = "Nueva transferencia";
+
+/* Transfer notification body format */
+"transfer.notificationBody.format" = "Un usuario le ha transferido %@";
+
+/* Transfer notification: 'Your address' */
+"transfer.notificationBody.yourAddress" = "Usted";
+
+/* About page: scene title */
+"About.Title" = "Acerca de";
+
+/* About scene: 'Read about' section title. */
+"About.Section.About" = "Acerca de ADAMANT";
+
+/* About scene: 'Contact us' section title. */
+"About.Section.ContactUs" = "Contáctenos";
+
+/* Commit Hash */
+"About.Version.Commit" = "Commit: %@";
+
+/* Contribute scene: 'Crashlytics' section title. */
+"Contribute.Section.Crashlytics" = "Crashlytics";
+
+/* Contribute scene: 'Crashlytics' section description. */
+"Contribute.Section.CrashlyticsDescription" = "Envíe informes de fallos anónimos y ayude a que la aplicación sea más fiable. No recopilamos estadísticas de uso.";
+
+/* Contribute scene: 'Run nodes' section title. */
+"Contribute.Section.RunNodes" = "Ejecute un nodo de ADAMANT";
+
+/* Contribute scene: 'Run nodes' section description. */
+"Contribute.Section.RunNodesDescription" = "Apoye la descentralización y mejore la privacidad";
+
+/* Contribute scene: 'Network delegate' section title. */
+"Contribute.Section.NetworkDelegate" = "Conviértase en delegado de la red";
+
+/* Contribute scene: 'Network delegate' section description. */
+"Contribute.Section.NetworkDelegateDescription" = "Para ser delegado, pague una tarifa de registro y consiga el apoyo de los votantes";
+
+/* Contribute scene: 'Code contribute' section title. */
+"Contribute.Section.CodeContribute" = "Contribuya al código";
+
+/* Contribute scene: 'Code contribute' section description. */
+"Contribute.Section.CodeContributeDescription" = "Si es desarrollador, únase a nuestro repositorio de GitHub";
+
+/* Contribute scene: 'Donate' section title. */
+"Contribute.Section.Donate" = "Donar";
+
+/* Contribute scene: 'Donate' section description. */
+"Contribute.Section.DonateDescription" = "Cada donación hace más fuerte a ADAMANT";
+
+/* Contribute scene: 'Rate' section title. */
+"Contribute.Section.Rate" = "Valore la aplicación en App Store";
+
+/* Contribute scene: 'Rate' section description. */
+"Contribute.Section.RateDescription" = "Cuantas más opiniones, más visible será la aplicación. Destaque las funciones que le gustan";
+
+/* About scene: Website row */
+"About.Row.Website" = "Sitio web";
+
+/* About scene: The Whitepaper row */
+"About.Row.Whitepaper" = "Whitepaper";
+
+/* About scene: Project's GitHub page row */
+"About.Row.GitHub" = "Página del proyecto en GitHub";
+
+/* About scene: Write us row */
+"About.Row.WriteUs" = "Correo electrónico";
+
+/* About scene: Our blog row */
+"About.Row.Blog" = "Nuestro blog";
+
+/* About scene: Twitter row */
+"About.Row.Twitter" = "X (Twitter)";
+
+/* "About scene: Website localized url" */
+"About.Row.Website.Url" = "https://adamant.im";
+
+/* "About scene: The Whitepaper localized url" */
+"About.Row.Whitepaper.Url" = "https://adamant.im/whitepaper/adamant-whitepaper-en.pdf";
+
+/* "About scene: Project's GitHub page localized url" */
+"About.Row.GitHub.Url" = "https://github.com/Adamant-im";
+
+/* "About scene: Our blog localized url" */
+"About.Row.Blog.Url" = "https://medium.com/adamant-im";
+
+/* "About scene: Twitter localized url" */
+"About.Row.Twitter.Url" = "https://x.com/adamant_im";
+
+/* About scene: Write to Adamant row */
+"About.Row.Adamant" = "ADAMANT";
+
+/* About scene: Show Welcome screens */
+"About.Row.Welcome" = "Pantallas de bienvenida";
+
+/* Account tab: 'Currency' row */
+"AccountTab.Row.Currency" = "Moneda";
+
+/* Account tab: No enabled nodes */
+"AccountTab.Row.NoEnabledNodes" = "No hay nodos activados";
+
+/* Account tab: 'Language' row */
+"AccountTab.Row.Language" = "Idioma";
+
+/* Account tab: Language auto */
+"Language.Auto" = "Automático";
+
+/* System accounts: ADAMANT Tokens */
+"Accounts.AdamantTokens" = "Bienvenido a ADAMANT";
+
+/* System accounts: PWA ADM Bounty bot */
+"Accounts.AdamantBountyBot" = "Bot de recompensas ADAMANT";
+
+/* System accounts: ADAMANT Bounty */
+"Accounts.AdamantBounty" = "Billetera Bounty de ADAMANT";
+
+/* System accounts: ADAMANT Support */
+"Accounts.Support" = "Soporte de ADAMANT";
+
+/* System accounts: ADAMANT Exchange */
+"Accounts.AdamantExchange" = "Intercambio ADAMANT";
+
+/* System accounts: Bet on Bitcoin Price */
+"Accounts.BetOnBitcoin" = "Apostar al precio de Bitcoin";
+
+/* System accounts: Adelina */
+"Accounts.Adelina" = "Adelina AI";
+
+/* System accounts: Donates ADAMANT Foundation */
+"Accounts.DonateADMFoundation" = "Donar a ADAMANT Foundation";
+
+/* AccountsProvider: Address not valid error, %@ for address */
+"AccountsProvider.Error.AddressNotValidFormat" = "Dirección no válida: %@";
+
+/* AccountService: Alert title. Changes in version 1.2 */
+"AccountService.update.v12.title" = "Versión 1.2: billeteras de criptomonedas";
+
+/* AccountService: Alert message. Changes in version 1.2, notify user that he needs to relogin to initiate eth wallets */
+"AccountService.update.v12.message" = "Inicie sesión de nuevo para crear la billetera de Ethereum";
+
+/* AccountService: User must relogin into app to initiate wallets */
+"AccountService.reloginToInitiateWallets" = "Inicie sesión de nuevo para crear la billetera";
+
+/* Login: user typed in invalid passphrase */
+"AccountServiceError.InvalidPassphrase" = "Frase de contraseña incorrecta";
+
+/* Login: user typed in wrong passphrase */
+"AccountServiceError.WrongPassphrase" = "Frase de contraseña incorrecta";
+
+/* Account tab: Confirm logout alert: Logout (Ok) button */
+"AccountTab.ConfirmLogout.Logout" = "Cerrar sesión";
+
+/* Account tab: Confirm logout alert */
+"AccountTab.ConfirmLogout.MessageFormat" = "¿Cerrar la sesión de %@?";
+
+/* Account tab: A full 'Get free tokens' link, with %@ as address */
+"AccountTab.FreeTokens.UrlFormat" = "https://adamant.im/free-adm-tokens/?wallet=%@";
+
+/* Account tab: A full 'Buy tokens' link, with %@ as address */
+"AccountTab.BuyTokens.UrlFormat" = "https://adamant.im/buy-tokens/?wallet=%@";
+
+/* Account tab: Balance row title */
+"AccountTab.Row.Balance" = "Saldo";
+
+/* Account tab: 'Buy tokens' button */
+"AccountTab.Row.BuyTokens" = "Intercambiar monedas";
+
+/* Account tab: 'Stake ADM' button */
+"AccountTab.Row.StakeAdm" = "Hacer staking y ganar";
+
+/* Account tab: 'Logout' button */
+"AccountTab.Row.Logout" = "Cerrar sesión";
+
+/* Account tab: 'Security' row */
+"AccountTab.Row.Security" = "Seguridad";
+
+/* Account tab: 'Send tokens' button */
+"AccountTab.Row.SendTokens" = "Enviar tokens";
+
+/* Account tab: 'Send ADM tokens' button */
+"AccountTab.Row.SendAdm" = "Enviar ADM";
+
+/* Account tab: 'Send ETH tokens' button */
+"AccountTab.Row.SendEth" = "Enviar ETH";
+
+/* Account tab: 'Send BTC tokens' button */
+"AccountTab.Row.SendBtc" = "Enviar BTC";
+
+/* Account tab: 'Send DOGE tokens' button */
+"AccountTab.Row.SendDoge" = "Enviar DOGE";
+
+/* Account tab: 'Send DASH tokens' button */
+"AccountTab.Row.SendDash" = "Enviar DASH";
+
+/* Account tab: 'Send ERC20 tokens' button */
+"AccountTab.Row.SendToken" = "Enviar %@";
+
+/* Account tab: Anonymously buy ADM tokens */
+"AccountTab.Row.AnonymouslyBuyADM" = "Intercambiar ADM de forma anónima";
+
+/* Account tab: Exchange ADM tokens in chat */
+"AccountTab.Row.ExchangeADMInChat" = "Intercambio en el chat";
+
+/* Account tab: Exchanges on CMC */
+"AccountTab.Row.ExchangesOnCoinMarketCap" = "Exchanges en CoinMarketCap";
+
+/* Account tab: Exchanges on CoinGecko */
+"AccountTab.Row.ExchangesOnCoinGecko" = "Exchanges en CoinGecko";
+
+/* Account tab: 'Address' row */
+"AccountTab.Row.Address" = "Dirección";
+
+/* Account tab: 'Get free tokens' button */
+"AccountTab.Row.FreeTokens" = "Tokens ADM gratis";
+
+/* Account tab: 'Theme' row */
+"AccountTab.Row.Theme" = "Tema";
+
+/* Account tab: 'About' row */
+"AccountTab.Row.About" = "Acerca de";
+
+/* Account tab: 'Contribute' row */
+"AccountTab.Row.Contribute" = "Contribuir";
+
+/* Account tab: 'Vote for delegates' button */
+"AccountTab.Row.VoteForDelegates" = "Votar por delegados";
+
+/* Account tab: Actions section title */
+"AccountTab.Section.Actions" = "Acciones";
+
+/* Account tab: Application section title */
+"AccountTab.Section.Application" = "Aplicación";
+
+/* Account tab: Adamant wallet */
+"AccountTab.Wallets.adamant_wallet" = "Billetera ADAMANT";
+
+/* Account tab: Ethereum wallet */
+"AccountTab.Wallets.ethereum_wallet" = "Billetera Ethereum";
+
+/* Account tab: Bitcoin wallet */
+"AccountTab.Wallets.bitcoin_wallet" = "Billetera Bitcoin";
+
+/* Account tab: Doge wallet */
+"AccountTab.Wallets.doge_wallet" = "Billetera Doge";
+
+/* Account tab: Dash wallet */
+"AccountTab.Wallets.dash_wallet" = "Billetera Dash";
+
+/* Account tab: ERC20 wallet */
+"AccountTab.Wallets.erc20_wallet" = "Billetera %@";
+
+/* Account page: scene title */
+"AccountTab.Title" = "Cuenta";
+
+/* Account tab: Delegates section title */
+"AccountTab.Section.Delegates" = "Delegados";
+
+/* Product name */
+"ADAMANT" = "ADAMANT";
+
+/* AddressBookService: Not enought money to save address into blockchain */
+"AddressBookService.Error.notEnoughMoney" = "No hay suficientes tokens para guardar datos en la blockchain";
+
+/* Application: Failed to send deviceToken to ANS error format. %@ for error description */
+"Application.deviceTokenErrorFormat" = "Error al registrarse en ANS: %@";
+
+/* Serious internal error: Failed to build endpoint url */
+"ApiService.InternalError.EndpointBuildFailed" = "No se pudo conectar con el nodo. Informe del error";
+
+/* Serious internal error: Failed to sign transaction */
+"ApiService.InternalError.FailedTransactionSigning" = "No se pudo crear la transacción";
+
+/* Serious internal error: Error parsing response */
+"ApiService.InternalError.ParsingFailed" = "No se pudo procesar la respuesta. Informe del error";
+
+/* Serious internal error: No nodes available */
+"ApiService.InternalError.NoNodesAvailable" = "No se pudo obtener la dirección de la billetera %@ del usuario\n\nCompruebe su conexión";
+
+"ApiService.InternalError.NoEndpointsAvailable" = "No hay nodos activos de %@. Revise la lista de nodos";
+
+/* Serious internal error: No ADM nodes available */
+"ApiService.InternalError.NoAdmNodesAvailable" = "No hay nodos ADM activos para obtener la dirección %@ del contacto";
+
+/* ChatList: outgoing message prefix */
+"ChatListPage.SentMessagePrefix" = "Usted: ";
+
+/* ChatList: SearchBar placeholder text */
+"ChatListPage.SearchBar.Placeholder" = "Buscar contactos o mensajes";
+
+/* SearchPage: Contacts header */
+"SearchPage.Contacts" = "Contactos";
+
+/* SearchPage: Contacts header */
+"SearchPage.Contact.New" = "Nuevo contacto";
+
+/* SearchPage: Contact new header */
+"SearchPage.Contact.Add.New" = "[Añadir un nuevo contacto]";
+
+/* SearchPage: Messages header */
+"SearchPage.Messages" = "Mensajes";
+
+/* ChatList: First syncronization is in progress */
+"ChatListPage.SyncingChats" = "Sincronizando chats…";
+
+/* ChatList: Reacted */
+"ChatListPage.Reacted" = "Reacción";
+
+/* ChatList: Removed Reaction */
+"ChatListPage.RemovedReaction" = "Reacción eliminada";
+
+/* ChatList: scene title */
+"ChatListPage.Title" = "Chats";
+
+/* ChatsProvider: Notify user that he doesn't have money to pay a message fee */
+"ChatsProvider.Error.notEnoughMoney" = "No hay suficientes ADM para la tarifa de la blockchain por el mensaje";
+
+/* ChatsProvider: Transaction not found error. %@ for transaction's ID */
+"ChatsProvider.Error.TransactionNotFoundFormat" = "No se encontró el mensaje con ID %@";
+
+/* ChatsProvider: Validation error: Message is empty */
+"ChatsProvider.Validation.MessageIsEmpty" = "El mensaje está vacío";
+
+/* ChatsProvider: Validation error: Message is too long */
+"ChatsProvider.Validation.MessageTooLong" = "El mensaje es demasiado largo";
+
+/* Known contacts: Adamant ICO message. Markdown supported. */
+"Chats.IcoMessage" = "Null";
+
+/* Known contacts: Adamant pre ICO message */
+"Chats.PreIcoMessage" = "Null";
+
+/* Known contacts: Adamant welcome message. Markdown supported. */
+"Chats.WelcomeMessage" = "**ADAMANT** es un mensajero blockchain **verdaderamente independiente**, libre de gobiernos, corporaciones e incluso de sus propios desarrolladores. Impulsado por una **red descentralizada**, **código abierto** y la **comunidad**, garantiza total autonomía. Cada acción, como enviar mensajes o guardar contactos, tiene una **tarifa de red de 0.001 ADM** para mantener la red.\n\nA diferencia de los mensajeros centralizados o P2P tradicionales,\n# ADAMANT Ofrece:\n🕵️‍♂️ **Verdadero anonimato**: Sin números de teléfono ni correos electrónicos. Su IP está oculta incluso para sus contactos. Para mayor privacidad, conéctese mediante la **aplicación Tor**.\n🛡️ **Resistencia a la censura e imparable**: Nadie puede bloquear, restringir o desactivar cuentas. Los usuarios tienen el control total —y la total responsabilidad— de su contenido.\n🛰️ **Transferencia descentralizada de archivos**: Con la tecnología IPFS, los archivos permanecen distribuidos y libres de censura\n🔐 **Seguridad por diseño**: Acceda sin problemas a su cuenta en múltiples dispositivos manteniendo el cifrado de extremo a extremo completo\n🌐 **Impulsado por la comunidad**: Sin capital de riesgo ni corporaciones: solo cypherpunks y código\n👛 **Billetera de criptomonedas y transferencias en el chat**: Envíe y reciba criptomonedas con control absoluto de sus claves privadas\n⚒️ **Forja de ADM**: Administre su propio delegado o vote por un pool de forja para apoyar la red y ganar recompensas en ADM\n# Tómelo en serio:\nSu privacidad está **en sus manos**. Manténgase seguro: evite enlaces desconocidos, configure una contraseña en su dispositivo y comparta su dirección ADM solo de forma directa. Más consejos: https://adamant.im/staysecured.\n\n**Su frase de contraseña = Su responsabilidad**. Escríbala físicamente en papel; **no se puede recuperar**. Si la pierde o se la roban, sus tokens y chats desaparecerán para siempre. Trátela como una **billetera de mil millones de dólares**.\n# Comience ahora:\n1️⃣ Reclame ADM gratis de bienvenida\n2️⃣ Comparta su dirección ADM con amigos\n3️⃣ Síganos en GitHub y X\n4️⃣ Opere con ADM\n5️⃣ Contribuya al proyecto";
+
+/* Known contacts: Adamant Exchenge message. Markdown supported. */
+"Chats.Exchange.WelcomeMessage" = "¡Hola! Soy su bot de intercambio ₿. Funciono al instante y de forma anónima. Envíe **/help** para ver lo que puedo hacer. ℹ️ Más información en el blog de ADAMANT.";
+
+/* Known contacts: Adamant Bet On Bitcoin message. Markdown supported. */
+"Chats.BetOnBitcoin.WelcomeMessage" = "(El bot está en desuso)";
+
+/* Known contacts: Adamant Adelina message. Markdown supported. */
+"Chats.Adelina.WelcomeMessage" = "¡Hola! Soy Adelina. ¡Tengamos una agradable charla! Puedo hacer muchas cosas como:\n- Redactar un correo electrónico u otro texto\n- Escribir código en Python\n- Responder preguntas sobre documentos\n- Mantener conversaciones\n- Enseñar diversos temas\n- Traducir idiomas\n- Componer poemas\n- Simular personajes para videojuegos y mucho más";
+
+/* Known contacts: Adamant donate welcome message. Markdown supported. */
+"Chats.Donate.WelcomeMessage" = "ADAMANT Messenger progresa gracias a su apoyo. Done ADM, Bitcoin, Ethereum u otros tokens directamente en este chat. Para ver más billeteras de donación, visite: https://adamant.im/donate. ¡Gracias!";
+
+/* Alert 'Retry Or Delete' title. Used in caht for sending failed messages again or delete them */
+"Chats.RetryOrDelete.Title" = "¿Reintentar o eliminar?";
+
+/* Alert 'Retry Or Delete' body message. Used in chat for sending failed messages again or delete them */
+"Chats.RetryOrDelete.Body" = "¿Desea enviar el mensaje de nuevo o eliminarlo?";
+
+/* Button "Block" */
+"Chats.Block" = "Bloquear";
+
+/* Alert "Block this user?" */
+"Chats.BlockUser" = "¿Bloquear a este usuario?";
+
+/* Button "Remove" */
+"Chats.Remove" = "Eliminar";
+
+/* Alert "Delete this message?" */
+"Chats.RemoveMessage" = "¿Eliminar este mensaje?";
+
+/* Button "Report" */
+"Chats.Report" = "Denunciar";
+
+/* Button "Select Text" */
+"Chats.SelectText" = "Seleccionar texto";
+
+/* Button "Reply" */
+"Chats.Reply" = "Responder";
+
+/* Button "Copy" */
+"Chats.Copy" = "Copiar";
+
+/* Alert "Report as inappropriate?" */
+"Chats.ReportMessage" = "¿Denunciar como inapropiado?";
+
+/* Alert "Report has been sent" */
+"Chats.ReportSent" = "Denuncia enviada";
+
+/* Date "Today" */
+"Chats.Date.Today" = "Hoy";
+
+/* Date "Just now" */
+"Chats.Date.JustNow" = "Ahora mismo";
+
+/* Date "A minute ago" */
+"Chats.Date.MinAgo" = "Hace un minuto";
+
+/* Date "Yesterday" */
+"Chats.Date.Yesterday" = "Ayer";
+
+/* Chat: inform user that he can't cancel transaction, that was sent */
+"ChatScene.Error.cancelError" = "El mensaje ya se ha enviado";
+
+/* Chat: message input placeholder */
+"ChatScene.NewMessage.Placeholder" = "Nuevo mensaje";
+
+/* Chat: Send message button */
+"ChatScene.Send" = "Enviar";
+
+/* Chat: 'Sent funds' bubble title */
+"ChatScene.Sent" = "Enviado";
+
+/* Chat: 'Received funds' bubble title */
+"ChatScene.Received" = "Recibido";
+
+/* Chat: status message for failed to send chat transaction */
+"ChatScene.MessageStatus.FailToSend" = "No se pudo enviar";
+
+/* Chat: status message for pending chat transaction */
+"ChatScene.MessageStatus.Pending" = "Pendiente";
+
+/* Chat: Body for actions menu */
+"ChatScene.Actions.Body" = "Nuevo nombre para %@";
+
+/* Chat: 'Rename' action in actions menu */
+"ChatScene.Actions.Rename" = "Cambiar nombre";
+
+/* Chat: 'Name' field in actions menu */
+"ChatScene.Actions.NamePlaceholder" = "Nombre";
+
+/* Chat: 'Free Tokens' button */
+"ChatScene.FreeTokensAlert.FreeTokens" = "🎁 Monedas de bienvenida";
+
+"ChatScene.FreeTokensAlert.Title.Chat" = "Para empezar a chatear ahora, obtenga monedas de bienvenida gratis o recargue su saldo de ADM de otra forma";
+
+"ChatScene.FreeTokensAlert.Title.Book" = "Para guardar contactos, obtenga monedas de bienvenida gratis o recargue su saldo de ADM de otra forma";
+
+"ChatScene.FreeTokensAlert.Title.Notification" = "Para activar las notificaciones push, obtenga monedas de bienvenida gratis o recargue su saldo de ADM de otra forma";
+
+"ChatScene.FreeTokensAlert.BuyADM" = "Comprar ADM";
+
+/* Chat: 'Free Tokens' message */
+"ChatScene.FreeTokensAlert.Message" = "ADAMANT es un mensajero descentralizado en blockchain. Por eso, cada acción, como enviar mensajes o guardar contactos nuevos, tiene una tarifa de red de 0.001 ADM.";
+
+/* Chat: warning message for opening email link without mail app configurated on device */
+"ChatScene.Warning.NoMailApp" = "No se puede enviar el correo. Compruebe los ajustes de la aplicación Mail";
+
+/* Chat: warning message for opening unsupported url schemes */
+"ChatScene.Warning.UnsupportedUrl" = "Protocolo de URL no admitido";
+
+/* Chat: Error scrolling to message, this message has been deleted and is no longer accessible */
+"ChatScene.Error.messageWasDeleted" = "Lo sentimos, este mensaje se ha eliminado y ya no está disponible";
+
+/* Chat: Error message is too big */
+"ChatScene.Error.messageIsTooBig" = "El mensaje es demasiado grande. Envíelo por partes.";
+
+/* Delegates page: scene title */
+"Delegates.Title" = "Delegados";
+
+/* Delegates page: header text */
+"Delegates.HeaderText" = "Para hacer staking de ADM y obtener recompensas, vote por un pool de forja activo en el que confíe. Más información en el [blog de ADAMANT](https://news.adamant.im/hodl-list-of-adamant-pools-join-in-and-get-rewards-491a98610f4b).";
+
+/* Visible Wallets page: scene title */
+"VisibleWallets.Title" = "Lista de billeteras";
+
+/* VisibleWallets: Reset wallets alert title */
+"VisibleWallets.ResetListAlert" = "¿Restablecer la lista de billeteras predeterminada?";
+
+/* Delegates tab: Message about 50 ADM fee for vote */
+"Delegates.NotEnoughtTokensForVote" = "No hay suficientes ADM para pagar la tarifa de votación de la blockchain";
+
+/* Delegates tab: Message about time out for new vote */
+"Delegates.timeOutBeforeNewVote" = "Espere hasta que se procese el voto anterior";
+
+/* Delegate details: scene title */
+"DelegateDetails.Title" = "Detalles";
+
+/* Delegate Details Screen: Rows title for 'Username'" */
+"DelegateDetails.Row.Username" = "Nombre de usuario";
+
+/* Delegate Details Screen: Rows title for 'Address'" */
+"DelegateDetails.Row.Address" = "Dirección";
+
+/* Delegate Details Screen: Rows title for 'Public Key'" */
+"DelegateDetails.Row.PublicKey" = "Clave pública";
+
+/* Delegate Details Screen: Rows title for 'Vote weight'" */
+"DelegateDetails.Row.VoteWeight" = "Peso de los votos";
+
+/* Delegate Details Screen: Rows title for 'Produced blocks'" */
+"DelegateDetails.Row.ProducedBlocks" = "Bloques producidos";
+
+/* Delegate Details Screen: Rows title for 'Missed blocks'" */
+"DelegateDetails.Row.MissedBlocks" = "Bloques perdidos";
+
+/* Delegate Details Screen: Rows title for 'Rate'" */
+"DelegateDetails.Row.Rate" = "Posición";
+
+/* Delegate Details Screen: Rows title for 'Rank'" */
+"DelegateDetails.Row.Rank" = "Rango";
+
+/* Delegate Details Screen: Rows title for 'Approval'" */
+"DelegateDetails.Row.Approval" = "Aprobación";
+
+/* Delegate Details Screen: Rows title for 'Productivity'" */
+"DelegateDetails.Row.Productivity" = "Productividad";
+
+/* Delegate Details Screen: Rows title for 'Forging time'" */
+"DelegateDetails.Row.ForgingTime" = "Tiempo de forja";
+
+/* Delegate Details Screen: Rows title for 'Forged'" */
+"DelegateDetails.Row.Forged" = "Forjado";
+
+/* Delegates: Message for Successfull voting */
+"Delegates.Vote.Success" = "Su voto se ha enviado";
+
+/* Storybard - Delegate vote panel: 'Upvotes' label */
+"Delegates.VotePanel.Upvotes" = "A favor:";
+
+/* Storybard - Delegate vote panel: 'Downvotes' label */
+"Delegates.VotePanel.Downvotes" = "En contra:";
+
+/* Storybard - Delegate vote panel: 'New' label */
+"Delegates.VotePanel.New" = "Nuevos:";
+
+/* Storybard - Delegate vote panel: 'Total' label */
+"Delegates.VotePanel.Total" = "Total:";
+
+/* Shared error: Account not found error. Using %@ for address. */
+"Error.AccountNotFoundFormat" = "Cuenta no encontrada: %@";
+
+/* Shared error: Account not initiated */
+"Error.AccountNotInitiated" = "La cuenta no está inicializada";
+
+/* Shared error: recipient's public key doesn't match the address */
+"Error.InvalidPublicKey" = "No se puede verificar la clave de cifrado del destinatario. No se ha enviado nada. Inténtelo más tarde o elija otros nodos";
+
+/* Shared error: Internal error format, %@ for message */
+"Error.InternalErrorFormat" = "Error interno: %@";
+
+/* Shared error: Base format, %@ for message */
+"Error.BaseErrorFormat" = "Error: %@";
+
+/* Error messge title for support email */
+"Error.Mail.Title" = "Error en la aplicación de iOS";
+
+/* Error messge body for support email */
+"Error.Mail.Body" = "Hola:\n\nTengo este error:\n\n%@\n\nInformación de mi dispositivo:\n\n%@";
+
+/* Error messge body for support email, with detailed error description. Where first %@ - error's short message, second %@ - detailed description, third %@ - deviceInfo */
+"Error.Mail.Body.Detailed" = "Hola:\n\nTengo este error:\n\n%@\n\n%@\n\nDispositivo:\n\n%@";
+
+/* Shared error: Network problems. In most cases - no connection */
+"Error.NoNetwork" = "Sin conexión";
+
+/* Shared error: Request cancelled */
+"Error.RequestCancelled" = "Solicitud cancelada";
+
+/* Shared error: Remote error format, %@ for message */
+"Error.RemoteServerErrorFormat" = "%@";
+
+/* Shared error: User not logged */
+"Error.UserNotLogged" = "El usuario no ha iniciado sesión";
+
+/* Shared unknown error */
+"Error.UnknownError" = "Error desconocido. Informe del error";
+
+/* Login: Notify user, that he disabled camera in settings, and need to authorize application. */
+"LoginScene.Error.AuthorizeCamera" = "Permita que ADAMANT use la cámara";
+
+/* Login: User disabled access to photolibrary, he can authorize application in settings */
+"LoginScene.Error.AuthorizePhotolibrary" = "Permita que ADAMANT acceda a su fototeca";
+
+/* Login: No network error. */
+"LoginScene.Error.NoInternet" = "Sin conexión a Internet";
+
+/* Login: notify user that he is trying to login without a passphrase */
+"LoginScene.Error.NoPassphrase" = "Introduzca una frase de contraseña";
+
+/* Login: Notify user that picked photo doesn't contains a valid qr code with passphrase */
+"LoginScene.Error.NoQrOnPhoto" = "La imagen seleccionada no contiene códigos QR válidos";
+
+/* Login: Notify user that device not supported by QR reader */
+"LoginScene.Error.QrNotSupported" = "Este dispositivo no admite la lectura de códigos QR";
+
+/* Login: Notify user that scanned QR doesn't contains a passphrase. */
+"LoginScene.Error.WrongQr" = "El código QR no contiene una frase de contraseña válida";
+
+/* Login: notify user that we are trying to log in */
+"LoginScene.LoggingInProgress" = "Iniciando sesión…";
+
+/* Login: Login into previous account with biometry or pincode */
+"LoginScene.LoginIntoAdamant" = "Iniciar sesión en ADAMANT";
+
+/* Login: generate new passphrase button */
+"LoginScene.Row.Generate" = "Generar una nueva frase de contraseña";
+
+/* Login: Login button */
+"LoginScene.Row.Login" = "Iniciar sesión";
+
+/* Login: Passphrase placeholder */
+"LoginScene.Row.Passphrase.Placeholder" = "Frase de contraseña";
+
+/* Login: Login with pincode button */
+"LoginScene.Row.Pincode" = "Iniciar sesión con código PIN";
+
+/* Login: Login with QR button. */
+"LoginScene.Row.Qr" = "Iniciar sesión con código QR";
+
+/* Login: security alert, notify user that he must save his new passphrase. Markdown supported, center aligned. */
+"LoginScene.Row.SavePassphraseAlert" = "**Guarde la frase de contraseña** de la nueva billetera y cuenta de mensajería. No hay nombre de usuario: para entrar solo necesita la frase de contraseña. **Si la pierde, no hay forma de recuperarla**.";
+
+/* Login: a small hint for a user, that he can tap on passphrase to save it */
+"LoginScene.Row.TapToSave" = "Toque para guardar";
+
+/* Login: login with existing passphrase section */
+"LoginScene.Section.Login" = "Iniciar sesión";
+
+/* Login: Create new account section */
+"LoginScene.Section.NewAccount" = "Cuenta nueva";
+
+/* New chat: Recipient address placeholder. Note that address text field always shows U letter, so you can left this line blank. */
+"NewChatScene.Address.Placeholder" = "";
+
+/* New chat: Notify user that he did enter invalid address */
+"NewChatScene.Error.InvalidAddress" = "Introduzca una dirección válida";
+
+/* New chat: Notify user that he can't start chat with himself */
+"NewChatScene.Error.OwnAddress" = "No necesita un chat anónimo cifrado para hablar consigo mismo";
+
+/* New Chat: Notify user that scanned QR doesn't contains an address */
+"NewChatScene.Error.WrongQr" = "El código QR no contiene una dirección válida";
+
+/* New chat: Scan QR with address button */
+"NewChatScene.ScanQr" = "Escanear código QR";
+
+/* New chat: scene title */
+"NewChatScene.Title" = "Nuevo chat";
+
+/* New chat: Show QR for my address button */
+"NewChatScene.MyQr" = "Mostrar mi QR";
+
+/* New Chat: 'What does it mean?', a help button for info about uninitialized accounts. */
+"NewChatScene.NotInitialized.HelpButton" = "¿Qué significa esto?";
+
+/* Info Service: Info Service */
+"InfoService.InfoService" = "Servicio de información";
+
+/* Info Service: inconsistent data */
+"InfoService.InconsistentData" = "Datos incoherentes";
+
+/* NodesList: Button label */
+"NodesList.NodesList" = "Lista de nodos ADM";
+
+/* NodesList: scene title */
+"NodesList.Title" = "Lista de nodos ADM";
+
+/* NodesList: 'Add new node' button lable */
+"NodesList.AddNewNode" = "Añadir un nodo";
+
+/* NodesList: Reset nodes alert title */
+"NodesList.ResetNodeListAlert" = "¿Restablecer la lista de nodos predeterminada?";
+
+/* NodesList: 'Reset' button */
+"NodesList.ResetButton" = "Restablecer";
+
+/* NodesList: 'Prefer the fastest node' switch */
+"NodesList.PreferTheFastestNode" = "Preferir el nodo más rápido";
+
+/* NodesList: 'Prefer the fastest node' switch */
+"NodesList.PreferTheFastestNode.Footer" = "Procesa las solicitudes más rápido, pero puede reducir la privacidad";
+
+/* NodesList.NodeCell: Node ping */
+"NodesList.NodeCell.Ping" = "Ping";
+
+/* NodesList.NodeCell: Milliseconds */
+"NodesList.NodeCell.Milliseconds" = "ms";
+
+/* NodesList.NodeCell: Node is synchronizing */
+"NodesList.NodeCell.Synchronizing" = "Sincronizando";
+
+/* NodesList.NodeCell: Node is updating */
+"NodesList.NodeCell.Updating" = "Actualizando";
+
+/* NodesList.NodeCell: Node is offline */
+"NodesList.NodeCell.Offline" = "Desconectado";
+
+/* NodesList.NodeCell: Node is disabled */
+"NodesList.NodeCell.Disabled" = "Desactivado";
+
+/* NodesList.NodeCell: Node is outdated */
+"NodesList.NodeCell.Outdated" = "Versión de API obsoleta:";
+
+/* NodesList.NodeCell: Node version */
+"NodesList.NodeCell.Version" = "versión";
+
+/* NodeList: Inform that default nodes was loaded, if user deleted all nodes */
+"NodeList.DefaultNodesLoaded" = "Se ha cargado la lista de nodos predeterminada";
+
+/* CoinsNodesList: Title */
+"CoinsNodesList.Title" = "Nodos de monedas y servicios";
+
+/* CoinsNodesList: ServiceNode */
+"CoinsNodesList.ServiceNode" = "Servicio";
+
+/* NodesEditor: New node scene title */
+"NodesEditor.NewNodeTitle" = "Nuevo nodo";
+
+/* NodesEditor: Delete node confirmation message */
+"NodesEditor.DeleteNodeAlert" = "¿Eliminar este nodo?";
+
+/* NodesEditor: Scheme row */
+"NodesEditor.SchemeRow" = "Esquema";
+
+/* NodesEditor: Port row */
+"NodesEditor.PortRow" = "Puerto";
+
+/* NodesEditor: Host row */
+"NodesEditor.HostRow" = "Host";
+
+/* NodesEditor: Web sockets */
+"NodesEditor.WebSockets" = "WebSockets";
+
+/* NodesEditor: Web sockets are supported */
+"NodesEditor.WebSocketsSupported" = "Compatible";
+
+/* NodesEditor: Web sockets aren't supported */
+"NodesEditor.WebSocketsNotSupported" = "No compatible";
+
+/* NodesEditor: Delete node button */
+"NodesEditor.DeleteNodeButton" = "Eliminar";
+
+/* NodesEditor: Host row placeholder */
+"NodesEditor.HostRow.Placeholder" = "IP o nombre de host";
+
+/* NodesEditor: Failed to build URL alert */
+"NodesEditor.FailedToBuildURL" = "Host no válido";
+
+"chat.NewMessages" = "Mensajes nuevos";
+
+/* Storage: Save Encrypted */
+"Storage.SaveEncrypted.Title" = "Guardar archivos cifrados";
+
+/* Storage: Save Encrypted */
+"Storage.SaveEncrypted.Description" = "Guardar los archivos cifrados en el almacenamiento local (puede afectar al rendimiento)";
+
+/* Storage: Auto download preview */
+"Storage.AutoDownloadPreview.Title" = "Vista previa";
+
+/* Storage: Auto download full media */
+"Storage.AutoDownloadFullMedia.Title" = "Archivos completos";
+
+/* Storage: Download policy */
+"Storage.DownloadPolicy.Everybody.Title" = "Todos";
+
+/* Storage: Download policy */
+"Storage.DownloadPolicy.Nobody.Title" = "Nadie";
+
+/* Storage: Download policy */
+"Storage.DownloadPolicy.Contacts.Title" = "Mis contactos";
+
+/* Storage: Auto download preview */
+"Storage.AutoDownloadPreview.Header" = "Descarga automática de archivos";
+
+/* Storage: Auto download preview */
+"Storage.AutoDownloadPreview.Description" = "Para crear un contacto, asigne un nombre a la dirección ADM";
+
+/* Storage usage: Clear Title */
+"StorageUsage.Clear.Title" = "Vaciar almacenamiento";
+
+/* Storage usage: Clear Popup Title */
+"StorageUsage.Clear.Popup.Title" = "Tendrá que descargar los archivos y las imágenes de nuevo. ¿Continuar?";
+
+/* Storage usage: Title */
+"StorageUsage.Title" = "Almacenamiento y datos";
+
+/* Storage used: Title */
+"StorageUsed.Title" = "Almacenamiento";
+
+/* Storage usage: Description */
+"StorageUsage.Description" = "Tamaño total de archivos e imágenes en el almacenamiento seguro de la aplicación";
+
+/* Chats: Auto preview download is disabled */
+"Chats.AutoDownloadPreview.Disabled" = "La descarga automática está desactivada";
+
+/* Security: Notification modes description. Markdown supported. */
+"SecurityPage.Row.Notifications.ModesDescription" = "#### Modos de notificación\n\n#### Desactivado\nSin notificaciones.\n\n#### Actualización en segundo plano\nSu dispositivo comprueba por sí mismo si hay mensajes nuevos, sin servicios externos. iOS decide cuándo hacerlo según la batería, la red y el uso que hace de la aplicación, por lo que el momento no se puede predecir: pueden ser 20 minutos, 6 horas o incluso un día. Siempre puede abrir la aplicación y comprobar si hay mensajes nuevos.\n\n#### Push\nEl servicio ADAMANT Notification Service envía notificaciones a su dispositivo. Las recibirá unos segundos después de que un mensaje se envíe y la blockchain lo confirme. Este modo requiere registrar el token de su dispositivo en la base de datos del servicio. Los tokens de dispositivo son seguros, y esta es la opción recomendada en la mayoría de los casos.\n\nMás información sobre el registro de dispositivos en la página de ADAMANT en GitHub.\n\n";
+
+/* Security: Selected notifications types */
+"SecurityPage.Section.NotificationsType" = "Notificaciones";
+
+/* Security: About Notification types */
+"SecurityPage.Section.AboutNotificationTypes" = "Sobre los modos de notificación";
+
+/* Security: Messages Notification sound */
+"SecurityPage.Section.Messages" = "Mensajes";
+
+/* Notifications: Disable notifications */
+"Notifications.Mode.NotificationsDisabled" = "Desactivado";
+
+/* Notifications: Use Background fetch notifications */
+"Notifications.Mode.BackgroundFetch" = "Actualización en segundo plano";
+
+/* Notifications: Use Apple Push notifications */
+"Notifications.Mode.ApplePush" = "Push";
+
+/* Security: Visit Github */
+"SecurityPage.Row.VisitGithub" = "Visitar GitHub";
+
+/* Notifications: Open system Settings */
+"Notifications.Settings.System" = "Ajustes del sistema";
+
+/* Notifications: Select Sound */
+"Notifications.Sound.Name" = "Sonido";
+
+/* Notifications: Select Sounds */
+"Notifications.Sounds.Name" = "Sonidos";
+
+/* Notifications: Vibrate title */
+"Notifications.Vibrate.Title" = "Vibración";
+
+/* Notifications: Toasts title */
+"Notifications.Toasts.Title" = "Avisos";
+
+/* Notifications: Reactions header */
+"Notifications.Reactions.Header" = "Reacciones";
+
+/* Notifications: In-App notifications header */
+"Notifications.InAppNotifications.Header" = "Notificaciones en la aplicación";
+
+/* Notifications: Select Alert Tones */
+"Notifications.Alert.Tones" = "Tonos de aviso";
+
+/* Notifications: Select Alert Save */
+"Notifications.Alert.Save" = "Guardar";
+
+/* Notifications: Alerts Cancel */
+"Notifications.Alert.Cancel" = "Cancelar";
+
+/* Pinpad: Ask user to create new pin */
+"Pinpad.EnterNewPin" = "Introduzca un nuevo código PIN";
+
+/* Pinpad: Ask user to repeat new pin */
+"Pinpad.ReenterPin" = "Vuelva a introducir el código PIN";
+
+/* QRGenerator: Bad Internal generator error message format. Using %@ for error description */
+"QrGeneratorScene.Error.InternalErrorFormat" = "Error interno: %@. Informe del error";
+
+/* QRGenerator: user typed in invalid passphrase */
+"QrGeneratorScene.Error.InvalidPassphrase" = "Introduzca una frase de contraseña válida";
+
+/* QRGenerator: Passphrase textview placeholder */
+"QrGeneratorScene.Passphrase.Placeholder" = "Frase de contraseña";
+
+/* QRGenerator: small 'Tap to save' tooltip under generated QR */
+"QrGeneratorScene.TapToSave" = "Toque para guardar";
+
+/* QRGenerator: scene title */
+"QrGeneratorScene.Title" = "Generador de QR";
+
+/* PrivateKeyGenerator: scene title */
+"PkGeneratorScene.Title" = "Generador de claves privadas";
+
+/* PrivateKeyGenerator: key format */
+"PkGeneratorScene.KeyFormat" = "Formato: %@";
+
+/* PrivateKeyGenerator: Security alert. Keep your passphrase safe */
+"PkGeneratorScene.Alert" = "Una cuenta de ADAMANT incluye billeteras de criptomonedas. Todas están vinculadas a su frase de contraseña y solo usted tiene acceso a ellas. Puede exportar las claves privadas para usar estas billeteras en otras aplicaciones. Guarde las claves en un lugar seguro.";
+
+/* PrivateKeyGenerator: Generate button */
+"PkGeneratorScene.GenerateButton" = "Generar claves";
+
+/* Security: scene title */
+"SecurityPage.Title" = "Seguridad";
+
+/* Security: turn off 'Stay Logged In' confirmation */
+"SecurityPage.DoNotStayLoggedIn" = "No mantener la sesión iniciada";
+
+/* Config: Authorization reason for turning biometry off */
+"SecurityPage.DoNotUseBiometry" = "No usar la biometría para iniciar sesión";
+
+/* Security: Generate QR with passphrase row */
+"SecurityPage.Row.GenerateQr" = "Generar QR con la frase de contraseña";
+
+/* Security: Generate PrivateKey with passphrase row */
+"SecurityPage.Row.GeneratePk" = "Exportar claves privadas";
+
+/* Security: Show notifications */
+"SecurityPage.Row.Notifications" = "Notificaciones";
+
+/* Security: Stay logged row */
+"SecurityPage.Row.StayLoggedIn" = "Mantener la sesión iniciada";
+
+/* Security: Security section */
+"SecurityPage.Section.Security" = "Seguridad";
+
+/* Security: Authorization reason for turning biometry on */
+"SecurityPage.UseBiometry" = "Usar la biometría";
+
+/* Shared alert 'Cancel' button. Used anywhere */
+"Shared.Cancel" = "Cancelar";
+
+/* Shared alert notification: message about item copied to pasteboard. */
+"Shared.CopiedToPasteboard" = "Copiado en el portapapeles";
+
+/* Shared alert 'Copy' button. Used anywhere. Used for copy-paste info. */
+"Shared.CopyToPasteboard" = "Copiar en el portapapeles";
+
+/* Shared alert 'Chat With' button. Used to chat with recipient */
+"Shared.ChatWith" = "Chatear con ";
+
+/* Shared alert 'Send ADM To' button. Used to send ADM to recipient */
+"Shared.SendAdmTo" = "Enviar ADM a ";
+
+/* Shared alert Done message. Used anywhere */
+"Shared.Done" = "Listo";
+
+/* Shared alert 'Error' title. Used anywhere */
+"Shared.Error" = "Error";
+
+/* Shared alert 'Generate QR' button. Used to generate QR codes with addresses and passphrases. Used with sharing and saving, anywhere. */
+"Shared.GenerateQRCode" = "Generar código QR";
+
+/* Shared alert notification: title for no internet connection message. */
+"Shared.NoInternet.Title" = "Sin conexión a Internet";
+
+/* Shared alert notification: body message for no internet connection. */
+"Shared.NoInternet.Body" = "Compruebe su conexión a Internet e inténtelo de nuevo";
+
+/* Shared alert notification: body message for no internet connection. */
+"Shared.Transfer.NoInternet.Body" = "Parece que no tiene una conexión a Internet activa. Compruebe su conexión e inténtelo de nuevo";
+
+/* Shared alert 'Ok' button. Used anywhere */
+"Shared.Ok" = "OK";
+
+/* Shared alert 'Save' button. Used anywhere */
+"Shared.Save" = "Guardar";
+
+/* Shared alert 'Save to Photos'. Used with saving images to photolibrary */
+"Shared.SaveToPhotolibrary" = "Guardar en Fotos";
+
+/* Partner screen 'Give contact a name' at first */
+"Shared.RenameContactInitial" = "Ponga nombre al contacto";
+
+/* Partner screen 'Rename contact'. */
+"Shared.RenameContact" = "Cambiar nombre del contacto";
+
+/* Shared alert 'Send tokens' */
+"Shared.SendTokens" = "💸 Transferir criptomonedas";
+
+/* Shared alert 'Upload file' */
+"Shared.UploadFile" = "📄 Enviar archivo";
+
+/* Shared alert 'Upload Media' */
+"Shared.UploadMedia" = "📸 Enviar foto o vídeo";
+
+/* Shared alert 'Settings' button. Used to go to system Settings app, on application settings page. Should be same as Settings application title. */
+"Shared.Settings" = "Ajustes";
+
+/* Shared alert 'Share' button. Used anywhere for presenting standart iOS 'Share' menu. */
+"Shared.Share" = "Compartir";
+
+/* Shared alert 'Retry' button. Used anywhere. */
+"Shared.Retry" = "Reintentar";
+
+/* Shared alert 'Delete' button. Used anywhere. */
+"Shared.Delete" = "Eliminar";
+
+/* ShareQR scene: User had not authorized access to write images to photolibrary */
+"ShareQR.photolibraryNotAuthorized" = "Permita que ADAMANT acceda a su fototeca";
+
+/* Main tab bar: Account page */
+"Tabs.Account" = "Cuenta";
+
+/* Main tab bar: Chats page */
+"Tabs.Chats" = "Chats";
+
+/* TransactionList: scene title */
+"TransactionListScene.Title" = "Transacciones";
+
+/* TransactionList: To Chat button */
+"TransactionListScene.ToChat" = "Ir al chat";
+
+/* TransactionList: Start Chat button */
+"TransactionListScene.StartChat" = "Iniciar chat";
+
+/* TransactionList: 'Transactions not found' message. */
+"TransactionListScene.Error.NotFound" = "No se encontraron transacciones";
+
+/* TransactionList: 'No transactions yet' message. */
+"TransactionListScene.NoTransactionYet" = "Aún no hay transacciones";
+
+/* Transaction status: transaction is pending */
+"TransactionStatus.Pending" = "Pendiente";
+
+/* Transaction status: success */
+"TransactionStatus.Success" = "Completada";
+
+/* Transaction status: transaction failed */
+"TransactionStatus.Failed" = "Fallida";
+
+/* Transaction status: inconsistent */
+"TransactionStatus.Inconsistent" = "Inconsistente";
+
+/* Transaction status: inconsistent wrong timestamp */
+"TransactionStatus.Inconsistent.WrongTimestamp" = "El mensaje y la transacción tienen fechas diferentes. Es posible, pero compruébelo dos veces";
+
+/* Transaction status: inconsistent wrong unknown */
+"TransactionStatus.Inconsistent.Unknown" = "No se pudo comprobar la transacción. Algo salió mal";
+
+/* Transaction status: inconsistent wrong hash */
+"TransactionStatus.Inconsistent.WrongTxHash" = "Hash de transacción incorrecto. Tenga cuidado con el fraude";
+
+/* Transaction status: inconsistent wrong amount */
+"TransactionStatus.Inconsistent.WrongAmount" = "Importe incorrecto. Tenga cuidado con el fraude";
+
+/* Transaction status: inconsistent wrong mismatch */
+"TransactionStatus.Inconsistent.SenderCryptoAddressMismatch" = "La dirección %@ del remitente no coincide. Tenga cuidado con el fraude";
+
+/* Transaction status: inconsistent wrong mismatch */
+"TransactionStatus.Inconsistent.RecipientCryptoAddressMismatch" = "La dirección %@ del destinatario no coincide. Tenga cuidado con el fraude";
+
+/* Transaction status: inconsistent unable to retrieve */
+"TransactionStatus.Inconsistent.SenderCryptoAddressUnavailable" = "No se pudo obtener la dirección %@ del remitente";
+
+/* Transaction status: inconsistent unable to retrieve */
+"TransactionStatus.Inconsistent.RecipientCryptoAddressUnavailable" = "No se pudo obtener la dirección %@ del destinatario";
+
+/* Transaction status: inconsistent duplicate */
+"TransactionStatus.Inconsistent.Duplicate" = "Esta transferencia ya apareció antes en el chat. Tenga cuidado con el fraude";
+
+/* Transaction status: inconsistent reason title */
+"TransactionStatus.Inconsistent.Reason.Title" = "Motivo de la inconsistencia";
+
+/* Transaction status: inconsistent data title */
+"TransactionStatus.Inconsistent.RecordData.Title" = "Registro de datos de la transacción";
+
+/* Transaction details: scene title */
+"TransactionDetailsScene.Title" = "Detalles";
+
+/* Transaction details: amount row. */
+"TransactionDetailsScene.Row.Amount" = "Importe";
+
+/* Transaction details: Block id row. */
+"TransactionDetailsScene.Row.Block" = "Bloque";
+
+/* Transaction details: Transaction delivery status. */
+"TransactionDetailsScene.Row.Status" = "Estado de la transacción";
+
+/* Transaction details: confirmations row. */
+"TransactionDetailsScene.Row.Confirmations" = "Confirmaciones";
+
+/* Transaction details: date row. */
+"TransactionDetailsScene.Row.Date" = "Fecha";
+
+/* Transaction details: 'Open transaction in explorer' row. */
+"TransactionDetailsScene.Row.Explorer" = "Abrir en el explorador";
+
+/* Transaction details: fee row. */
+"TransactionDetailsScene.Row.Fee" = "Tarifa";
+
+/* Transaction details: sender row. */
+"TransactionDetailsScene.Row.From" = "De";
+
+/* Transaction details: fiat value at the time */
+"TransactionDetailsScene.Row.HistoryFiat" = "Valor en el momento de la transacción";
+
+/* Transaction details: fiat value at the time */
+"TransactionDetailsScene.Row.CurrentFiat" = "Valor actual";
+
+/* Transaction details: Id row. */
+"TransactionDetailsScene.Row.Id" = "ID";
+
+/* Transaction details: recipient row. */
+"TransactionDetailsScene.Row.To" = "Para";
+
+/* Export transaction: 'Share transaction summary' button */
+"TransactionDetailsScene.Share.Summary" = "Resumen";
+
+/* Export transaction: 'Share transaction URL' button */
+"TransactionDetailsScene.Share.URL" = "URL";
+
+/* "Transaction details: 'Comments' section" */
+"TransactionDetailsScene.Section.Comment" = "Comentarios";
+
+/* "Transaction details: 'Actions' section" */
+"TransactionDetailsScene.Section.Actions" = "Acciones";
+
+/* Transaction details: 'Requesting Data' progress message. */
+"TransactionDetailsScene.RequestingData" = "Solicitando datos…";
+
+/* TransfersProvider: Transaction not found error. %@ for transaction's ID */
+"TransfersProvider.Error.TransactionNotFoundFormat" = "No se encontró la transacción con ID %@";
+
+/* Transfer: Minimal transaction amount is 0.00001 */
+"TransferScene.Error.MinAmount" = "El importe mínimo de la transacción es 0.00001";
+
+/* Transfer: Have a pending coin tx */
+"TransferScene.Error.Pending.Tx" = "Parece que tiene una transacción de %@ pendiente. Espere a que la blockchain la confirme e inténtelo de nuevo";
+
+/* Transfer: transfer amount placeholder */
+"TransferScene.Amount.Placeholder" = "a enviar";
+
+/* Transfer: Address not found error */
+"TransferScene.Error.AddressNotFound" = "Dirección no encontrada";
+
+/* Transfer: Not enough ADM to send in-chat transfer error */
+"TransferScene.Error.notEnoughAdmToSendTransfer" = "No hay suficientes ADM para enviar la transferencia en el chat";
+
+/* Transfer: Address validation error */
+"TransferScene.Error.InvalidAddress" = "Introduzca una dirección válida";
+
+/* Transfer: Amount is hiegher that user's total money notification */
+"TransferScene.Error.notEnoughMoney" = "Tokens insuficientes";
+
+/* Transfer: Amount is zero, or even negative notification */
+"TransferScene.Error.TooLittleMoney" = "Introduzca un importe mayor";
+
+/* Transfer: Not enough fee for send a transaction */
+"TransferScene.Error.TooLittleFee" = "No hay suficientes tokens para pagar la tarifa";
+
+/* Transfer: Fee is higher than usual */
+"TransferScene.Error.FeeIsTooHigh" = "Atención: la tarifa de la transacción es más alta de lo habitual";
+
+/* Transfer: Alert title: Account not found or not initiated. Alert user that he still can send money, but need to double ckeck address */
+"TransferScene.unsafeTransferAlert.title" = "No se puede verificar %@";
+
+/* Transfer: Alert body: Account not found or not initiated. Alert user that he still can send money, but need to double ckeck address */
+"TransferScene.unsafeTransferAlert.body" = "La cuenta no se ha encontrado o no está inicializada. Compruebe la dirección del destinatario y confirme la transacción";
+
+/* Transfer: Alert body: Account is not initiated. It's not possible to start a chat, as the Blockchain doesn't store the account's public key to encrypt messages. */
+"TransferScene.unsafeChatAlert.body" = "La cuenta no está inicializada. No se puede iniciar un chat porque la blockchain no guarda la clave pública de la cuenta para cifrar los mensajes.";
+
+/* Transfer: recipient address placeholder */
+"TransferScene.Recipient.Placeholder" = "del destinatario";
+
+/* Transfer: amount of adamant to transfer. */
+"TransferScene.Row.Amount" = "Importe";
+
+/* Transfer: fiat value of crypto-amout */
+"TransferScene.Row.Fiat" = "Valor";
+
+/* Transfer: logged user balance. */
+"TransferScene.Row.Balance" = "Saldo";
+
+/* Transfer: maximum amount to transfer: available account money substracting transfer fee */
+"TransferScene.Row.MaxToTransfer" = "Máximo a transferir";
+
+/* Transfer: recipient address */
+"TransferScene.Row.RecipientAddress" = "Dirección";
+
+/* Transfer: recipient name */
+"TransferScene.Row.RecipientName" = "Nombre";
+
+/* Transfer: total amount of transaction: money to transfer adding fee */
+"TransferScene.Row.Total" = "Total";
+
+/* Transfer: transfer fee */
+"TransferScene.Row.TransactionFee" = "Tarifa";
+
+/* Transfer: comment for transfer in chat */
+"TransferScene.Row.Comments" = "Comentarios";
+
+/* Transfer: Blockchain comment for transfer in chat */
+"TransferScene.Row.Blockchain.Comments" = "Mensaje público en la blockchain de %@";
+
+/* Transfer: transfer increase fee */
+"TransferScene.Row.IncreaseFee" = "Aumentar tarifa";
+
+/* Transfer: 'Transfer info' section */
+"TransferScene.Section.TransferInfo" = "Información de la transferencia";
+
+/* Transfer: 'Your wallet' section */
+"TransferScene.Section.YourWallet" = "Su billetera";
+
+/* Transfer: 'Recipient info' section */
+"TransferScene.Section.Recipient" = "Destinatario";
+
+/* Transfer: Confirm transfer alert: Send tokens button */
+"TransferScene.Send" = "Enviar";
+
+/* Transfer: Ttitle for done button */
+"TransferScene.Done" = "Listo";
+
+/* Transfer: Confirm transfer alert: 'Can't Undo' message */
+"TransferScene.CantUndo" = "No podrá deshacer esta acción";
+
+/* Tranfser: Confirm using maximum available for transfer tokens as amount to transfer. */
+"TransferScene.UseMaxToTransfer" = "¿Transferir todos los tokens disponibles?";
+
+/* Tranfser: Dust error. */
+"TransferScene.Dust.Error" = "Cantidad demasiado pequeña (polvo): envíe más tokens";
+
+/* Transfer: Confirm transfer %1$@ tokens to %2$@ message. Note two variables: at runtime %1$@ will be amount (with ADM suffix), and %2$@ will be recipient address. You can use address before amount with this so called 'position tokens'. */
+"TransferScene.SendConfirmFormat" = "¿Enviar %1$@ a %2$@?";
+
+/* Transfer: Processing message */
+"TransferScene.SendingFundsProgress" = "Enviando tokens…";
+
+/* Transfer: Title text when it is no available messaging (ADM) nodes */
+"TransferScene.NoActiveMessagingNodes" = "No hay nodos de mensajería activos. Revise la lista de nodos ADM";
+
+/* Transfer: Tokens transfered successfully message */
+"TransferScene.TransferSuccessMessage" = "¡Listo!";
+
+/* Wallet Services: Shared error, user do not have enought money. */
+"WalletServices.SharedErrors.notEnoughMoney" = "Tokens insuficientes";
+
+/* Wallet Services: Shared error, user has not yet initiated a specific wallet. */
+"WalletServices.SharedErrors.WalletNotInitiated" = "El destinatario aún no tiene una billetera pública de %@";
+
+/* Wallet Services: Shared error, invalid amount format. %@ for amount */
+"WalletServices.SharedErrors.InvalidAmountFormat" = "Importe no válido para enviar: %@";
+
+/* Wallet Services: Shared error, transaction not found */
+"WalletServices.SharedErrors.TransactionNotFound" = "Transacción no encontrada";
+
+/* Wallet Services: Shared error, BTC Taproot doesn't work */
+"WalletServices.SharedErrors.BtcTaproot" = "ADAMANT no admite direcciones de Bitcoin Taproot";
+
+/* Wallet Services: Wait until other transactions approved */
+"WalletServices.SharedErrors.walletFrezzed" = "Espere a que se confirmen otras transacciones";
+
+/* Wallet Services: Transaction unavailable */
+"WalletServices.SharedErrors.transactionUnavailable" = "Transacción no disponible";
+
+/* Wallet Services: Cannot verify transaction */
+"WalletServices.SharedErrors.inconsistentTransaction" = "No se puede verificar la transacción";
+
+/* Welcome: Slide 1 Description */
+"WelcomeScene.Description.Slide1" = "Bienvenido a ADAMANT, el auténtico mensajero en **blockchain**.";
+
+/* Welcome: Slide 2 Description */
+"WelcomeScene.Description.Slide2" = "ADAMANT ofrece **anonimato** y **seguridad** para sus mensajes y permite transferir criptomonedas en el chat.\n\n[¿Por qué otros mensajeros no son seguros?](https://medium.com/adamant-im/adamant-security-features-e7cc836ff52c)";
+
+/* Welcome: Slide 3 Description */
+"WelcomeScene.Description.Slide3" = "La infraestructura de ADAMANT no pertenece a nadie y es **descentralizada**.\n\nSe mantiene con los mensajes, que se pagan en tokens ADM. Las cuentas nuevas pueden recibir tokens gratis para probar.";
+
+/* Welcome: Slide 4 Description */
+"WelcomeScene.Description.Slide4" = "Cree una cuenta con un solo toque, **sin ningún requisito** (ni correo, ni teléfono, ni nada), e invite a sus amigos.\n\nPara una seguridad real, comparta sus direcciones de ADAMANT **en persona**.";
+
+/* Welcome: Slide 5 Description */
+"WelcomeScene.Description.Slide5" = "El código fuente del proyecto es [completamente abierto](https://github.com/Adamant-im/). La aplicación está en desarrollo y añadimos funciones nuevas constantemente.\n\nSi es desarrollador, únase a nuestro equipo.";
+
+/* WelcomeScene.Description.BeginButton */
+"WelcomeScene.Description.BeginButton" = "Empezar a chatear de forma segura";
+
+/* Welcome: Next screen button */
+"WelcomeScene.Description.ContinueButton" = "Continuar";
+
+/* Welcome: Skip button */
+"WelcomeScene.Description.SkipButton" = "Omitir";
+
+/* Welcome: Description accept */
+"WelcomeScene.Description.Accept" = "Acepto los";
+
+/* EULA */
+"EULA.Title" = "Términos del servicio";
+
+"EULA.Accept" = "Aceptar";
+
+"EULA.Decline" = "Rechazar";
+
+"EULA.Text" = "ADAMANT Messenger se basa en tecnologías blockchain descentralizadas y, por tanto:\n\n✓ ADAMANT Messenger no tolera contenido censurable ni usuarios abusivos.\n✓ ADAMANT Messenger se centra desde el principio en la seguridad de la correspondencia y la privacidad de sus usuarios.\n✓ El código de ADAMANT Messenger es siempre completamente abierto, con licencia GPL-3.0. El código fuente está disponible en GitHub: github.com/adamant-im.\n✓ ADAMANT Messenger se ofrece «TAL CUAL», sin garantías.\n✓ Los desarrolladores son solo colaboradores y usuarios de ADAMANT Messenger.\n✓ Los desarrolladores no controlan ninguna acción de los usuarios.\n✓ Los desarrolladores no tienen privilegios en ADAMANT Messenger.\n✓ Los desarrolladores no pueden desactivar ni bloquear ninguna cuenta en ADAMANT Messenger.\n✓ Los desarrolladores no pueden obtener claves de cifrado ni leer la correspondencia u otra información de ningún usuario de ADAMANT Messenger.\n✓ Los desarrolladores no pueden restaurar el acceso a la cuenta de ningún usuario si se pierde. Los usuarios son responsables de la seguridad y protección de sus propias cuentas.\n✓ Los desarrolladores no son responsables del contenido, los mensajes y los archivos multimedia de los usuarios, ni de los fines e intenciones con que se use ADAMANT Messenger.\n✓ Los desarrolladores no almacenan ninguna información transmitida entre usuarios (mensajes, multimedia) y no son responsables de su almacenamiento en la blockchain.\n✓ Los desarrolladores no pueden acceder a ningún activo (incluidas, entre otros, las criptomonedas) vinculado a ADAMANT Messenger o enviado a través de él, ni son responsables de ellos.\n✓ ADAMANT Messenger utiliza metadatos, es decir, los hechos de comunicación entre cuentas, disponibles públicamente en su blockchain.\n✓ Los desarrolladores no cooperan con terceros ni servicios externos para proporcionar datos de uso.\n✓ La infraestructura de ADAMANT Messenger (nodos de la blockchain) pertenece a sus usuarios y la gestionan los usuarios.\n✓ Los desarrolladores no pueden desactivar, detener ni pausar ADAMANT Messenger. Los desarrolladores no ofrecen ninguna garantía sobre el funcionamiento de ADAMANT Messenger.\n✓ Los desarrolladores no asumen responsabilidad por los posibles riesgos, costes y fallos asociados a ADAMANT Messenger.\n✓ Los usuarios de ADAMANT Messenger asumen en adelante toda la responsabilidad por su uso, incluidas, entre otras cosas: la legitimidad de la blockchain y otras tecnologías aplicadas en el mensajero, el uso de servicios de mensajería anónimos y las leyes de otras jurisdicciones.\n\nAl usar ADAMANT Messenger, usted acepta en adelante estos Términos del servicio.";
+
+/* Reply: Short unknown message error */
+"Reply.ShortUnknownMessageError" = "MENSAJE DESCONOCIDO";
+
+/* Reply: Long unknown message error */
+"Reply.LongUnknownMessageError" = "No hemos encontrado este mensaje";
+
+/* Reply: Failed message reply error */
+"Reply.failedMessageError" = "No puede responder a un mensaje no enviado";
+
+/* Pending message reply error */
+"Reply.pendingMessageError" = "No puede responder a un mensaje pendiente. Espere la confirmación (unos 1–2 segundos)";
+
+/* Include partner name */
+"PartnerQR.includePartnerName" = "Incluir el nombre del contacto";
+
+/* Include partner url */
+"PartnerQR.includePartnerURL" = "Incluir enlace a la aplicación web";
+
+/* Transaction: Unknown token */
+"Transaction.UnknownTokenTitle" = "Desconocido";
+
+/* FileManager error 'Can't download file' */
+"FileManagerError.CantDownloadFile" = "No se puede descargar el archivo";
+
+/* FileManager error 'Can't upload file' */
+"FileManagerError.CantUploadFile" = "No se puede enviar el archivo";
+
+/* FileManager error 'Can't encrypt file' */
+"FileManagerError.CantEncryptFile" = "No se puede cifrar el archivo";
+
+/* FileManager error 'Can't decrypt file' */
+"FileManagerError.CantDecryptFile" = "No se puede descifrar el archivo";
+
+/* FileManager error 'Unable to download corrupted file' */
+"FileManagerError.FilesUnaccessible" = "Los archivos no están disponibles en este momento";
+
+/* File validation error 'Too many files' */
+"FileValidationError.TooManyFiles" = "Demasiados archivos. Máximo permitido: %lld";
+
+/* File validation error 'File size exceeds limit' */
+"FileValidationError.FileSizeExceedsLimit" = "Envíe archivos de hasta %lld MB";
+
+/* File validation error 'File not found' */
+"FileValidationError.FileNotFound" = "Archivo no encontrado";
+
+/* File picker error 'Cant select file' */
+"FileValidationError.CantSelectFile" = "No se puede seleccionar el archivo: %@";
+
+/* Chat drop view title */
+"Chat.Drop.Title" = "Suelte los archivos aquí";
+
+/* Chat unknown */
+"Chat.unknown.title" = "Desconocido";
+
+/* No active nodes */
+"Chat.Alert.Title.NoActiveNodes" = "No hay nodos ADM activos";
+
+"Chat.Alert.NoActiveNodes" = "No se pueden solicitar mensajes nuevos: no hay nodos activos de la blockchain ADM. Como ha desactivado algunos, revise la lista de nodos";
+
+/* Timestamp in the future */
+"Chat.Alert.Title.TimestampIsInTheFuture" = "Compruebe la hora del dispositivo";
+
+"Chat.Alert.TimestampIsInTheFuture" = "Un nodo de la red rechazó el mensaje porque la hora de su dispositivo está adelantada. Compruebe la hora del dispositivo o intente enviar el mensaje de nuevo";
+
+"Chat.Alert.TimeSettings" = "Ajustes de hora";
+
+/* Review Nodes List */
+"Chat.Alert.ReviewNodesList" = "Revisar la lista de nodos ADM";
+
+"Chat.Timestamp.InFuture.Error" = "Un nodo de la red rechazó el mensaje porque la hora de su dispositivo está adelantada.\nCompruebe la hora del dispositivo o intente enviar el mensaje de nuevo";
+
+"LearnMore" = "Más información";

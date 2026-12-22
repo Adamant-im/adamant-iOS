@@ -5,13 +5,13 @@
 "CFBundleName" = "Мессенджер АДАМАНТ";
 
 /* Privacy - Camera Usage Description */
-"NSCameraUsageDescription" = "Чтение QR-кодов с адресами и паролями";
+"NSCameraUsageDescription" = "Камера нужна, чтобы сканировать QR-коды с адресами и пассфразами";
 
 /* Privacy - Face ID Usage Description */
 "NSFaceIDUsageDescription" = "Вход в АДАМАНТ с помощью Face ID";
 
 /* Privacy - Photo Library Additions Usage Description */
-"NSPhotoLibraryAddUsageDescription" = "Сохранение созданных QR-кодов";
+"NSPhotoLibraryAddUsageDescription" = "Сохранение QR-кодов с пассфразами и адресами";
 
 /* Privacy - Photo Library Usage Description */
-"NSPhotoLibraryUsageDescription" = "Сканирование QR-кодов с адресами и паролями с сохраненных ранее изображений";
+"NSPhotoLibraryUsageDescription" = "Чтение QR-кодов с пассфразами и адресами";

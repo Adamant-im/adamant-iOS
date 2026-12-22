@@ -12,17 +12,11 @@ import Foundation
 extension String.adamant {
     struct dogeTransaction {
         static func recipients(_ recipients: Int) -> String {
-            return String.localizedStringWithFormat(
-                .localized("Doge.TransactionDetails.RecipientsFormat", comment: "DogeTransaction: amount of recipients, if more than one."),
-                recipients
-            )
+            .localizedPlural("Doge.TransactionDetails.RecipientsFormat", comment: "DogeTransaction: amount of recipients, if more than one.", recipients)
         }
 
         static func senders(_ senders: Int) -> String {
-            return String.localizedStringWithFormat(
-                .localized("Doge.TransactionDetails.SendersFormat", comment: "DogeTransaction: amount of senders, if more than one."),
-                senders
-            )
+            .localizedPlural("Doge.TransactionDetails.SendersFormat", comment: "DogeTransaction: amount of senders, if more than one.", senders)
         }
 
         private init() {}

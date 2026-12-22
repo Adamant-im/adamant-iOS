@@ -601,9 +601,13 @@
 			hasScannedForEncodings = 0;
 			knownRegions = (
 				en,
-				ru,
-				de,
 				Base,
+				ar,
+				de,
+				es,
+				fr,
+				ja,
+				ru,
 				zh,
 			);
 			mainGroup = E913C8E51FFFA51D001A83F7;

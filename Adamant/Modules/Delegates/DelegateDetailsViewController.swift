@@ -55,7 +55,6 @@ final class DelegateDetailsViewController: UIViewController {
             case .forgingTime: return .localized("DelegateDetails.Row.ForgingTime", comment: "Delegate Details Screen: Rows title for 'Forging time'")
             case .forged: return .localized("DelegateDetails.Row.Forged", comment: "Delegate Details Screen: Rows title for 'Forged'")
             case .openInExplorer: return .localized("TransactionDetailsScene.Row.Explorer", comment: "Transaction details: 'Open transaction in explorer' row.")
-            //            case .rate: return .localized("DelegateDetails.Row.Rate", comment: "Delegate Details Screen: Rows title for 'Rate'")
             }
         }
 
@@ -103,9 +102,7 @@ final class DelegateDetailsViewController: UIViewController {
         formatter.allowedUnits = [.hour, .minute, .second]
         formatter.unitsStyle = .brief
         formatter.zeroFormattingBehavior = .dropLeading
-        if let localeRaw = UserDefaults.standard.string(forKey: StoreKey.language.languageLocale) {
-            formatter.calendar?.locale = Locale(identifier: localeRaw)
-        }
+        formatter.calendar?.locale = String.locale()
         return formatter
     }()
 

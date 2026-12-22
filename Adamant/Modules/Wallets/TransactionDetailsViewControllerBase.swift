@@ -190,7 +190,7 @@ class TransactionDetailsViewControllerBase: FormViewController {
         let dateFormatter = DateFormatter()
         dateFormatter.dateStyle = .medium
         dateFormatter.timeStyle = .short
-        dateFormatter.locale = Locale(identifier: languageService.getLanguage().locale)
+        dateFormatter.locale = languageService.getLanguage().locale
         return dateFormatter
     }()
 

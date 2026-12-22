@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>NotificationsService.NewTransfer.BodyFormat</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>لديك %#@transfers@</string>
+		<key>transfers</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>zero</key>
+			<string>%d تحويل جديد</string>
+			<key>one</key>
+			<string>تحويل جديد واحد</string>
+			<key>two</key>
+			<string>تحويلان جديدان</string>
+			<key>few</key>
+			<string>%d تحويلات جديدة</string>
+			<key>many</key>
+			<string>%d تحويلاً جديداً</string>
+			<key>other</key>
+			<string>%d تحويل جديد</string>
+		</dict>
+	</dict>
+	<key>NotificationsService.NewMessage.BodyFormat</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>لديك %#@messages@</string>
+		<key>messages</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>zero</key>
+			<string>%d رسالة جديدة</string>
+			<key>one</key>
+			<string>رسالة جديدة واحدة</string>
+			<key>two</key>
+			<string>رسالتان جديدتان</string>
+			<key>few</key>
+			<string>%d رسائل جديدة</string>
+			<key>many</key>
+			<string>%d رسالة جديدة</string>
+			<key>other</key>
+			<string>%d رسالة جديدة</string>
+		</dict>
+	</dict>
+</dict>
+</plist>

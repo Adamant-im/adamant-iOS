@@ -1,0 +1,150 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>Chats.Date.For.Seconds</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@seconds@</string>
+		<key>seconds</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>zero</key>
+			<string>منذ %d ثانية</string>
+			<key>one</key>
+			<string>منذ ثانية واحدة</string>
+			<key>two</key>
+			<string>منذ ثانيتين</string>
+			<key>few</key>
+			<string>منذ %d ثوانٍ</string>
+			<key>many</key>
+			<string>منذ %d ثانية</string>
+			<key>other</key>
+			<string>منذ %d ثانية</string>
+		</dict>
+	</dict>
+	<key>Chats.Date.For.Minutes</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@minutes@</string>
+		<key>minutes</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>zero</key>
+			<string>منذ %d دقيقة</string>
+			<key>one</key>
+			<string>منذ دقيقة واحدة</string>
+			<key>two</key>
+			<string>منذ دقيقتين</string>
+			<key>few</key>
+			<string>منذ %d دقائق</string>
+			<key>many</key>
+			<string>منذ %d دقيقة</string>
+			<key>other</key>
+			<string>منذ %d دقيقة</string>
+		</dict>
+	</dict>
+	<key>Chats.Date.For.Hours</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@hours@</string>
+		<key>hours</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>zero</key>
+			<string>منذ %d ساعة</string>
+			<key>one</key>
+			<string>منذ ساعة واحدة</string>
+			<key>two</key>
+			<string>منذ ساعتين</string>
+			<key>few</key>
+			<string>منذ %d ساعات</string>
+			<key>many</key>
+			<string>منذ %d ساعة</string>
+			<key>other</key>
+			<string>منذ %d ساعة</string>
+		</dict>
+	</dict>
+	<key>Chats.Date.For.Days</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@days@</string>
+		<key>days</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>zero</key>
+			<string>منذ %d يوم</string>
+			<key>one</key>
+			<string>منذ يوم واحد</string>
+			<key>two</key>
+			<string>منذ يومين</string>
+			<key>few</key>
+			<string>منذ %d أيام</string>
+			<key>many</key>
+			<string>منذ %d يوماً</string>
+			<key>other</key>
+			<string>منذ %d يوم</string>
+		</dict>
+	</dict>
+	<key>Doge.TransactionDetails.SendersFormat</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@senders@</string>
+		<key>senders</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>zero</key>
+			<string>%d مرسل</string>
+			<key>one</key>
+			<string>مرسل واحد</string>
+			<key>two</key>
+			<string>مرسلان</string>
+			<key>few</key>
+			<string>%d مرسلين</string>
+			<key>many</key>
+			<string>%d مرسلاً</string>
+			<key>other</key>
+			<string>%d مرسل</string>
+		</dict>
+	</dict>
+	<key>Doge.TransactionDetails.RecipientsFormat</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@recipients@</string>
+		<key>recipients</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>zero</key>
+			<string>%d مستلم</string>
+			<key>one</key>
+			<string>مستلم واحد</string>
+			<key>two</key>
+			<string>مستلمان</string>
+			<key>few</key>
+			<string>%d مستلمين</string>
+			<key>many</key>
+			<string>%d مستلماً</string>
+			<key>other</key>
+			<string>%d مستلم</string>
+		</dict>
+	</dict>
+</dict>
+</plist>

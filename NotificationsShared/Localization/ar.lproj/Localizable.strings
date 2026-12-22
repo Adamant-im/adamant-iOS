@@ -1,0 +1,26 @@
+/* Notifications: Something went wrong while registering remote notifications. %@ for description */
+"NotificationsService.Error.RegistrationRemotesFormat" = "فشل التسجيل في ANS. يرجى المحاولة لاحقاً. السبب: %@";
+
+/* Notifications: New message notification title */
+"NotificationsService.NewMessage.Title" = "رسالة جديدة";
+
+/* Notifications: New single message notification body */
+"NotificationsService.NewMessage.BodySingle" = "لديك رسالة جديدة";
+
+/* Notifications: New transfer transaction title */
+"NotificationsService.NewTransfer.Title" = "تحويل جديد";
+
+/* Notifications: New single transfer transaction body */
+"NotificationsService.NewTransfer.BodySingle" = "لديك تحويل جديد";
+
+/* Notifications: User has disabled notifications. Head him into settings */
+"NotificationsService.NotificationsDisabled" = "الإشعارات معطّلة. يمكنك تفعيلها في الإعدادات";
+
+/* Notifications: Not stayed logged in */
+"NotificationsService.NotStayedLoggedIn" = "لتشغيل الإشعارات، فعّل أولاً «البقاء مسجّلاً للدخول»";
+
+/* Notifications: Reacted */
+"NotificationsService.Reacted" = "تفاعل";
+
+/* Notifications: Modified Reaction */
+"NotificationsService.ModifiedReaction" = "تم تغيير التفاعل";
