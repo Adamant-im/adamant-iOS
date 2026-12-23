@@ -114,7 +114,7 @@ extension MainInterface {
         UINavigationBar.appearance().standardAppearance = navigationBarAppearance
         UINavigationBar.appearance().scrollEdgeAppearance = navigationBarAppearance
 
-        setupFocusOfFormRows()
+        setupBackgroundOfFormRows()
     }
 
     private func setupTabs() {
