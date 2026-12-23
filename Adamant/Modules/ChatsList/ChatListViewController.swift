@@ -777,6 +777,13 @@ extension ChatListViewController {
     private func loadNewChats(offset: Int) {
         loadNewChatTask = Task {
             await chatsProvider.getChatRooms(offset: offset)
+
+            // The table asks for the next page as soon as it is reloaded.
+            // Without a pause a failed request is repeated endlessly
+            if await chatsProvider.roomsLoadedCount == offset, await chatsProvider.roomsMaxCount != offset {
+                try? await Task.sleep(interval: loadingRepeatDelay)
+            }
+
             isBusy = false
             tableView.reloadDataPreservingSelection()
         }
@@ -1702,3 +1709,4 @@ extension UITableView {
 
 //delay badge update for current chat to not update it if user will read it instantly
 private let currentChatBudgeUpdateDelay: TimeInterval = 1.0
+private let loadingRepeatDelay: TimeInterval = 3

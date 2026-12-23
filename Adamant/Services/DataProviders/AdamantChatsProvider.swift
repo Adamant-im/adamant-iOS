@@ -345,7 +345,8 @@ extension AdamantChatsProvider {
             waitsForConnectivity: true
         ).get()
 
-        guard let chatrooms = chatrooms else {
+        // An answer with an error has no list of chats
+        guard let chatrooms, let chats = chatrooms.chats else {
             if !isInitiallySynced {
                 isInitiallySynced = true
             }
@@ -353,16 +354,13 @@ extension AdamantChatsProvider {
             return
         }
 
-        roomsMaxCount = chatrooms.count
-
-        if let roomsLoadedCount = roomsLoadedCount {
-            self.roomsLoadedCount = roomsLoadedCount + (chatrooms.chats?.count ?? 0)
-        } else {
-            self.roomsLoadedCount = chatrooms.chats?.count ?? 0
-        }
+        let loadedCount = (roomsLoadedCount ?? 0) + chats.count
+        roomsLoadedCount = loadedCount
+        // A node may promise more chats than it has. An empty page is the end, otherwise it is requested endlessly
+        roomsMaxCount = chats.isEmpty ? loadedCount : chatrooms.count
 
         var array = [Transaction]()
-        chatrooms.chats?.forEach({ room in
+        chats.forEach({ room in
             if let last = room.lastTransaction {
                 array.append(last)
             }
@@ -444,10 +442,11 @@ extension AdamantChatsProvider {
         guard let transactions = chatroom?.messages,
             transactions.count > 0
         else {
+            // Nothing more to load, even if the node promises more messages
             setChatDoneStatus(
                 for: addressRecipient,
                 messageCount: 0,
-                maxCount: chatroom?.count
+                maxCount: nil
             )
             return
         }
@@ -1663,6 +1662,7 @@ extension AdamantChatsProvider {
 
         var transactions: [Transaction] = []
         var offset = chatLoadedMessages[recipient] ?? 0
+        var ids = Set<UInt64>()
         var needToRepeat = false
         var isFound = false
 
@@ -1681,8 +1681,11 @@ extension AdamantChatsProvider {
 
             offset += messages.count
             transactions.append(contentsOf: messages)
-            isFound = transactions.contains(where: { $0.id == UInt64(transactionId) })
-            needToRepeat = messages.count >= chatTransactionsLimit && !isFound
+            let previousCount = ids.count
+            ids.formUnion(messages.map(\.id))
+            isFound = UInt64(transactionId).map(ids.contains) ?? false
+            // A node that gives the same page again must not keep the app loading forever
+            needToRepeat = messages.count >= chatTransactionsLimit && !isFound && ids.count > previousCount
         } while needToRepeat
 
         guard isFound else {
