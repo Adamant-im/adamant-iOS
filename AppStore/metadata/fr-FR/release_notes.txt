@@ -1,3 +1,6 @@
+• Corrigé : un message contenant un script pouvait faire planter l’app à l’ouverture
+• L’app est protégée contre les messages et fichiers malveillants et les données erronées des nœuds
+• Meilleure protection de la phrase secrète et du code PIN
 • Nouvelles langues : espagnol, français, japonais et arabe. Les textes des autres langues ont été relus
 • Les transferts d’Ethereum et de jetons sont prêts pour la prochaine mise à niveau d’Ethereum
 • Un transfert n’est plus affiché comme échoué tant que les nœuds ne répondent pas
@@ -7,3 +10,4 @@
 • Nouvelle liste de nœuds, reprise plus rapide après un problème de connexion
 • iPad et Mac : le chat ouvert est mis en évidence, les menus et les notifications fonctionnent mieux
 • Nécessite iOS 16 ou macOS 13
+• Si vous mettez à jour depuis la version 3.8 ou antérieure, reconnectez-vous avec votre phrase secrète
