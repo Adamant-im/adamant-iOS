@@ -33,9 +33,9 @@
             <color key="backgroundColor" systemColor="groupTableViewBackgroundColor"/>
             <constraints>
                 <constraint firstItem="Ovl-eE-zdS" firstAttribute="leading" secondItem="fnl-2z-Ty3" secondAttribute="leading" id="9Cj-uk-yap"/>
-                <constraint firstItem="feU-Ca-gLt" firstAttribute="width" secondItem="i5M-Pr-FkT" secondAttribute="width" multiplier="0.5" id="CVA-N7-iYo"/>
+                <constraint firstItem="feU-Ca-gLt" firstAttribute="width" secondItem="fnl-2z-Ty3" secondAttribute="width" multiplier="0.5" id="CVA-N7-iYo"/>
                 <constraint firstItem="feU-Ca-gLt" firstAttribute="centerY" secondItem="i5M-Pr-FkT" secondAttribute="centerY" id="Ojw-VJ-sO7"/>
-                <constraint firstItem="feU-Ca-gLt" firstAttribute="centerX" secondItem="i5M-Pr-FkT" secondAttribute="centerX" id="SrX-Nz-EjL"/>
+                <constraint firstItem="feU-Ca-gLt" firstAttribute="centerX" secondItem="fnl-2z-Ty3" secondAttribute="centerX" id="SrX-Nz-EjL"/>
                 <constraint firstItem="Ovl-eE-zdS" firstAttribute="trailing" secondItem="fnl-2z-Ty3" secondAttribute="trailing" id="TjN-Ss-J3u"/>
                 <constraint firstItem="Ovl-eE-zdS" firstAttribute="top" secondItem="i5M-Pr-FkT" secondAttribute="top" id="bId-nc-5KH"/>
                 <constraint firstItem="Ovl-eE-zdS" firstAttribute="bottom" secondItem="fnl-2z-Ty3" secondAttribute="bottom" id="mAQ-3S-xks"/>
