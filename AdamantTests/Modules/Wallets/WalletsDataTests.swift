@@ -49,6 +49,22 @@ final class WalletsDataTests: XCTestCase {
         }
     }
 
+    func test_mainCoinOfBlockchain_doesNotUseFeesOfTokens() throws {
+        let coin = try XCTUnwrap(storage["ETH"])
+        let token = try XCTUnwrap(storage[.declared(.ethereum)]?["USDT"])
+
+        XCTAssertEqual(coin.type, "coin")
+        XCTAssertLessThan(try XCTUnwrap(coin.defaultGasLimit), try XCTUnwrap(token.defaultGasLimit))
+        XCTAssertLessThan(
+            try XCTUnwrap(coin.reliabilityGasPricePercent),
+            try XCTUnwrap(token.reliabilityGasPricePercent)
+        )
+        XCTAssertLessThan(
+            try XCTUnwrap(coin.reliabilityGasLimitPercent),
+            try XCTUnwrap(token.reliabilityGasLimitPercent)
+        )
+    }
+
     func test_admNodes_haveMinimalVersion() throws {
         let version = try XCTUnwrap(storage["ADM"]?.nodes?.minVersion)
         XCTAssertNotNil(Version(version))

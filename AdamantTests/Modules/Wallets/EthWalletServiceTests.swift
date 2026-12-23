@@ -157,7 +157,7 @@ final class EthWalletServiceTests: XCTestCase {
         XCTAssertEqual(transaction.nonce, BigUInt(exactly: Constants.nonce))
         XCTAssertEqual(transaction.gasPrice, BigUInt(clamping: 11).toWei())
         XCTAssertEqual(transaction.encode(), Constants.expectedTxData)
-        XCTAssertEqual(transaction.hashForSignature(), Constants.extectedSignatureHash)
+        XCTAssertEqual(transaction.hashForSignature(), Constants.expectedSignatureHash)
     }
 
     func test_createAndSendTransaction_sendsCorrectData() async throws {
@@ -210,7 +210,7 @@ final class EthWalletServiceTests: XCTestCase {
         XCTAssertEqual(estimated.to.address, Constants.toEthAddress)
         XCTAssertEqual(estimated.from?.address, Constants.ethAddress)
         XCTAssertGreaterThan(estimated.value, 0)
-        XCTAssertEqual(transaction.gasLimit, 228_130)
+        XCTAssertEqual(transaction.gasLimit, 217_760)
     }
 
     func test_createTransaction_failedGasEstimateThrowsError() async throws {
@@ -242,8 +242,8 @@ final class EthWalletServiceTests: XCTestCase {
 
         // THEN
         XCTAssertEqual(ethMock.invokedEstimateGasParameters?.to.address, Constants.toEthAddress)
-        // 11 Gwei * 110 000
-        XCTAssertEqual(sut.transactionFee, Decimal(string: "0.00121"))
+        // 11 Gwei * 105 000
+        XCTAssertEqual(sut.transactionFee, Decimal(string: "0.001155"))
     }
 
     private func setupKeyStoreManager() async {
@@ -323,18 +323,18 @@ private enum Constants {
     static let transactionCountResponseMethod = "eth_getTransactionCount"
     static let sendTransactionResponseMethod = "eth_sendRawTransaction"
 
-    static let extectedSignatureHash = Data([
-        96, 116, 68, 167, 52, 14, 211, 94, 127, 63, 95, 104, 12, 204, 124,
-        91, 13, 9, 179, 80, 252, 71, 102, 108, 115, 61, 254, 105, 0, 115, 81, 242
+    static let expectedSignatureHash = Data([
+        44, 187, 100, 135, 216, 75, 167, 65, 165, 213, 77, 209, 220, 177, 73, 216,
+        241, 142, 168, 148, 69, 19, 211, 193, 44, 230, 171, 145, 55, 252, 179, 35
     ])
     static let expectedTxData = Data([
-        248, 108, 2, 133, 2, 143, 166, 174, 0, 130, 94, 136, 148, 171, 253, 245,
-        5, 255, 213, 88, 125, 158, 119, 7, 223, 180, 127, 69, 175, 31, 3, 226, 117,
-        136, 138, 199, 35, 4, 137, 232, 0, 0, 128, 36, 160, 142, 188, 94, 138, 169,
-        58, 131, 110, 28, 87, 29, 119, 40, 126, 98, 187, 13, 210, 2, 58, 244, 151, 234,
-        149, 49, 14, 49, 195, 53, 129, 29, 40, 160, 79, 100, 92, 44, 207, 73, 57, 12, 184,
-        108, 82, 24, 242, 197, 97, 151, 32, 107, 254, 152, 1, 73, 147, 254, 141, 113, 51,
-        45, 211, 225, 3, 2
+        248, 108, 2, 133, 2, 143, 166, 174, 0, 130, 90, 60, 148, 171, 253, 245,
+        5, 255, 213, 88, 125, 158, 119, 7, 223, 180, 127, 69, 175, 31, 3, 226,
+        117, 136, 138, 199, 35, 4, 137, 232, 0, 0, 128, 36, 160, 111, 244, 214,
+        223, 109, 167, 92, 55, 166, 174, 233, 154, 250, 98, 53, 4, 167, 147, 141,
+        121, 2, 5, 27, 31, 129, 49, 234, 247, 56, 100, 219, 21, 160, 109, 24,
+        36, 235, 220, 71, 169, 240, 75, 188, 194, 34, 183, 28, 181, 118, 147, 86,
+        176, 246, 18, 103, 236, 66, 62, 54, 196, 6, 3, 37, 107, 62
     ])
 
     static let nonce = 2
