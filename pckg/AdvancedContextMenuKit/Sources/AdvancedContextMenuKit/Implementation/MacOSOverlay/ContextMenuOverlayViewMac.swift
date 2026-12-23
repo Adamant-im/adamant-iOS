@@ -1,20 +1,20 @@
 //
 //  ContextMenuOverlayViewMac.swift
-//  
+//
 //
 //  Created by Stanislav Jelezoglo on 13.07.2023.
 //
 
-import SwiftUI
 import CommonKit
+import SwiftUI
 
 struct ContextMenuOverlayViewMac: View {
     @StateObject private var viewModel: ContextMenuOverlayViewModelMac
-    
+
     init(viewModel: ContextMenuOverlayViewModelMac) {
         _viewModel = StateObject(wrappedValue: viewModel)
     }
-    
+
     var body: some View {
         GeometryReader { geometry in
             makeStackView(geometry: geometry)
@@ -22,56 +22,45 @@ struct ContextMenuOverlayViewMac: View {
     }
 }
 
-private extension ContextMenuOverlayViewMac {
-    func makeStackView(geometry: GeometryProxy) -> some View {
+extension ContextMenuOverlayViewMac {
+    fileprivate func makeStackView(geometry: GeometryProxy) -> some View {
         ZStack {
             viewModel.updateLocations(geometry: geometry)
-            
-            Button(action: {
-                Task {
-                    await viewModel.dismiss()
-                }
-            }, label: {
-                if viewModel.additionalMenuVisible {
-                    Color.init(uiColor: .adamant.contextMenuOverlayMacColor)
-                } else {
-                    Color.clear
-                }
-            })
+            InteractiveBackgroundView(color: .adamant.contextMenuOverlayMacColor)
             
             makeContentOverlayView()
             
-            if viewModel.additionalMenuVisible {
-                if let upperContentView = viewModel.upperContentView {
-                    makeUpperOverlayView(upperContentView: upperContentView)
-                }
+            if viewModel.additionalMenuVisible, let upperContentView = viewModel.upperContentView {
+                makeUpperOverlayView(upperContentView: upperContentView)
             }
             makeOverlayView()
         }
         .ignoresSafeArea()
+        .onTapGesture {
+            Task { await viewModel.dismiss() }
+        }
         .onAppear {
             Task {
                 await animate(duration: viewModel.animationDuration) {
-                    viewModel.additionalMenuVisible.toggle()
+                    viewModel.additionalMenuVisible = true
                 }
                 viewModel.delegate?.didAppear()
             }
         }
     }
-
-    func makeOverlayView() -> some View {
+    
+    fileprivate func makeOverlayView() -> some View {
         VStack(spacing: 10) {
             if viewModel.additionalMenuVisible {
                 makeMenuView()
-                    .onTapGesture { }
+                    .onTapGesture {}
             }
             Spacer()
         }
-        .fullScreen()
         .transition(.opacity)
     }
-    
-    func makeContentOverlayView() -> some View {
+
+    fileprivate func makeContentOverlayView() -> some View {
         VStack(spacing: 10) {
             makeContentView()
             Spacer()
@@ -79,8 +68,8 @@ private extension ContextMenuOverlayViewMac {
         .fullScreen()
         .transition(.opacity)
     }
-    
-    func makeContentView() -> some View {
+
+    fileprivate func makeContentView() -> some View {
         HStack {
             UIViewWrapper(view: viewModel.contentView)
                 .frame(
@@ -91,11 +80,10 @@ private extension ContextMenuOverlayViewMac {
                 .padding(.leading, viewModel.contentLocation.x)
             Spacer()
         }
-        .fullScreen()
         .transition(.opacity)
     }
-    
-    func makeMenuView() -> some View {
+
+    fileprivate func makeMenuView() -> some View {
         HStack {
             if let menuVC = viewModel.menu {
                 UIViewControllerWrapper(menuVC)
@@ -107,21 +95,19 @@ private extension ContextMenuOverlayViewMac {
             }
             Spacer()
         }
-        .fullScreen()
         .transition(.opacity)
     }
-    
-    func makeUpperOverlayView(upperContentView: some View) -> some View {
+
+    fileprivate func makeUpperOverlayView(upperContentView: some View) -> some View {
         VStack {
             makeUpperContentView(upperContentView: upperContentView)
-                .onTapGesture { }
+                .onTapGesture {}
             Spacer()
         }
-        .fullScreen()
         .transition(.opacity)
     }
-    
-    func makeUpperContentView(upperContentView: some View) -> some View {
+
+    fileprivate func makeUpperContentView(upperContentView: some View) -> some View {
         HStack {
             upperContentView
                 .frame(
@@ -132,7 +118,6 @@ private extension ContextMenuOverlayViewMac {
                 .padding(.leading, viewModel.upperContentViewLocation.x)
             Spacer()
         }
-        .fullScreen()
         .transition(.opacity)
     }
 }

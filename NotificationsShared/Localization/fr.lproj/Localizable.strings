@@ -1,0 +1,26 @@
+/* Notifications: Something went wrong while registering remote notifications. %@ for description */
+"NotificationsService.Error.RegistrationRemotesFormat" = "Échec de l’enregistrement dans ANS. Réessayez plus tard. Raison : %@";
+
+/* Notifications: New message notification title */
+"NotificationsService.NewMessage.Title" = "Nouveau message";
+
+/* Notifications: New single message notification body */
+"NotificationsService.NewMessage.BodySingle" = "Vous avez un nouveau message";
+
+/* Notifications: New transfer transaction title */
+"NotificationsService.NewTransfer.Title" = "Nouveau transfert";
+
+/* Notifications: New single transfer transaction body */
+"NotificationsService.NewTransfer.BodySingle" = "Vous avez un nouveau transfert";
+
+/* Notifications: User has disabled notifications. Head him into settings */
+"NotificationsService.NotificationsDisabled" = "Les notifications sont désactivées. Vous pouvez les activer dans Réglages";
+
+/* Notifications: Not stayed logged in */
+"NotificationsService.NotStayedLoggedIn" = "Pour activer les notifications, activez d’abord « Rester connecté »";
+
+/* Notifications: Reacted */
+"NotificationsService.Reacted" = "Réaction";
+
+/* Notifications: Modified Reaction */
+"NotificationsService.ModifiedReaction" = "Réaction modifiée";

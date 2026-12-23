@@ -6,17 +6,18 @@
 //  Copyright © 2024 Adamant. All rights reserved.
 //
 
-import Swinject
 import SwiftUI
+import Swinject
 
+@MainActor
 struct PKGeneratorFactory {
     private let parent: Assembler
     private let assemblies = [PKGeneratorAssembly()]
-    
+
     init(parent: Assembler) {
         self.parent = parent
     }
-    
+
     func makeViewController() -> UIViewController {
         let assembler = Assembler(assemblies, parent: parent)
         let viewModel = { assembler.resolver.resolve(PKGeneratorViewModel.self)! }
@@ -24,8 +25,8 @@ struct PKGeneratorFactory {
     }
 }
 
-private struct PKGeneratorAssembly: Assembly {
-    func assemble(container: Container) {
+private struct PKGeneratorAssembly: MainThreadAssembly {
+    func assembleOnMainThread(container: Container) {
         container.register(PKGeneratorViewModel.self) {
             .init(
                 dialogService: $0.resolve(DialogService.self)!,

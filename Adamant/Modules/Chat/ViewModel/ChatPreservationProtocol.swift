@@ -9,13 +9,13 @@
 import CommonKit
 
 protocol ChatPreservationProtocol: AnyObject, Sendable {
-    func preserveMessage(_ message: String, forAddress address: String)
-    func getPreservedMessageFor(address: String, thenRemoveIt: Bool) -> String?
-    func setReplyMessage(_ message: MessageModel?, forAddress address: String)
-    func getReplyMessage(address: String, thenRemoveIt: Bool) -> MessageModel?
-    func preserveFiles(_ files: [FileResult]?, forAddress address: String)
+    var updateNotifier: ObservableSender<Void> { get }
+    var forceUpdateNotifier: ObservableSender<Void> { get }
+    func clearPreservedMessagesForSingleChat(address: String)
+    func getPreservedMessageFor(address: String) -> String?
+    func getReplyMessage(address: String) -> MessageModel?
+    func preserveChatState(message: String?, replyMessage: MessageModel?, files: [FileResult]?, forAddress address: String, isForsedUpdate: Bool)
     func getPreservedFiles(
-        for address: String,
-        thenRemoveIt: Bool
+        for address: String
     ) -> [FileResult]?
 }

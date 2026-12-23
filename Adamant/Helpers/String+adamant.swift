@@ -6,9 +6,9 @@
 //  Copyright © 2018 Adamant. All rights reserved.
 //
 
+import CommonKit
 import Foundation
 import UIKit
-import CommonKit
 
 struct AdamantAddress {
     let address: String
@@ -19,22 +19,28 @@ struct AdamantAddress {
 
 extension String {
     func getAdamantAddress() -> AdamantAddress? {
+        // The link can be already encoded. Encoding it again would spoil the values
+        let components =
+            URLComponents(string: self)
+            ?? addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed).flatMap { URLComponents(string: $0) }
+
         guard
-            let urlString = self.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed),
-            let components = URLComponents(string: urlString),
-            let queryItems = components.queryItems,
-            let address = queryItems.filter({$0.name == "address"}).first?.value else {
+            let queryItems = components?.queryItems,
+            let address = queryItems.first(where: { $0.name == "address" })?.value
+        else {
             return nil
         }
-        
-        let name = queryItems.filter({$0.name == "label"}).first?.value?.replacingOccurrences(of: "+", with: " ").replacingOccurrences(of: "%20", with: " ")
-        let amount = queryItems.filter({$0.name == "amount"}).first?.value
-        let message = queryItems.filter({$0.name == "message"}).first?.value?.replacingOccurrences(of: "+", with: " ").replacingOccurrences(of: "%20", with: " ")
-        var amountDouble: Double?
-        if let amount = amount {
-            amountDouble = Double(amount)
+
+        func text(_ name: String) -> String? {
+            queryItems.first { $0.name == name }?.value?.replacingOccurrences(of: "+", with: " ")
         }
-        return AdamantAddress(address: address, name: name, amount: amountDouble, message: message)
+
+        return AdamantAddress(
+            address: address,
+            name: text("label"),
+            amount: text("amount").flatMap { Double($0) },
+            message: text("message")
+        )
     }
 
     func getLegacyAdamantAddress() -> AdamantAddress? {
@@ -42,12 +48,12 @@ extension String {
         var name: String?
         var message: String?
         var amount: Double?
-        
+
         let newUrl = self.replacingOccurrences(of: "//", with: "")
-        
+
         if let uri = AdamantUriTools.decode(uri: newUrl) {
             switch uri {
-            case .address(address: let addr, params: let params):
+            case .address(address: let addr, let params):
                 address = addr
                 if let params = params {
                     for param in params {
@@ -63,7 +69,7 @@ extension String {
                         }
                     }
                 }
-            case .addressLegacy(address: let addr, params: let params):
+            case .addressLegacy(address: let addr, let params):
                 address = addr
                 if let params = params {
                     for param in params {
@@ -86,39 +92,40 @@ extension String {
             switch AdamantUtilities.validateAdamantAddress(address: self) {
             case .valid, .system:
                 address = self
-                
+
             case .invalid:
                 address = nil
             }
         }
-        
+
         if let address = address {
             return AdamantAddress(
                 address: address,
-                name: name, 
+                name: name,
                 amount: amount,
                 message: message
             )
-        } 
-        
+        }
+
         return nil
     }
-    
+
     func addPrefixIfNeeded(prefix: String) -> String {
         let address = self
         let prefixLocal = address.prefix(prefix.count)
-        
-        let fixedAddress = prefixLocal != prefix
-        ? "\(prefix)\(address)"
-        : address
-        
+
+        let fixedAddress =
+            prefixLocal != prefix
+            ? "\(prefix)\(address)"
+            : address
+
         return fixedAddress
     }
 }
 
-public extension NSMutableAttributedString {
+extension NSMutableAttributedString {
 
-    func apply(font: UIFont, alignment: NSTextAlignment) {
+    public func apply(font: UIFont, alignment: NSTextAlignment) {
         let paragraphStyle = NSMutableParagraphStyle()
         paragraphStyle.alignment = alignment
 
@@ -126,9 +133,9 @@ public extension NSMutableAttributedString {
         self.setBaseFont(baseFont: font)
         self.addAttributes([.paragraphStyle: paragraphStyle, .foregroundColor: UIColor.adamant.textColor], range: stringRange)
     }
-    
+
     /// Replaces the base font with the given font while preserving traits like bold and italic
-    func setBaseFont(baseFont: UIFont) {
+    public func setBaseFont(baseFont: UIFont) {
         let baseDescriptor = baseFont.fontDescriptor
         let wholeRange = NSRange(location: 0, length: length)
         beginEditing()

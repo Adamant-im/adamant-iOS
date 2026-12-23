@@ -5,103 +5,114 @@
 //  Created by Yana Silosieva on 02.12.2024.
 //
 
-import SwiftUI
 import CommonKit
+import SwiftUI
 
+/// - Tap opens the notification
+/// - Swipe down shows the whole text if it's truncated
+/// - Swipe up or to the side hides the notification
 struct NotificationPresenterView: View {
-    enum DragDirection {
-        case vertical
-        case horizontal
-    }
-    
-    @State private var verticalDragTranslation: CGFloat = .zero
-    @State private var horizontalDragTranslation: CGFloat = .zero
-    @State private var minTranslationYForDismiss: CGFloat = .infinity
-    @State private var minTranslationXForDismiss: CGFloat = .infinity
-    @State private var isTextLimited: Bool = true
+    @Environment(\.layoutDirection) private var layoutDirection
+
+    @State private var isExpanded = false
+    @State private var isTruncated = false
     @State private var dismissEdge: Edge = .top
-    @State private var dragDirection: DragDirection? 
-    
+    @State private var dragAxis: Axis?
+    @State private var offset: CGSize = .zero
+
     let model: NotificationModel
     let safeAreaInsets: EdgeInsets
+    let maxTextHeight: CGFloat
     let dismissAction: () -> Void
-    
+
     var body: some View {
         NotificationView(
-            isTextLimited: $isTextLimited,
-            model: model
+            model: model,
+            maxTextHeight: maxTextHeight,
+            isExpanded: isExpanded,
+            isTruncated: $isTruncated
         )
-        .padding([.leading, .trailing], 10)
-        .padding([.top, .bottom], 10)
-        .overlay(
-            RoundedRectangle(cornerRadius: 10)
-                .stroke(Color.init(uiColor:.adamant.chatInputBarBorderColor), lineWidth: 1)
-        )
-        .background(GeometryReader(content: processGeometry))
-        .expanded(axes: .horizontal)
-        .offset(y: verticalDragTranslation < .zero ? verticalDragTranslation : .zero)
-        .offset(x: horizontalDragTranslation < .zero ? horizontalDragTranslation : .zero)
-        .gesture(dragGesture)
+        .padding(.horizontal, 10)
+        .padding(.vertical, 15)
+        .background(InteractiveBackgroundView(color: .adamant.swipeBlockColor))
+        .clipShape(shape)
+        .overlay(shape.stroke(Color(uiColor: .adamant.chatInputBarBorderColor), lineWidth: 1))
+        .contentShape(shape)
         .onTapGesture(perform: onTap)
-        .cornerRadius(10)
+        .gesture(dragGesture)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(model.tapHandler == nil ? [] : .isButton)
         .padding(.horizontal, 15)
         .padding(.top, safeAreaInsets.top)
-        .transition(.move(edge: dismissEdge))
+        .offset(offset)
+        .animation(.interactiveSpring(), value: offset)
+        .animation(.easeInOut(duration: 0.2), value: isExpanded)
+        .transition(.move(edge: dismissEdge).combined(with: .opacity))
     }
 }
 
-private extension NotificationPresenterView {
-    var dragGesture: some Gesture {
+extension NotificationPresenterView {
+    private var shape: RoundedRectangle {
+        RoundedRectangle(cornerRadius: 10)
+    }
+
+    private var dragGesture: some Gesture {
         DragGesture()
-            .onChanged {
-                if dragDirection == nil {
-                    dragDirection = abs($0.translation.height) > abs($0.translation.width) ? .vertical : .horizontal
-                }
-                switch dragDirection {
-                case .vertical:
-                    verticalDragTranslation = $0.translation.height
-                case .horizontal:
-                    horizontalDragTranslation = $0.translation.width
-                case .none:
-                    break
-                }
-            }
-            .onEnded {
-                if $0.velocity.height < -100 || -$0.translation.height > minTranslationYForDismiss {
-                        dismissEdge = .top
-                    Task { dismissAction() }
-                } else if $0.velocity.width < -100 || $0.translation.width > minTranslationXForDismiss {
-                        dismissEdge = .leading
-                    Task { dismissAction() }
-                } else if $0.velocity.height > -100 || -$0.translation.height < minTranslationYForDismiss {
-                    withAnimation {
-                        horizontalDragTranslation = .zero
-                        isTextLimited = false
-                    }
-                    model.cancelAutoDismiss?.value()
-                } else {
-                    withAnimation {
-                        verticalDragTranslation = .zero
-                        horizontalDragTranslation = .zero
-                    }
-                }
-                dragDirection = nil
-            }
-    }
-    
-    func processGeometry(_ geometry: GeometryProxy) -> some View {
-        DispatchQueue.main.async {
-            minTranslationYForDismiss = geometry.size.height / 2
-            minTranslationXForDismiss = geometry.size.width / 2
-        }
+            .onChanged { value in
+                let axis = dragAxis ?? value.translation.mainAxis
+                dragAxis = axis
 
-        return Color.init(uiColor: .adamant.swipeBlockColor)
-            .cornerRadius(10)
+                offset =
+                    switch axis {
+                    case .horizontal:
+                        CGSize(width: value.translation.width, height: .zero)
+                    case .vertical:
+                        CGSize(width: .zero, height: min(value.translation.height, maxPullDistance))
+                    }
+            }
+            .onEnded { value in
+                let axis = dragAxis ?? value.translation.mainAxis
+                dragAxis = nil
+
+                switch axis {
+                case .horizontal where abs(value.translation.width) > horizontalDismissDistance:
+                    let isLeading = (value.translation.width < .zero) == (layoutDirection == .leftToRight)
+                    dismiss(to: isLeading ? .leading : .trailing)
+                case .vertical where value.translation.height < -verticalSwipeDistance:
+                    dismiss(to: .top)
+                case .vertical where value.translation.height > verticalSwipeDistance:
+                    expandIfNeeded()
+                    offset = .zero
+                case .horizontal, .vertical:
+                    offset = .zero
+                }
+            }
     }
-    
-    func onTap() {
+
+    private func onTap() {
         model.tapHandler?.value()
-        dismissAction()
-        dismissEdge = .top
+        dismiss(to: .top)
+    }
+
+    private func expandIfNeeded() {
+        guard isTruncated else { return }
+        model.cancelAutoDismiss?.value()
+        isExpanded = true
+    }
+
+    private func dismiss(to edge: Edge) {
+        dismissEdge = edge
+        // The transition must get the new edge before the view is removed
+        Task { dismissAction() }
     }
 }
+
+extension CGSize {
+    fileprivate var mainAxis: Axis {
+        abs(width) > abs(height) ? .horizontal : .vertical
+    }
+}
+
+private let maxPullDistance: CGFloat = 30
+private let verticalSwipeDistance: CGFloat = 20
+private let horizontalDismissDistance: CGFloat = 100

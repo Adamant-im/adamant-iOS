@@ -1,0 +1,12 @@
+#!/bin/bash
+# Formats staged Swift files. Turned on by `make hooks`
+
+git diff --cached --name-only --diff-filter=ACMR -z -- '*.swift' | while IFS= read -r -d '' file; do
+    # A partly staged file would be committed as a whole
+    if ! git diff --quiet -- "$file"; then
+        echo "Not formatted, because it has unstaged changes: $file"
+        continue
+    fi
+
+    xcrun swift-format format --in-place --configuration .swiftformat "$file" && git add -- "$file"
+done

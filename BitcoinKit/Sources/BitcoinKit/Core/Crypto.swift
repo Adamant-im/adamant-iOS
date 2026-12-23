@@ -23,52 +23,95 @@
 //  THE SOFTWARE.
 //
 
+import CryptoKit
 import Foundation
-#if BitcoinKitXcode
-import BitcoinKit.Private
-#else
-import BitcoinKitPrivate
-#endif
+import secp256k1
 
-public struct Crypto {
+public enum Crypto {
     public static func sha1(_ data: Data) -> Data {
-        return _Hash.sha1(data)
+        Data(Insecure.SHA1.hash(data: data))
     }
 
     public static func sha256(_ data: Data) -> Data {
-        return _Hash.sha256(data)
+        Data(CryptoKit.SHA256.hash(data: data))
     }
 
     public static func sha256sha256(_ data: Data) -> Data {
-        return sha256(sha256(data))
+        sha256(sha256(data))
     }
 
     public static func ripemd160(_ data: Data) -> Data {
-        return _Hash.ripemd160(data)
+        RIPEMD160.hash(data)
     }
 
     public static func sha256ripemd160(_ data: Data) -> Data {
-        return ripemd160(sha256(data))
+        ripemd160(sha256(data))
     }
 
-    public static func hmacsha512(data: Data, key: Data) -> Data {
-        return _Hash.hmacsha512(data, key: key)
+    /// - Returns: `nil` if the key is not a valid secp256k1 private key: zero, too large or not 32 bytes long
+    public static func publicKey(privateKey: Data, compressed: Bool) -> Data? {
+        guard privateKey.count == 32 else { return nil }
+
+        return withContext { context in
+            var publicKey = secp256k1_pubkey()
+            guard secp256k1_ec_pubkey_create(context, &publicKey, Array(privateKey)) == 1 else { return nil }
+
+            var length = compressed ? 33 : 65
+            var bytes = [UInt8](repeating: 0, count: length)
+            let flags = compressed ? SECP256K1_EC_COMPRESSED : SECP256K1_EC_UNCOMPRESSED
+
+            guard secp256k1_ec_pubkey_serialize(context, &bytes, &length, &publicKey, UInt32(flags)) == 1 else {
+                return nil
+            }
+
+            return Data(bytes.prefix(length))
+        }
     }
 
+    /// - Parameter data: 32 bytes of the message hash
+    /// - Returns: DER-encoded signature with a low S value
     public static func sign(_ data: Data, privateKey: PrivateKey) throws -> Data {
-        #if BitcoinKitXcode
-        return _Crypto.signMessage(data, withPrivateKey: privateKey.data)
-        #else
-        return try _Crypto.signMessage(data, withPrivateKey: privateKey.data)
-        #endif
+        guard data.count == 32, privateKey.data.count == 32 else { throw CryptoError.signFailed }
+
+        return try withContext { context in
+            var signature = secp256k1_ecdsa_signature()
+
+            guard secp256k1_ecdsa_sign(context, &signature, Array(data), Array(privateKey.data), nil, nil) == 1 else {
+                throw CryptoError.signFailed
+            }
+
+            var normalized = secp256k1_ecdsa_signature()
+            _ = secp256k1_ecdsa_signature_normalize(context, &normalized, &signature)
+
+            var length = 72
+            var der = [UInt8](repeating: 0, count: length)
+
+            guard secp256k1_ecdsa_signature_serialize_der(context, &der, &length, &normalized) == 1 else {
+                throw CryptoError.noEnoughSpace
+            }
+
+            return Data(der.prefix(length))
+        }
     }
 
     public static func verifySignature(_ signature: Data, message: Data, publicKey: Data) throws -> Bool {
-        #if BitcoinKitXcode
-        return _Crypto.verifySignature(signature, message: message, publicKey: publicKey)
-        #else
-        return try _Crypto.verifySignature(signature, message: message, publicKey: publicKey)
-        #endif
+        guard message.count == 32 else { return false }
+
+        return try withContext { context in
+            var parsedSignature = secp256k1_ecdsa_signature()
+
+            guard secp256k1_ecdsa_signature_parse_der(context, &parsedSignature, Array(signature), signature.count) == 1 else {
+                throw CryptoError.signatureParseFailed
+            }
+
+            var parsedKey = secp256k1_pubkey()
+
+            guard secp256k1_ec_pubkey_parse(context, &parsedKey, Array(publicKey), publicKey.count) == 1 else {
+                throw CryptoError.publicKeyParseFailed
+            }
+
+            return secp256k1_ecdsa_verify(context, &parsedSignature, Array(message), &parsedKey) == 1
+        }
     }
 
     public static func verifySigData(for tx: Transaction, inputIndex: Int, utxo: TransactionOutput, sigData: Data, pubKeyData: Data) throws -> Bool {
@@ -84,6 +127,21 @@ public struct Crypto {
         let sighash: Data = tx.signatureHash(for: utxo, inputIndex: inputIndex, hashType: hashType)
 
         return try Crypto.verifySignature(signature, message: sighash, publicKey: pubKeyData)
+    }
+}
+
+extension Crypto {
+    private static func withContext<T>(_ action: (OpaquePointer) throws -> T) rethrows -> T {
+        // Returns null only when there is no memory left
+        // swiftlint:disable:next force_unwrapping
+        let context = secp256k1_context_create(UInt32(SECP256K1_CONTEXT_NONE))!
+        defer { secp256k1_context_destroy(context) }
+
+        // Protects the private key from side-channel attacks
+        var seed = SymmetricKey(size: .bits256).withUnsafeBytes { Array($0) }
+        _ = secp256k1_context_randomize(context, &seed)
+
+        return try action(context)
     }
 }
 

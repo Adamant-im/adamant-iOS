@@ -6,73 +6,77 @@
 //  Copyright © 2023 Adamant. All rights reserved.
 //
 
-import UIKit
 import Combine
+import UIKit
 
 open class KeyboardObservingViewController: UIViewController {
     private var subscription: AnyCancellable?
     private var keyboardFrame: CGRect = .zero
-    
+
     open override func viewDidLoad() {
         super.viewDidLoad()
         subscription = makeKeyboardSubscription()
     }
-    
+
     open override func viewWillLayoutSubviews() {
         super.viewWillLayoutSubviews()
         additionalSafeAreaInsets.bottom = getAdditionalBottomInset(keyboardFrame: keyboardFrame)
     }
 }
 
-private extension KeyboardObservingViewController {
-    func getAdditionalBottomInset(keyboardFrame: CGRect) -> CGFloat {
+extension KeyboardObservingViewController {
+    fileprivate func getAdditionalBottomInset(keyboardFrame: CGRect) -> CGFloat {
         let keyboardFrameInView = view.convert(keyboardFrame, from: nil)
-        
+
         let safeAreaFrame = view.safeAreaLayoutGuide.layoutFrame.insetBy(
             dx: .zero,
             dy: -additionalSafeAreaInsets.bottom
         )
-        
+
         return safeAreaFrame.intersection(keyboardFrameInView).height
     }
-    
-    func makeKeyboardSubscription() -> AnyCancellable {
+
+    fileprivate func makeKeyboardSubscription() -> AnyCancellable {
         NotificationCenter.default
-            .notifications(named: UIResponder.keyboardWillChangeFrameNotification, object: nil)
-            .sink { @MainActor [weak self] in self?.onKeyboardFrameChange($0) }
+            .publisher(for: UIResponder.keyboardWillChangeFrameNotification)
+            .compactMap(KeyboardFrameChange.init)
+            .sink { [weak self] change in
+                // UIKit always sends it on the main thread
+                MainActor.assumeIsolated { self?.onKeyboardFrameChange(change) }
+            }
     }
-    
-    func onKeyboardFrameChange(_ notification: Notification) {
-        guard
-            let userInfo = notification.userInfo,
-            let keyboardFrameInfo = userInfo[UIResponder.keyboardFrameEndUserInfoKey],
-            let keyboardFrame = (keyboardFrameInfo as? NSValue)?.cgRectValue
-        else { return }
-        
-        self.keyboardFrame = keyboardFrame
-        
-        let animationDuration: TimeInterval = (
-            notification.userInfo?[UIResponder.keyboardAnimationDurationUserInfoKey]
-                as? NSNumber
-        )?.doubleValue ?? .zero
-        
-        let animationCurveRawNSN = notification
-            .userInfo?[UIResponder.keyboardAnimationCurveUserInfoKey] as? NSNumber
-        
-        let animationCurveRaw = animationCurveRawNSN?.uintValue ??
-            UIView.AnimationOptions.curveEaseInOut.rawValue
-        
-        let animationCurve = UIView.AnimationOptions(rawValue: animationCurveRaw)
-        
+
+    fileprivate func onKeyboardFrameChange(_ change: KeyboardFrameChange) {
+        keyboardFrame = change.frame
+
         UIView.animate(
-            withDuration: animationDuration,
+            withDuration: change.animationDuration,
             delay: .zero,
-            options: animationCurve,
+            options: change.animationCurve,
             animations: { [weak self] in
                 self?.view.setNeedsLayout()
                 self?.view.layoutIfNeeded()
             },
             completion: nil
         )
+    }
+}
+
+private struct KeyboardFrameChange: Sendable {
+    let frame: CGRect
+    let animationDuration: TimeInterval
+    let animationCurve: UIView.AnimationOptions
+
+    init?(_ notification: Notification) {
+        guard
+            let userInfo = notification.userInfo,
+            let frame = userInfo[UIResponder.keyboardFrameEndUserInfoKey] as? CGRect
+        else { return nil }
+
+        self.frame = frame
+        animationDuration = userInfo[UIResponder.keyboardAnimationDurationUserInfoKey] as? TimeInterval ?? .zero
+        animationCurve =
+            (userInfo[UIResponder.keyboardAnimationCurveUserInfoKey] as? UInt)
+            .map { .init(rawValue: $0) } ?? .curveEaseInOut
     }
 }

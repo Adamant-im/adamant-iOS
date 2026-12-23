@@ -1,0 +1,21 @@
+Independiente de gobiernos, empresas y desarrolladores. Infraestructura de red distribuida con código abierto.
+
+ANÓNIMO. No se necesita número de teléfono ni correo electrónico. La app no accede a tus contactos ni a tu ubicación, y las direcciones IP quedan ocultas para los demás.
+
+DESCENTRALIZADO. La blockchain de ADAMANT pertenece a sus usuarios. Nadie puede controlar, bloquear, desactivar, restringir ni censurar cuentas. Los usuarios asumen toda la responsabilidad por su contenido, mensajes, archivos y por los fines con los que usan el mensajero.
+
+SEGURO. Todos los mensajes se cifran con Diffie-Hellman Curve25519, Salsa20 y Poly1305 y se firman con SHA-256 + Ed25519 EdDSA. Las claves privadas nunca se envían a la red. La blockchain garantiza el orden y la autenticidad de los mensajes.
+
+ARCHIVOS POR IPFS. Las fotos, los vídeos y los documentos se cifran y se envían por la red descentralizada IPFS.
+
+MONEDERO CRIPTO. Monedero integrado sin custodia para Bitcoin, Ethereum, Dogecoin, Dash, ADM, USDT, USDC y otros tokens ERC-20. Solo tú controlas las claves privadas.
+
+CRIPTO EN LOS CHATS. Envía y recibe criptomonedas mientras chateas.
+
+CASAS DE CAMBIO ANÓNIMAS. Cualquiera puede abrir su propia casa de cambio en ADAMANT y elegir monedas, comisiones y límites diarios.
+
+CÓDIGO ABIERTO. No confíes, verifica: el código de las apps y de toda la infraestructura es público.
+
+RED DPOS. Un consenso de blockchain respetuoso con el medio ambiente. Vota por los pools para recibir ADM y hacer la red más fiable.
+
+CHAT CON IA. Habla con Adelina, un chatbot basado en ChatGPT.

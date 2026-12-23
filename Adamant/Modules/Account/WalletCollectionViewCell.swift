@@ -6,11 +6,11 @@
 //  Copyright © 2018 Adamant. All rights reserved.
 //
 
-import UIKit
+import Combine
+import CommonKit
 import FreakingSimpleRoundImageView
 import Parchment
-import CommonKit
-import Combine
+import UIKit
 
 class WalletCollectionViewCell: PagingCell {
     @IBOutlet weak var currencyImageView: UIImageView!
@@ -29,7 +29,7 @@ class WalletCollectionViewCell: PagingCell {
         selected: Bool,
         options: PagingOptions
     ) {
-        guard let item = pagingItem as? WalletItemModel else {
+        guard let item = pagingItem as? AccountWalletCellState else {
             return
         }
         update(item: item.model)
@@ -38,6 +38,7 @@ class WalletCollectionViewCell: PagingCell {
         
         item.$model
             .removeDuplicates()
+            .receive(on: DispatchQueue.main)
             .sink { [weak self] item in
                 self?.update(item: item)
             }
@@ -46,22 +47,23 @@ class WalletCollectionViewCell: PagingCell {
 }
 
 private extension WalletCollectionViewCell {
-    func update(item: WalletItem) {
+    @MainActor
+    func update(item: WalletCollectionViewCellModel) {
         currencyImageView.image = item.currencyImage
-        if item.currencyNetwork.isEmpty {
+        if item.currencyNetwork == item.currencySymbol || item.currencySymbol == EthWalletService.currencySymbol {
             currencySymbolLabel.text = item.currencySymbol
         } else {
             let currencyFont = currencySymbolLabel.font ?? .systemFont(ofSize: 12)
             let networkFont = currencyFont.withSize(8)
             let currencyAttributes: [NSAttributedString.Key: Any] = [.font: currencyFont]
             let networkAttributes: [NSAttributedString.Key: Any] = [.font: networkFont]
-          
+
             let defaultString = NSMutableAttributedString(string: item.currencySymbol, attributes: currencyAttributes)
             let underlineString = NSAttributedString(string: " \(item.currencyNetwork)", attributes: networkAttributes)
             defaultString.append(underlineString)
             currencySymbolLabel.attributedText = defaultString
         }
-        
+
         if let balance = item.balance, item.isBalanceInitialized {
             if balance < 1 {
                 balanceLabel.text = AdamantBalanceFormat.compact.format(balance)
@@ -71,9 +73,9 @@ private extension WalletCollectionViewCell {
         } else {
             balanceLabel.text = String.adamant.account.updatingBalance
         }
-        
-        if item.notifications > 0 {
-            accessoryContainerView.setAccessory(AccessoryType.label(text: String(item.notifications)), at: .topRight)
+
+        if item.notificationBadgeCount > 0 {
+            accessoryContainerView.setAccessory(AccessoryType.label(text: String(item.notificationBadgeCount)), at: .topRight)
         } else {
             accessoryContainerView.setAccessory(nil, at: .topRight)
         }

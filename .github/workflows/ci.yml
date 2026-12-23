@@ -1,0 +1,97 @@
+name: CI
+
+on:
+  push:
+    branches: [develop, master]
+  pull_request:
+    branches: [develop, master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Build and test (${{ matrix.xcode }})
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-26
+            xcode: "26.6"
+            destination: platform=iOS Simulator,name=iPhone 17,OS=26.5
+          - runner: xcode-27
+            xcode: "27.2"
+            destination: platform=iOS Simulator,name=iPhone 17,OS=27.2
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_${{ matrix.xcode }}.app/Contents/Developer
+      HOMEBREW_NO_AUTO_UPDATE: "1"
+      # Keychain works in a simulator only when the app is signed, no certificate is needed for that
+      SIGNING: CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY=-
+    steps:
+      - uses: actions/checkout@v7
+      - name: Check localizations
+        run: python3 scripts/check_localizations.py
+      - name: Install tools
+        run: brew install sourcery
+      - name: Generate mocks
+        run: make mocks
+      - name: Create placeholder secrets
+        run: cp Templates/AdamantSecret.swift.template CommonKit/Sources/CommonKit/AdamantSecret.swift
+      - name: Build for testing
+        run: |
+          set -o pipefail
+          xcodebuild build-for-testing \
+            -workspace Adamant.xcworkspace -scheme Adamant.Dev \
+            -destination '${{ matrix.destination }}' \
+            -derivedDataPath build/DerivedData \
+            -skipMacroValidation -skipPackagePluginValidation \
+            -IDEBuildingContinueBuildingAfterErrors=YES \
+            $SIGNING | tee build.log | xcbeautify --quiet
+      - name: Test
+        run: |
+          set -o pipefail
+          xcodebuild test-without-building \
+            -workspace Adamant.xcworkspace -scheme Adamant.Dev \
+            -destination '${{ matrix.destination }}' \
+            -derivedDataPath build/DerivedData \
+            -resultBundlePath build/Tests.xcresult \
+            $SIGNING | tee test.log | xcbeautify
+      - name: UI tests
+        run: |
+          set -o pipefail
+          scripts/ui_tests.sh \
+            -destination '${{ matrix.destination }}' \
+            -derivedDataPath build/DerivedData \
+            -resultBundlePath build/UITests.xcresult \
+            $SIGNING | tee ui_test.log | xcbeautify
+      - name: Collect crash reports
+        if: ${{ failure() }}
+        run: |
+          mkdir -p crashes
+          find ~/Library/Logs/DiagnosticReports -name 'Adamant*.ips' -exec cp {} crashes/ \;
+      - name: Upload the result of UI tests
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: ui-tests-xcode-${{ matrix.xcode }}
+          path: build/UITests.xcresult
+          if-no-files-found: ignore
+      - name: Upload logs
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: logs-xcode-${{ matrix.xcode }}
+          path: |
+            build.log
+            test.log
+            ui_test.log
+            crashes
+            Adamant.xcworkspace/xcshareddata/swiftpm/Package.resolved
+          if-no-files-found: ignore

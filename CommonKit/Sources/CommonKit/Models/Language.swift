@@ -8,38 +8,57 @@
 
 import Foundation
 
-public extension Notification.Name {
-    struct LanguageStorageService {
+extension Notification.Name {
+    public struct LanguageStorageService {
         public static let languageUpdated = Notification.Name("adamant.language.languageUpdated")
     }
 }
 
 public enum Language: String, Sendable {
-    case ru
-    case en
-    case de
-    case zh
     case auto
-    
+    case en
+    case ru
+    case de
+    case es
+    case fr
+    case zh
+    case ja
+    case ar
+
+    public static let all: [Language] = [.auto, .en, .ru, .de, .es, .fr, .zh, .ja, .ar]
+
+    /// The language chosen in the app settings
+    public static var current: Language {
+        UserDefaults.standard.string(forKey: StoreKey.language.language)
+            .flatMap { .init(rawValue: $0) } ?? .auto
+    }
+
     public var name: String {
         switch self {
-        case .ru: return "Русский"
-        case .en: return "English"
-        case .de: return "Deutsch"
-        case .zh: return "中文"
-        case .auto: return .localized("Language.Auto", comment: "Account tab: Language auto")
+        case .auto: .localized("Language.Auto", comment: "Account tab: Language auto")
+        case .en: "English"
+        case .ru: "Русский"
+        case .de: "Deutsch"
+        case .es: "Español"
+        case .fr: "Français"
+        case .zh: "中文"
+        case .ja: "日本語"
+        case .ar: "العربية"
         }
     }
-    
-    public var locale: String {
+
+    public var locale: Locale {
         switch self {
-        case .ru: return "ru_RU"
-        case .en: return "en_EN"
-        case .de: return "de_DE"
-        case .zh: return "zh_CN"
-        case .auto: return "en_EN"
+        case .auto: .current
+        case .en: .init(identifier: "en_US")
+        case .ru: .init(identifier: "ru_RU")
+        case .de: .init(identifier: "de_DE")
+        case .es: .init(identifier: "es_ES")
+        case .fr: .init(identifier: "fr_FR")
+        case .zh: .init(identifier: "zh_CN")
+        case .ja: .init(identifier: "ja_JP")
+        // The region with Western digits, the same as in amounts and addresses
+        case .ar: .init(identifier: "ar_AE")
         }
     }
-    
-    public static let all: [Language] = [.auto, .en, .ru, .de, .zh]
 }

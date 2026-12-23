@@ -25,45 +25,6 @@
 /* Commit Hash */
 "About.Version.Commit" = "Коммит: %@";
 
-/* About scene: Website row */
-"About.Row.Website" = "Вебсайт";
-
-/* About scene: The Whitepaper row */
-"About.Row.Whitepaper" = "Белая Книга";
-
-/* About scene: Project's GitHub page row */
-"About.Row.GitHub" = "Страница проекта на GitHub";
-
-/* About scene: Write us row */
-"About.Row.WriteUs" = "Написать письмо";
-
-/* About scene: Our blog row */
-"About.Row.Blog" = "Наш блог";
-
-/* About scene: Twitter row */
-"About.Row.Twitter" = "Twitter";
-
-/* "About scene: Website localized url" */
-"About.Row.Website.Url" = "https://adamant.im/ru/";
-
-/* "About scene: The Whitepaper localized url" */
-"About.Row.Whitepaper.Url" = "https://adamant.im/whitepaper/adamant-whitepaper-ru.pdf";
-
-/* "About scene: Project's GitHub page localized url" */
-"About.Row.GitHub.Url" = "https://github.com/Adamant-im";
-
-/* "About scene: Our blog localized url" */
-"About.Row.Blog.Url" = "https://medium.com/adamant-im";
-
-/* "About scene: Twitter localized url" */
-"About.Row.Twitter.Url" = "https://twitter.com/adamant_im";
-
-/* About scene: Write to Adamant row */
-"About.Row.Adamant" = "АДАМАНТ";
-
-/* About scene: Show Welcome screens */
-"About.Row.Welcome" = "Экраны приветствия";
-
 /* Contribute scene: 'Crashlytics' section title. */
 "Contribute.Section.Crashlytics" = "Crashlytics";
 
@@ -89,7 +50,7 @@
 "Contribute.Section.CodeContributeDescription" = "Если вы разработчик, присоединяйтесь к нашему репозиторию на GitHub";
 
 /* Contribute scene: 'Donate' section title. */
-"Contribute.Section.Donate" = "Внести крипту";
+"Contribute.Section.Donate" = "Пожертвовать";
 
 /* Contribute scene: 'Donate' section description. */
 "Contribute.Section.DonateDescription" = "Каждое пожертвование делает АДАМАНТ сильнее";
@@ -98,16 +59,67 @@
 "Contribute.Section.Rate" = "Оцените мессенджер в App Store";
 
 /* Contribute scene: 'Rate' section description. */
-"Contribute.Section.RateDescription" = "Чем больше отзывов, тем заметнее приложение. Подчеркните особенности, которые вам нравятся.";
+"Contribute.Section.RateDescription" = "Чем больше отзывов, тем заметнее приложение. Подчеркните особенности, которые вам нравятся";
+
+/* About scene: Website row */
+"About.Row.Website" = "Вебсайт";
+
+/* About scene: The Whitepaper row */
+"About.Row.Whitepaper" = "Белая Книга";
+
+/* About scene: Project's GitHub page row */
+"About.Row.GitHub" = "Страница проекта на GitHub";
+
+/* About scene: Write us row */
+"About.Row.WriteUs" = "Написать письмо";
+
+/* About scene: Our blog row */
+"About.Row.Blog" = "Наш блог";
+
+/* About scene: Twitter row */
+"About.Row.Twitter" = "X (Twitter)";
+
+/* "About scene: Website localized url" */
+"About.Row.Website.Url" = "https://adamant.im/ru/";
+
+/* "About scene: The Whitepaper localized url" */
+"About.Row.Whitepaper.Url" = "https://adamant.im/whitepaper/adamant-whitepaper-ru.pdf";
+
+/* "About scene: Project's GitHub page localized url" */
+"About.Row.GitHub.Url" = "https://github.com/Adamant-im";
+
+/* "About scene: Our blog localized url" */
+"About.Row.Blog.Url" = "https://medium.com/adamant-im";
+
+/* "About scene: Twitter localized url" */
+"About.Row.Twitter.Url" = "https://x.com/adamant_im";
+
+/* About scene: Write to Adamant row */
+"About.Row.Adamant" = "АДАМАНТ";
+
+/* About scene: Show Welcome screens */
+"About.Row.Welcome" = "Экраны приветствия";
+
+/* Account tab: 'Currency' row */
+"AccountTab.Row.Currency" = "Валюта";
+
+/* Account tab: No enabled nodes */
+"AccountTab.Row.NoEnabledNodes" = "Ноды выключены";
+
+/* Account tab: 'Language' row */
+"AccountTab.Row.Language" = "Язык";
+
+/* Account tab: Language auto */
+"Language.Auto" = "Автоматически";
 
 /* System accounts: ADAMANT Tokens */
 "Accounts.AdamantTokens" = "Приветствие АДАМАНТа";
 
-/* System accounts: ADAMANT Bounty */
-"Accounts.AdamantBounty" = "ADAMANT Bounty Wallet";
-
 /* System accounts: PWA ADM Bounty bot */
 "Accounts.AdamantBountyBot" = "ADAMANT Bounty Bot";
+
+/* System accounts: ADAMANT Bounty */
+"Accounts.AdamantBounty" = "ADAMANT Bounty Wallet";
 
 /* System accounts: ADAMANT Support */
 "Accounts.Support" = "Техподдержка ADAMANT";
@@ -130,17 +142,17 @@
 /* AccountService: Alert title. Changes in version 1.2 */
 "AccountService.update.v12.title" = "Новое в версии 1.2: Криптокошельки";
 
-/* AccountService: Alert message. Changes in version 1.2, notify user that he needs to relogin to initiate eth & lsk wallets */
-"AccountService.update.v12.message" = "Необходимо снова зайти в приложение чтобы создать Ethereum кошелёк";
+/* AccountService: Alert message. Changes in version 1.2, notify user that he needs to relogin to initiate eth wallets */
+"AccountService.update.v12.message" = "Необходимо снова войти в приложение, чтобы создать Ethereum-кошелек";
 
 /* AccountService: User must relogin into app to initiate wallets */
-"AccountService.reloginToInitiateWallets" = "Необходимо перезайти в приложение чтобы создать кошелёк";
+"AccountService.reloginToInitiateWallets" = "Необходимо снова войти в приложение, чтобы создать кошелек";
 
 /* Login: user typed in invalid passphrase */
-"AccountServiceError.InvalidPassphrase" = "Неправильный пароль";
+"AccountServiceError.InvalidPassphrase" = "Неправильная пассфраза";
 
 /* Login: user typed in wrong passphrase */
-"AccountServiceError.WrongPassphrase" = "Неправильный пароль";
+"AccountServiceError.WrongPassphrase" = "Неправильная пассфраза";
 
 /* Account tab: Confirm logout alert: Logout (Ok) button */
 "AccountTab.ConfirmLogout.Logout" = "Выход";
@@ -158,7 +170,7 @@
 "AccountTab.Row.Balance" = "Баланс";
 
 /* Account tab: 'Buy tokens' button */
-"AccountTab.Row.BuyTokens" = "Купить или продать монеты";
+"AccountTab.Row.BuyTokens" = "Обменять монеты";
 
 /* Account tab: 'Stake ADM' button */
 "AccountTab.Row.StakeAdm" = "Застейкать и заработать";
@@ -177,9 +189,6 @@
 
 /* Account tab: 'Send ETH tokens' button */
 "AccountTab.Row.SendEth" = "Отправить ETH";
-
-/* Account tab: 'Send KLY tokens' button */
-"AccountTab.Row.SendKly" = "Отправить KLY";
 
 /* Account tab: 'Send BTC tokens' button */
 "AccountTab.Row.SendBtc" = "Отправить BTC";
@@ -211,35 +220,17 @@
 /* Account tab: 'Get free tokens' button */
 "AccountTab.Row.FreeTokens" = "Бесплатные ADM-токены";
 
+/* Account tab: 'Theme' row */
+"AccountTab.Row.Theme" = "Тема";
+
 /* Account tab: 'About' row */
 "AccountTab.Row.About" = "Об АДАМАНТе";
 
 /* Account tab: 'Contribute' row */
 "AccountTab.Row.Contribute" = "Сделать вклад";
 
-/* Account tab: 'Theme' row */
-"AccountTab.Row.Theme" = "Тема";
-
-/* Account tab: 'Currency' row */
-"AccountTab.Row.Currency" = "Валюта";
-
-/* Account tab: No enabled nodes */
-"AccountTab.Row.NoEnabledNodes" = "Ноды выключены";
-
-/* Account tab: 'Theme' row value 'Light' */
-"AccountTab.Row.Theme.Light" = "Светлая";
-
-/* Account tab: 'Theme' row value 'Dark' */
-"AccountTab.Row.Theme.Dark" = "Темная";
-
 /* Account tab: 'Vote for delegates' button */
 "AccountTab.Row.VoteForDelegates" = "Голосовать за делегатов";
-
-/* Account tab: 'Language' row */
-"AccountTab.Row.Language" = "Язык";
-
-/* Account tab: Language auto */
-"Language.Auto" = "Автоматически";
 
 /* Account tab: Actions section title */
 "AccountTab.Section.Actions" = "Действия";
@@ -253,9 +244,6 @@
 /* Account tab: Ethereum wallet */
 "AccountTab.Wallets.ethereum_wallet" = "Кошелек Ethereum";
 
-/* Account tab: Klayr wallet */
-"AccountTab.Wallets.kly_wallet" = "Кошелек Klayr";
-
 /* Account tab: Bitcoin wallet */
 "AccountTab.Wallets.bitcoin_wallet" = "Кошелек Bitcoin";
 
@@ -268,11 +256,11 @@
 /* Account tab: ERC20 wallet */
 "AccountTab.Wallets.erc20_wallet" = "Кошелек %@";
 
-/* Account tab: Delegates section title */
-"AccountTab.Section.Delegates" = "Делегаты";
-
 /* Account page: scene title */
 "AccountTab.Title" = "Аккаунт";
+
+/* Account tab: Delegates section title */
+"AccountTab.Section.Delegates" = "Делегаты";
 
 /* Product name */
 "ADAMANT" = "АДАМАНТ";
@@ -287,19 +275,18 @@
 "ApiService.InternalError.EndpointBuildFailed" = "Ошибка взаимодействия с блокчейном. Сообщите разработчикам";
 
 /* Serious internal error: Failed to sign transaction */
-"ApiService.InternalError.FailedTransactionSigning" = "Ошибка создания транзакции";
+"ApiService.InternalError.FailedTransactionSigning" = "Не удалось создать транзакцию";
 
 /* Serious internal error: Error parsing response */
-"ApiService.InternalError.ParsingFailed" = "Не удалось разобрать ответ узла блокчена. Сообщите разработчикам";
+"ApiService.InternalError.ParsingFailed" = "Не удалось разобрать ответ узла блокчейна. Сообщите разработчикам";
 
 /* Serious internal error: No nodes available */
-"ApiService.InternalError.NoNodesAvailable" = "Нет доступных %@ нод. Просмотрите список узлов";
+"ApiService.InternalError.NoNodesAvailable" = "Не удалось получить адрес %@-кошелька пользователя\n\nПроверьте подключение";
+
+"ApiService.InternalError.NoEndpointsAvailable" = "Нет доступных нод %@. Посмотрите список узлов";
 
 /* Serious internal error: No ADM nodes available */
-"ApiService.InternalError.NoAdmNodesAvailable" = "Нет доступных ADM нод для получения адреса партнера %@";
-
-/* Eureka forms Cancel button */
-"Cancel" = "Отмена";
+"ApiService.InternalError.NoAdmNodesAvailable" = "Нет доступных нод ADM, чтобы получить %@-адрес собеседника";
 
 /* ChatList: outgoing message prefix */
 "ChatListPage.SentMessagePrefix" = "Вы: ";
@@ -323,10 +310,10 @@
 "ChatListPage.SyncingChats" = "Загружаем чаты…";
 
 /* ChatList: Reacted */
-"ChatListPage.Reacted" = "Отреагировал";
+"ChatListPage.Reacted" = "Реакция";
 
 /* ChatList: Removed Reaction */
-"ChatListPage.RemovedReaction" = "Удалил реакцию";
+"ChatListPage.RemovedReaction" = "Реакция удалена";
 
 /* ChatList: scene title */
 "ChatListPage.Title" = "Чаты";
@@ -350,31 +337,31 @@
 "Chats.PreIcoMessage" = "Null";
 
 /* Known contacts: Adamant welcome message. Markdown supported. */
-"Chats.WelcomeMessage" = "АДАМАНТ — мессенджер, полностью работающий на блокчейне, независимый от государств, корпораций и даже разработчиков. Это возможно благодаря децентрализованной сетевой инфраструктуре, с полностью открытым исходным кодом и поддерживаемой пользователями. Поэтому каждое действие, включая отправку сообщения или сохранение адресной книги, имеет комиссию сети 0.001 ADM.\n\nБлокчейн позволяет добиться превосходной безопасности и приватности, недоступной для типичных P2P- и централизованных мессенджеров. Также, блокчейн предоставляет и новые возможности. Храните и передавайте криптовалюты в чатах, сохраняя полный контроль над приватными ключами, используйте АДАМАНТ как 2FA и больше.\n\nВ АДАМАНТе никто не может контролировать, блокировать, деактивировать, ограничивать или подвергать цензуре аккаунты. Сами пользователи берут на себя полную ответственность за контент, сообщения, медиа, намерения и цели использования мессенджера.\n\nПомните, что безопасность и анонимность зависит и от вас самих. Не переходите по ссылкам, которые вы получаете в чатах, иначе ваш IP-адрес может быть определен. Установите на ваше устройство пароль. Более полную информацию о безопасности и анонимности читайте на странице https://adamant.im/ru-staysecured/.\n\nУбедитесь, что вы сохранили пассфразу к этому аккаунту — выйдите из аккаунта и войдите в него снова. Запишите пассфразу на бумаге. Только **вы несете ответственность за сохранность вашей пассфразы**. Ее невозможно восстановить. А если она попадет в другие руки, ваши деньги будут украдены, а переписка прочитана. Отнеситесь к этому вопросу так серьезно, как если бы цена токенов на вашем кошельке когда-то станет равна миллиарду долларов.\n\nЧтобы начать общение, **получите бесплатные токены** на вкладке Аккаунт. Затем создайте новый чат и введите ADM-адрес вашего собеседника. Лучше показывайте ваш ADM-адрес лично, а не передавайте через другие мессенджеры.";
+"Chats.WelcomeMessage" = "**ADAMANT** — это мессенджер на блокчейне, независимый от государств, корпораций, и даже разработчиков. Он работает на основе **децентрализованной сети**, **открытого кода** и **поддерживается сообществом**, обеспечивая полную автономность. Поэтому каждое сообщение сопровождается **комиссией сети 0.001 ADM**.\n\nВ отличие от централизованных и обычных P2P-мессенджеров,\n# ADAMANT предлагает:\n🕵️‍♂️ **Настоящую анонимность**: Никаких номеров, email-ов и отслеживания. Ваш IP скрыт даже от собеседника. Хотите ещё больше приватности? Используйте **Tor-приложение**.\n🛡️ **Устойчивость к цензуре**: Никто не может заблокировать, ограничить или удалить аккаунт. Только вы контролируете свой контент — и несете за него полную ответственность.\n🛰️ **Децентрализованную передачу файлов**: Благодаря IPFS файлы хранятся распределенно, а не на центральных серверах\n🔐 **Безопасность в самой архитектуре**: Один аккаунт на нескольких устройствах с сохранением сквозного шифрования\n🌐 **Поддержку сообщества**: Без участия венчурных капиталов и корпораций. Только киберпанк, программный код и свобода.\n👛 **Крипто-кошелёк и переводы прямо в чате**: Отправляйте и получайте крипту, полностью контролируя свои приватные ключи\n⚒️ **Форжинг ADM**: Запустите собственную ноду или голосуйте за пулы, чтобы поддерживать сеть и получать награды в ADM\n# Отнеситесь серьезно:\nВаша приватность — **в ваших руках**. Будьте бдительны: не переходите по ссылкам в чатах, поставьте пароль на устройство и делитесь ADM-адресом только лично. Еще советы: https://adamant.im/ru-staysecured.\n**Ваша пассфраза = Ваша ответственность**. Запишите пассфразу на бумаге, **восстановить её невозможно**. Потеряете или кто-то украдёт — потеряете и монеты, и переписку. Берегите её как **кошелёк на миллиард долларов**.\n# Начните прямо сейчас:\n1️⃣ Получите бесплатные приветственные ADM\n2️⃣ Поделитесь своим ADM-адресом с друзьями\n3️⃣ Подпишитесь на нас в GitHub и X\n4️⃣ Торгуйте ADM\n5️⃣ Присоединяйтесь к развитию проекта";
 
 /* Known contacts: Adamant Exchenge message. Markdown supported. */
-"Chats.Exchange.WelcomeMessage" = "Привет! 😊 Я — бот-обменник криптовалют. Меняю анонимно и без задержек. Моя комиссия выше, чем у других ботов, а вы можете создать свой конкурентоспособный обменник. ℹ️ Узнайте больше в блоге АДАМАНТа или наберите **/help**, чтобы приступить к обмену. Я надежный партнер, но если возникнут вопросы, пишите по адресу U6386412615727665758.";
+"Chats.Exchange.WelcomeMessage" = "Привет! Я — бот-обменник криптовалют ₿. Меняю анонимно и без задержек. ℹ️ Узнайте больше в блоге АДАМАНТа или отправьте команду **/help**.";
 
 /* Known contacts: Adamant Bet On Bitcoin message. Markdown supported. */
-"Chats.BetOnBitcoin.WelcomeMessage" = "Привет! 😊 Я — бот-тотализатор. Принимаю ставки на курс биткоина анонимно и с доказательством в блокчейне. ℹ️ Узнайте больше в блоге АДАМАНТа или наберите **/help**, чтобы сделать ставку. А еще вы можете создать своего бота. Поддержка по адресу U6386412615727665758.";
+"Chats.BetOnBitcoin.WelcomeMessage" = "(Бот не поддерживается)";
 
 /* Known contacts: Adamant Adelina message. Markdown supported. */
-"Chats.Adelina.WelcomeMessage" = "Привет, я Аделина. Давай приятно поговорим! Я много чего умею, например:\n\n- Создавать электронные письма и другие документы\n- Писать код на Python\n- Отвечать на вопросы о мире\n- Поддерживать разговоры,\n- Помогать в учебе по разным предметам\n- Переводить на языки\n- Сочинять стихи\n- Создавать персонажей для видеоигр и многое другое";
+"Chats.Adelina.WelcomeMessage" = "Привет, я Аделина. Давай приятно поговорим! Я много чего умею, например:\n\n- Создавать электронные письма и другие документы\n- Писать код на Python\n- Отвечать на вопросы о документах\n- Поддерживать разговоры\n- Помогать в учебе по разным предметам\n- Переводить на другие языки\n- Сочинять стихи\n- Создавать персонажей для видеоигр и многое другое";
 
 /* Known contacts: Adamant donate welcome message. Markdown supported. */
-"Chats.Donate.WelcomeMessage" = "Мы развиваем децентрализованный месенджер АДАМАНТ благодаря вашей поддержке — переведите ADM, ETH или другие токены в этом чате. Дополнительные кошельки для донатов смотрите на adamant.im.";
+"Chats.Donate.WelcomeMessage" = "Мы развиваем децентрализованный мессенджер АДАМАНТ благодаря вашей поддержке — переведите нам ADM, Bitcoin или другие монеты и токены в этом чате. Больше кошельков для донатов на сайте https://adamant.im/donate. Спасибо!";
 
 /* Alert 'Retry Or Delete' title. Used in caht for sending failed messages again or delete them */
 "Chats.RetryOrDelete.Title" = "Повторить или удалить?";
 
 /* Alert 'Retry Or Delete' body message. Used in chat for sending failed messages again or delete them */
-"Chats.RetryOrDelete.Body" = "Попробовать отправить сообщение еще раз, или удалить его?";
+"Chats.RetryOrDelete.Body" = "Попробовать отправить сообщение еще раз или удалить его?";
 
 /* Button "Block" */
 "Chats.Block" = "Заблокировать";
 
 /* Alert "Block this user?" */
-"Chats.BlockUser" = "Заблокировать пользователя?";
+"Chats.BlockUser" = "Заблокировать этого пользователя?";
 
 /* Button "Remove" */
 "Chats.Remove" = "Удалить";
@@ -398,7 +385,7 @@
 "Chats.ReportMessage" = "Пожаловаться на сообщение?";
 
 /* Alert "Report has been sent" */
-"Chats.ReportSent" = "Запрос отправлен";
+"Chats.ReportSent" = "Жалоба отправлена";
 
 /* Date "Today" */
 "Chats.Date.Today" = "Сегодня";
@@ -422,22 +409,16 @@
 "ChatScene.Send" = "Отправить";
 
 /* Chat: 'Sent funds' bubble title */
-"ChatScene.Sent" = "Отправили";
+"ChatScene.Sent" = "Отправлено";
 
 /* Chat: 'Received funds' bubble title */
-"ChatScene.Received" = "Получили";
+"ChatScene.Received" = "Получено";
 
 /* Chat: status message for failed to send chat transaction */
 "ChatScene.MessageStatus.FailToSend" = "Не удалось отправить";
 
 /* Chat: status message for pending chat transaction */
 "ChatScene.MessageStatus.Pending" = "Отправка";
-
-/* Chat: status message for warning chat transaction */
-"ChatScene.MessageStatus.Warning" = "Внимание";
-
-/* Chat: 'Sent funds' buble 'Tap for details' tip */
-"ChatScene.tapForDetails" = "Подробнее…";
 
 /* Chat: Body for actions menu */
 "ChatScene.Actions.Body" = "Новое имя для %@";
@@ -449,22 +430,30 @@
 "ChatScene.Actions.NamePlaceholder" = "Имя";
 
 /* Chat: 'Free Tokens' button */
-"ChatScene.FreeTokensAlert.FreeTokens" = "🎁 Бесплатные токены";
+"ChatScene.FreeTokensAlert.FreeTokens" = "🎁 Бесплатные монеты";
+
+"ChatScene.FreeTokensAlert.Title.Chat" = "Чтобы начать общение, получите бесплатные монеты или пополните баланс ADM другим способом";
+
+"ChatScene.FreeTokensAlert.Title.Book" = "Чтобы сохранить контакты, получите бесплатные монеты или пополните баланс ADM другим способом";
+
+"ChatScene.FreeTokensAlert.Title.Notification" = "Чтобы включить пуш-уведомления, получите бесплатные монеты или пополните баланс ADM другим способом";
+
+"ChatScene.FreeTokensAlert.BuyADM" = "Купить ADM";
 
 /* Chat: 'Free Tokens' message */
-"ChatScene.FreeTokensAlert.Message" = "АДАМАНТ — мессенджер, полностью работающий на блокчейне, независимый от государств, корпораций и даже разработчиков. Это возможно благодаря децентрализованной сетевой инфраструктуре, с полностью открытым исходным кодом и поддерживаемой пользователями. Поэтому каждое действие, включая отправку сообщения или сохранение адресной книги, имеет комиссию сети 0.001 ADM. Чтобы начать общение, получите бесплатные токены.";
+"ChatScene.FreeTokensAlert.Message" = "АДАМАНТ — децентрализованный мессенджер на блокчейне. Поэтому каждое действие, включая отправку сообщения или сохранение адресной книги, имеет комиссию сети 0.001 ADM.";
 
 /* Chat: warning message for opening email link without mail app configurated on device */
 "ChatScene.Warning.NoMailApp" = "Не удалось открыть почтовое приложение. Проверьте настройки.";
 
 /* Chat: warning message for opening unsupported url schemes */
-"ChatScene.Warning.UnsupportedUrl" = "Не поддерживаемый пролокол ссылок.";
+"ChatScene.Warning.UnsupportedUrl" = "Неподдерживаемый протокол ссылки";
 
 /* Chat: Error scrolling to message, this message has been deleted and is no longer accessible */
 "ChatScene.Error.messageWasDeleted" = "Извините, но это сообщение было удалено и больше недоступно";
 
 /* Chat: Error message is too big */
-"ChatScene.Error.messageIsTooBig" = "Сообщение слишком большое. Отправьте его частями.";
+"ChatScene.Error.messageIsTooBig" = "Сообщение слишком большое. Отправьте его частями";
 
 /* Delegates page: scene title */
 "Delegates.Title" = "Делегаты";
@@ -541,14 +530,17 @@
 /* Shared error: Account not found error. Using %@ for address. */
 "Error.AccountNotFoundFormat" = "Аккаунт не найден: %@";
 
+/* Shared error: Account not initiated */
+"Error.AccountNotInitiated" = "Аккаунт не инициализирован";
+
+/* Shared error: recipient's public key doesn't match the address */
+"Error.InvalidPublicKey" = "Не удалось проверить ключ шифрования получателя. Ничего не отправлено. Попробуйте позже или выберите другие узлы";
+
 /* Shared error: Internal error format, %@ for message */
 "Error.InternalErrorFormat" = "Внутренняя ошибка: %@";
 
 /* Shared error: Base format, %@ for message */
 "Error.BaseErrorFormat" = "Ошибка: %@";
-
-/* Shared error: Account not initiated */
-"Error.AccountNotInitiated" = "Аккаунт не инициализирован";
 
 /* Error messge title for support email */
 "Error.Mail.Title" = "Проблема с iOS-приложением";
@@ -563,7 +555,7 @@
 "Error.NoNetwork" = "Нет соединения с сетью";
 
 /* Shared error: Request cancelled */
-"Error.RequestCancelled" = "Запрос отменён";
+"Error.RequestCancelled" = "Запрос отменен";
 
 /* Shared error: Remote error format, %@ for message */
 "Error.RemoteServerErrorFormat" = "%@";
@@ -572,7 +564,7 @@
 "Error.UserNotLogged" = "Не выполнен вход";
 
 /* Shared unknown error */
-"Error.UnknownError" = "Неизвестная ошибка";
+"Error.UnknownError" = "Неизвестная ошибка. Сообщите разработчикам";
 
 /* Login: Notify user, that he disabled camera in settings, and need to authorize application. */
 "LoginScene.Error.AuthorizeCamera" = "Для чтения QR-кодов необходимо разрешить доступ к камере";
@@ -584,7 +576,7 @@
 "LoginScene.Error.NoInternet" = "Нет соединения с сетью";
 
 /* Login: notify user that he is trying to login without a passphrase */
-"LoginScene.Error.NoPassphrase" = "Введите пароль";
+"LoginScene.Error.NoPassphrase" = "Введите пассфразу";
 
 /* Login: Notify user that picked photo doesn't contains a valid qr code with passphrase */
 "LoginScene.Error.NoQrOnPhoto" = "Выбранное изображение не содержит подходящих QR-кодов";
@@ -593,7 +585,7 @@
 "LoginScene.Error.QrNotSupported" = "На этом устройстве не поддерживается чтение QR-кодов";
 
 /* Login: Notify user that scanned QR doesn't contains a passphrase. */
-"LoginScene.Error.WrongQr" = "QR-код не содержит пароля";
+"LoginScene.Error.WrongQr" = "QR-код не содержит пассфразы";
 
 /* Login: notify user that we are trying to log in */
 "LoginScene.LoggingInProgress" = "Входим…";
@@ -602,13 +594,13 @@
 "LoginScene.LoginIntoAdamant" = "Вход в АДАМАНТ";
 
 /* Login: generate new passphrase button */
-"LoginScene.Row.Generate" = "Создать новый пароль";
+"LoginScene.Row.Generate" = "Создать новую пассфразу";
 
 /* Login: Login button */
 "LoginScene.Row.Login" = "Вход";
 
 /* Login: Passphrase placeholder */
-"LoginScene.Row.Passphrase.Placeholder" = "Пароль";
+"LoginScene.Row.Passphrase.Placeholder" = "Пассфраза";
 
 /* Login: Login with pincode button */
 "LoginScene.Row.Pincode" = "Войти с PIN-кодом";
@@ -617,7 +609,7 @@
 "LoginScene.Row.Qr" = "Войти с QR-кодом";
 
 /* Login: security alert, notify user that he must save his new passphrase. Markdown supported, center aligned. */
-"LoginScene.Row.SavePassphraseAlert" = "Это пароль для нового Кошелька и Мессенджера. **Сохраните его!** Для входа в Кошелек не нужно логина, только этот пароль. **Восстановление пароля невозможно**.";
+"LoginScene.Row.SavePassphraseAlert" = "**Сохраните пассфразу** для нового кошелька и мессенджера. Логина нет, для входа нужна только пассфраза. **Если вы ее потеряете, восстановить ее невозможно**.";
 
 /* Login: a small hint for a user, that he can tap on passphrase to save it */
 "LoginScene.Row.TapToSave" = "Нажмите, чтобы сохранить";
@@ -631,14 +623,11 @@
 /* New chat: Recipient address placeholder. Note that address text field always shows U letter, so you can left this line blank. */
 "NewChatScene.Address.Placeholder" = "";
 
-/* New chat: Notify user that specified address (%@) not found. Using %@ for address */
-"NewChatScene.Error.AddressNotFoundFormat" = "Адрес не найден: %@";
-
 /* New chat: Notify user that he did enter invalid address */
 "NewChatScene.Error.InvalidAddress" = "Неверный адрес";
 
 /* New chat: Notify user that he can't start chat with himself */
-"NewChatScene.Error.OwnAddress" = "Вам не нужен анонимный чат, чтобы говорить с самим собой";
+"NewChatScene.Error.OwnAddress" = "Вам не нужен зашифрованный анонимный чат, чтобы говорить с самим собой";
 
 /* New Chat: Notify user that scanned QR doesn't contains an address */
 "NewChatScene.Error.WrongQr" = "QR-код не содержит адреса";
@@ -647,7 +636,7 @@
 "NewChatScene.ScanQr" = "Сканировать QR-код";
 
 /* New chat: scene title */
-"NewChatScene.Title" = "Новый Чат";
+"NewChatScene.Title" = "Новый чат";
 
 /* New chat: Show QR for my address button */
 "NewChatScene.MyQr" = "Показать мой QR";
@@ -655,14 +644,14 @@
 /* New Chat: 'What does it mean?', a help button for info about uninitialized accounts. */
 "NewChatScene.NotInitialized.HelpButton" = "Что это значит?";
 
-/* NodesList: Button label */
-"NodesList.NodesList" = "Список нод ADM";
-
 /* Info Service: Info Service */
-"InfoService.InfoService" = "Инфо Сервис";
+"InfoService.InfoService" = "Инфосервис";
 
 /* Info Service: inconsistent data */
 "InfoService.InconsistentData" = "Несоответствие в данных";
+
+/* NodesList: Button label */
+"NodesList.NodesList" = "Список нод ADM";
 
 /* NodesList: scene title */
 "NodesList.Title" = "Список нод ADM";
@@ -680,7 +669,7 @@
 "NodesList.PreferTheFastestNode" = "Выбирать самую быструю ноду";
 
 /* NodesList: 'Prefer the fastest node' switch */
-"NodesList.PreferTheFastestNode.Footer" = "Обрабатывайте запросы быстрее, но это может привести к снижению приватности.";
+"NodesList.PreferTheFastestNode.Footer" = "Запросы обрабатываются быстрее, но это может снизить приватность";
 
 /* NodesList.NodeCell: Node ping */
 "NodesList.NodeCell.Ping" = "Пинг";
@@ -697,32 +686,29 @@
 /* NodesList.NodeCell: Node is offline */
 "NodesList.NodeCell.Offline" = "Офлайн";
 
-/* NodesList.NodeCell: Node version */
-"NodesList.NodeCell.Version" = "версия";
-
-/* CoinsNodesList: Title */
-"CoinsNodesList.Title" = "Ноды сервисов и монет";
-
 /* NodesList.NodeCell: Node is disabled */
 "NodesList.NodeCell.Disabled" = "Отключена";
 
 /* NodesList.NodeCell: Node is outdated */
 "NodesList.NodeCell.Outdated" = "Устаревшая версия API:";
 
-/* CoinsNodesList: ServiceNode */
-"CoinsNodesList.ServiceNode" = "Сервис";
+/* NodesList.NodeCell: Node version */
+"NodesList.NodeCell.Version" = "версия";
 
 /* NodeList: Inform that default nodes was loaded, if user deleted all nodes */
 "NodeList.DefaultNodesLoaded" = "Был загружен список нод по умолчанию";
+
+/* CoinsNodesList: Title */
+"CoinsNodesList.Title" = "Ноды монет и сервисов";
+
+/* CoinsNodesList: ServiceNode */
+"CoinsNodesList.ServiceNode" = "Сервис";
 
 /* NodesEditor: New node scene title */
 "NodesEditor.NewNodeTitle" = "Новая нода";
 
 /* NodesEditor: Delete node confirmation message */
 "NodesEditor.DeleteNodeAlert" = "Удалить эту ноду?";
-
-/* NodesEditor: Testing in progress */
-"NodesEditor.TestingInProgressMessage" = "Проверяем соединение…";
 
 /* NodesEditor: Scheme row */
 "NodesEditor.SchemeRow" = "Протокол";
@@ -734,7 +720,7 @@
 "NodesEditor.HostRow" = "Хост";
 
 /* NodesEditor: Web sockets */
-"NodesEditor.WebSockets" = "Веб сокеты";
+"NodesEditor.WebSockets" = "Веб-сокеты";
 
 /* NodesEditor: Web sockets are supported */
 "NodesEditor.WebSocketsSupported" = "Поддерживаются";
@@ -743,13 +729,15 @@
 "NodesEditor.WebSocketsNotSupported" = "Не поддерживаются";
 
 /* NodesEditor: Delete node button */
-"NodesEditor.DeleteNodeButton" = "Удалить ноду";
+"NodesEditor.DeleteNodeButton" = "Удалить";
 
 /* NodesEditor: Host row placeholder */
 "NodesEditor.HostRow.Placeholder" = "IP или имя хоста";
 
 /* NodesEditor: Failed to build URL alert */
 "NodesEditor.FailedToBuildURL" = "Некорректный адрес хоста";
+
+"chat.NewMessages" = "Новые сообщения";
 
 /* Storage: Save Encrypted */
 "Storage.SaveEncrypted.Title" = "Хранить файлы зашифрованными";
@@ -794,22 +782,19 @@
 "StorageUsage.Description" = "Общий объем файлов и изображений в защищенном хранилище приложения";
 
 /* Chats: Auto preview download is disabled */
-"Chats.AutoDownloadPreview.Disabled" = "Автоматическая загрузка превью отключена";
+"Chats.AutoDownloadPreview.Disabled" = "Автоматическая загрузка отключена";
 
 /* Security: Notification modes description. Markdown supported. */
-"SecurityPage.Row.Notifications.ModesDescription" = "#### Режимы уведомлений\n\n#### Отключены\nНе присылать никаких уведомлений.\n\n#### Фоновое обновление\nПроверка новых сообщений производится самим устройством. Проверку инициирует iOS, и интервалы между проверками определяются системой на основании множества факторов, таких как доступность сотовой сети, заряд батареи, и использование приложения. Интервалы могут быть 20 минут, могут быть 6 часов, могут доходить и до нескольких дней. Однако, вы всегда можете открыть приложение и проверить новые сообщения вручную.\n\n#### Push\nУведомления о новых сообщениях присылаются сервисом ADAMANT Notification Service. Уведомления приходят практически мгновенно (несколько секунд), но необходима регистрация устройства в сервисе. Это безопасно и сохраняет высокий уровень секретности, для большинства пользователей это предпочтительный вариант.\n\nО регистрации устройств вы можете прочитать больше на странице проекта в Github.\n\n";
+"SecurityPage.Row.Notifications.ModesDescription" = "#### Режимы уведомлений\n\n#### Отключены\nНе присылать никаких уведомлений.\n\n#### Фоновое обновление\nУстройство само проверяет новые сообщения, без внешних сервисов. Когда проверять, решает iOS: это зависит от заряда батареи, сети и того, как вы пользуетесь приложением. Интервал предсказать нельзя: это может быть 20 минут, 6 часов или даже день. Вы всегда можете открыть приложение и проверить новые сообщения.\n\n#### Push\nУведомления присылает сервис ADAMANT Notification Service. Они приходят через несколько секунд после того, как сообщение отправлено и подтверждено блокчейном. Для этого режима нужно зарегистрировать токен устройства в базе сервиса. Это безопасно, и для большинства пользователей это предпочтительный вариант.\n\nПодробнее о регистрации устройств читайте на странице АДАМАНТа в GitHub.\n\n";
 
-/* Notifications: Selected notifications types */
+/* Security: Selected notifications types */
 "SecurityPage.Section.NotificationsType" = "Уведомления";
 
-/* Security: About ANS */
+/* Security: About Notification types */
 "SecurityPage.Section.AboutNotificationTypes" = "О режимах уведомлений";
 
 /* Security: Messages Notification sound */
 "SecurityPage.Section.Messages" = "Сообщения";
-
-/* Security: Settings Notification */
-"SecurityPage.Section.Settings" = "Настройки";
 
 /* Notifications: Disable notifications */
 "Notifications.Mode.NotificationsDisabled" = "Отключено";
@@ -836,7 +821,7 @@
 "Notifications.Vibrate.Title" = "Вибрация";
 
 /* Notifications: Toasts title */
-"Notifications.Toasts.Title" = "Превью";
+"Notifications.Toasts.Title" = "Баннеры";
 
 /* Notifications: Reactions header */
 "Notifications.Reactions.Header" = "Реакции";
@@ -845,7 +830,7 @@
 "Notifications.InAppNotifications.Header" = "В приложении";
 
 /* Notifications: Select Alert Tones */
-"Notifications.Alert.Tones" = "ЗВУКИ УВЕДОМЛЕНИЙ";
+"Notifications.Alert.Tones" = "Звуки уведомлений";
 
 /* Notifications: Select Alert Save */
 "Notifications.Alert.Save" = "Сохранить";
@@ -863,10 +848,10 @@
 "QrGeneratorScene.Error.InternalErrorFormat" = "Внутренняя ошибка: %@. Сообщите об ошибке";
 
 /* QRGenerator: user typed in invalid passphrase */
-"QrGeneratorScene.Error.InvalidPassphrase" = "Введите корректный пароль";
+"QrGeneratorScene.Error.InvalidPassphrase" = "Введите корректную пассфразу";
 
 /* QRGenerator: Passphrase textview placeholder */
-"QrGeneratorScene.Passphrase.Placeholder" = "Пароль";
+"QrGeneratorScene.Passphrase.Placeholder" = "Пассфраза";
 
 /* QRGenerator: small 'Tap to save' tooltip under generated QR */
 "QrGeneratorScene.TapToSave" = "Нажмите для сохранения";
@@ -875,7 +860,7 @@
 "QrGeneratorScene.Title" = "Генератор QR";
 
 /* PrivateKeyGenerator: scene title */
-"PkGeneratorScene.Title" = "Генератор Приватных ключей";
+"PkGeneratorScene.Title" = "Генератор приватных ключей";
 
 /* PrivateKeyGenerator: key format */
 "PkGeneratorScene.KeyFormat" = "Формат: %@";
@@ -890,13 +875,13 @@
 "SecurityPage.Title" = "Безопасность";
 
 /* Security: turn off 'Stay Logged In' confirmation */
-"SecurityPage.DoNotStayLoggedIn" = "Выходить из аккаунта при закрытии приложения";
+"SecurityPage.DoNotStayLoggedIn" = "Не оставаться в системе";
 
-/* Security: Authorization reason for turning biometry off */
-"SecurityPage.DoNotUseBiometry" = "Отключить вход с биометрией";
+/* Config: Authorization reason for turning biometry off */
+"SecurityPage.DoNotUseBiometry" = "Не использовать биометрию для входа";
 
 /* Security: Generate QR with passphrase row */
-"SecurityPage.Row.GenerateQr" = "Создать QR-код с паролем";
+"SecurityPage.Row.GenerateQr" = "Создать QR-код с пассфразой";
 
 /* Security: Generate PrivateKey with passphrase row */
 "SecurityPage.Row.GeneratePk" = "Экспортировать приватные ключи";
@@ -905,16 +890,13 @@
 "SecurityPage.Row.Notifications" = "Уведомления";
 
 /* Security: Stay logged row */
-"SecurityPage.Row.StayLoggedIn" = "Оставаться в приложении";
+"SecurityPage.Row.StayLoggedIn" = "Оставаться в системе";
 
 /* Security: Security section */
 "SecurityPage.Section.Security" = "Безопасность";
 
-/* Config: scene title */
-"SettingsPage.Title" = "Настройки";
-
 /* Security: Authorization reason for turning biometry on */
-"SecurityPage.UseBiometry" = "Использовать биометрию для входа в систему";
+"SecurityPage.UseBiometry" = "Использовать биометрию";
 
 /* Shared alert 'Cancel' button. Used anywhere */
 "Shared.Cancel" = "Отмена";
@@ -926,10 +908,10 @@
 "Shared.CopyToPasteboard" = "Копировать";
 
 /* Shared alert 'Chat With' button. Used to chat with recipient */
-"Shared.ChatWith" = "Чат с ";
+"Shared.ChatWith" = "Написать ";
 
 /* Shared alert 'Send ADM To' button. Used to send ADM to recipient */
-"Shared.SendAdmTo" = "Отправить ADM для ";
+"Shared.SendAdmTo" = "Отправить ADM на ";
 
 /* Shared alert Done message. Used anywhere */
 "Shared.Done" = "Готово";
@@ -947,7 +929,7 @@
 "Shared.NoInternet.Body" = "Проверьте соединение и повторите попытку";
 
 /* Shared alert notification: body message for no internet connection. */
-"Shared.Transfer.NoInternet.Body" = "Похоже, у вас нет активного интернет-соединения. Пожалуйста, проверьте ваше подключение и повторите попытку";
+"Shared.Transfer.NoInternet.Body" = "Похоже, нет подключения к интернету. Проверьте соединение и повторите попытку";
 
 /* Shared alert 'Ok' button. Used anywhere */
 "Shared.Ok" = "OK";
@@ -986,7 +968,7 @@
 "Shared.Delete" = "Удалить";
 
 /* ShareQR scene: User had not authorized access to write images to photolibrary */
-"ShareQR.photolibraryNotAuthorized" = "Для сохранения QR-кодов необходимо разрешить доступ к Фото";
+"ShareQR.photolibraryNotAuthorized" = "Разрешите АДАМАНТу доступ к Фото, чтобы сохранять QR-коды";
 
 /* Main tab bar: Account page */
 "Tabs.Account" = "Аккаунт";
@@ -994,14 +976,11 @@
 /* Main tab bar: Chats page */
 "Tabs.Chats" = "Чаты";
 
-/* Main tab bar: Settings page */
-"Tabs.Settings" = "Настройки";
-
 /* TransactionList: scene title */
 "TransactionListScene.Title" = "Транзакции";
 
 /* TransactionList: To Chat button */
-"TransactionListScene.ToChat" = "К чату";
+"TransactionListScene.ToChat" = "В чат";
 
 /* TransactionList: Start Chat button */
 "TransactionListScene.StartChat" = "Начать чат";
@@ -1011,12 +990,6 @@
 
 /* TransactionList: 'No transactions yet' message. */
 "TransactionListScene.NoTransactionYet" = "Транзакций пока нет";
-
-/* TransactionList: 'Transactions not found' localize error message from API. */
-"No transactions found" = "Транзакции не найдены";
-
-/* Transaction status: updating in progress */
-"TransactionStatus.Updating" = "Обновление…";
 
 /* Transaction status: transaction is pending */
 "TransactionStatus.Pending" = "Ожидается";
@@ -1031,7 +1004,7 @@
 "TransactionStatus.Inconsistent" = "Несоответствие";
 
 /* Transaction status: inconsistent wrong timestamp */
-"TransactionStatus.Inconsistent.WrongTimestamp" = "Сообщение и транзакция имеют различное время. Это возможно, но лучше перепроверьте";
+"TransactionStatus.Inconsistent.WrongTimestamp" = "У сообщения и транзакции разное время. Это возможно, но лучше перепроверьте";
 
 /* Transaction status: inconsistent wrong unknown */
 "TransactionStatus.Inconsistent.Unknown" = "Не удалось проверить транзакцию. Что-то пошло не так";
@@ -1040,25 +1013,25 @@
 "TransactionStatus.Inconsistent.WrongTxHash" = "Неверный хэш транзакции. Остерегайтесь мошенников";
 
 /* Transaction status: inconsistent wrong amount */
-"TransactionStatus.Inconsistent.WrongAmount" = "Неверное количество. Остерегайтесь мошенников";
+"TransactionStatus.Inconsistent.WrongAmount" = "Неверная сумма. Остерегайтесь мошенников";
 
 /* Transaction status: inconsistent wrong mismatch */
-"TransactionStatus.Inconsistent.SenderCryptoAddressMismatch" = "%@-адрес отправителя не сходится. Остерегайтесь мошенников";
+"TransactionStatus.Inconsistent.SenderCryptoAddressMismatch" = "%@-адрес отправителя не совпадает. Остерегайтесь мошенников";
 
 /* Transaction status: inconsistent wrong mismatch */
-"TransactionStatus.Inconsistent.RecipientCryptoAddressMismatch" = "%@-адрес получателя не сходится. Остерегайтесь мошенников";
+"TransactionStatus.Inconsistent.RecipientCryptoAddressMismatch" = "%@-адрес получателя не совпадает. Остерегайтесь мошенников";
 
 /* Transaction status: inconsistent unable to retrieve */
-"TransactionStatus.Inconsistent.SenderCryptoAddressUnavailable" = "Нет %@-адреса отправителя";
+"TransactionStatus.Inconsistent.SenderCryptoAddressUnavailable" = "Не удалось получить %@-адрес отправителя";
 
 /* Transaction status: inconsistent unable to retrieve */
-"TransactionStatus.Inconsistent.RecipientCryptoAddressUnavailable" = "Нет %@-адреса получателя";
+"TransactionStatus.Inconsistent.RecipientCryptoAddressUnavailable" = "Не удалось получить %@-адрес получателя";
 
 /* Transaction status: inconsistent duplicate */
 "TransactionStatus.Inconsistent.Duplicate" = "Этот перевод уже встречался в чате ранее. Остерегайтесь мошенников";
 
 /* Transaction status: inconsistent reason title */
-"TransactionStatus.Inconsistent.Reason.Title" = "Противоречивая причина";
+"TransactionStatus.Inconsistent.Reason.Title" = "Причина несоответствия";
 
 /* Transaction status: inconsistent data title */
 "TransactionStatus.Inconsistent.RecordData.Title" = "Данные транзакции";
@@ -1067,13 +1040,13 @@
 "TransactionDetailsScene.Title" = "Подробности";
 
 /* Transaction details: amount row. */
-"TransactionDetailsScene.Row.Amount" = "Количество";
+"TransactionDetailsScene.Row.Amount" = "Сумма";
 
 /* Transaction details: Block id row. */
 "TransactionDetailsScene.Row.Block" = "Блок";
 
 /* Transaction details: Transaction delivery status. */
-"TransactionDetailsScene.Row.Status" = "Состояние";
+"TransactionDetailsScene.Row.Status" = "Статус транзакции";
 
 /* Transaction details: confirmations row. */
 "TransactionDetailsScene.Row.Confirmations" = "Подтверждения";
@@ -1082,10 +1055,7 @@
 "TransactionDetailsScene.Row.Date" = "Дата";
 
 /* Transaction details: 'Open transaction in explorer' row. */
-"TransactionDetailsScene.Row.Explorer" = "Открыть в Explorer";
-
-/* Transaction send: recipient minimum remaining balance requirement */
-"TransactionSend.Minimum.Balance" = "На кошельке получателя должно быть больше 0.05 LSK — Отправьте больше токенов";
+"TransactionDetailsScene.Row.Explorer" = "Открыть в обозревателе";
 
 /* Transaction details: fee row. */
 "TransactionDetailsScene.Row.Fee" = "Комиссия";
@@ -1094,13 +1064,13 @@
 "TransactionDetailsScene.Row.From" = "Отправитель";
 
 /* Transaction details: fiat value at the time */
-"TransactionDetailsScene.Row.HistoryFiat" = "Ценность при получении";
+"TransactionDetailsScene.Row.HistoryFiat" = "Стоимость на момент транзакции";
 
 /* Transaction details: fiat value at the time */
-"TransactionDetailsScene.Row.CurrentFiat" = "Текущая ценность";
+"TransactionDetailsScene.Row.CurrentFiat" = "Текущая стоимость";
 
 /* Transaction details: Id row. */
-"TransactionDetailsScene.Row.Id" = "Id";
+"TransactionDetailsScene.Row.Id" = "ID";
 
 /* Transaction details: recipient row. */
 "TransactionDetailsScene.Row.To" = "Получатель";
@@ -1120,11 +1090,14 @@
 /* Transaction details: 'Requesting Data' progress message. */
 "TransactionDetailsScene.RequestingData" = "Запрашиваем данные…";
 
-/* Transaction details: 'Your address' flag. */
-"TransactionDetailsScene.YourAddress" = "Вы";
-
 /* TransfersProvider: Transaction not found error. %@ for transaction's ID */
 "TransfersProvider.Error.TransactionNotFoundFormat" = "Транзакция с идентификатором %@ не найдена";
+
+/* Transfer: Minimal transaction amount is 0.00001 */
+"TransferScene.Error.MinAmount" = "Минимальная сумма перевода — 0.00001";
+
+/* Transfer: Have a pending coin tx */
+"TransferScene.Error.Pending.Tx" = "Похоже, у вас есть незавершенная транзакция %@. Подождите, пока блокчейн ее подтвердит, и попробуйте снова";
 
 /* Transfer: transfer amount placeholder */
 "TransferScene.Amount.Placeholder" = "для перевода";
@@ -1139,22 +1112,16 @@
 "TransferScene.Error.InvalidAddress" = "Введите корректный адрес";
 
 /* Transfer: Amount is hiegher that user's total money notification */
-"TransferScene.Error.notEnoughMoney" = "У вас нет такого количества токенов";
+"TransferScene.Error.notEnoughMoney" = "Недостаточно токенов";
 
 /* Transfer: Amount is zero, or even negative notification */
-"TransferScene.Error.TooLittleMoney" = "Вам следует отправить больше токенов";
+"TransferScene.Error.TooLittleMoney" = "Введите сумму больше";
 
 /* Transfer: Not enough fee for send a transaction */
-"TransferScene.Error.TooLittleFee" = "Недостаточно средств для комиссии";
+"TransferScene.Error.TooLittleFee" = "Недостаточно токенов для комиссии";
 
 /* Transfer: Fee is higher than usual */
-"TransferScene.Error.FeeIsTooHigh" = "Комисссия выше обычной";
-
-/* Transfer: Minimal transaction amount is 0.00001 */
-"TransferScene.Error.MinAmount" = "Минимальная сумма перевода 0.00001";
-
-/* Transfer: Have a pending coin tx */
-"TransferScene.Error.Pending.Tx" = "Похоже, что у вас есть незавершенная транзакция %@. Подождите, пока блокчейн ее обработает, и попробуйте снова.";
+"TransferScene.Error.FeeIsTooHigh" = "Внимание: комиссия выше обычной";
 
 /* Transfer: Alert title: Account not found or not initiated. Alert user that he still can send money, but need to double ckeck address */
 "TransferScene.unsafeTransferAlert.title" = "Не удалось проверить адрес %@";
@@ -1169,10 +1136,10 @@
 "TransferScene.Recipient.Placeholder" = "получателя";
 
 /* Transfer: amount of adamant to transfer. */
-"TransferScene.Row.Amount" = "Количество";
+"TransferScene.Row.Amount" = "Сумма";
 
 /* Transfer: fiat value of crypto-amout */
-"TransferScene.Row.Fiat" = "Ценность";
+"TransferScene.Row.Fiat" = "Стоимость";
 
 /* Transfer: logged user balance. */
 "TransferScene.Row.Balance" = "Баланс";
@@ -1186,9 +1153,6 @@
 /* Transfer: recipient name */
 "TransferScene.Row.RecipientName" = "Имя";
 
-/* Transfer: Send button */
-"TransferScene.Row.Send" = "Отправить";
-
 /* Transfer: total amount of transaction: money to transfer adding fee */
 "TransferScene.Row.Total" = "Итого";
 
@@ -1199,7 +1163,7 @@
 "TransferScene.Row.Comments" = "Комментарии";
 
 /* Transfer: Blockchain comment for transfer in chat */
-"TransferScene.Row.Blockchain.Comments" = "Публичное сообщение в %@ блокчейне";
+"TransferScene.Row.Blockchain.Comments" = "Публичное сообщение в блокчейне %@";
 
 /* Transfer: transfer increase fee */
 "TransferScene.Row.IncreaseFee" = "Увеличить комиссию";
@@ -1208,7 +1172,7 @@
 "TransferScene.Section.TransferInfo" = "Перевод";
 
 /* Transfer: 'Your wallet' section */
-"TransferScene.Section.YourWallet" = "Ваш кошелёк";
+"TransferScene.Section.YourWallet" = "Ваш кошелек";
 
 /* Transfer: 'Recipient info' section */
 "TransferScene.Section.Recipient" = "Получатель";
@@ -1223,16 +1187,19 @@
 "TransferScene.CantUndo" = "Вы не сможете отменить это действие";
 
 /* Tranfser: Confirm using maximum available for transfer tokens as amount to transfer. */
-"TransferScene.UseMaxToTransfer" = "Использовать все доступные токены как количество для перевода?";
+"TransferScene.UseMaxToTransfer" = "Перевести все доступные токены?";
 
 /* Tranfser: Dust error. */
-"TransferScene.Dust.Error" = "Мелочь — Отправьте больше токенов";
+"TransferScene.Dust.Error" = "Слишком маленькая сумма. Отправьте больше токенов";
 
 /* Transfer: Confirm transfer %1$@ tokens to %2$@ message. Note two variables: at runtime %1$@ will be amount (with ADM suffix), and %2$@ will be recipient address. You can use address before amount with this so called 'position tokens'. */
 "TransferScene.SendConfirmFormat" = "Отправить %1$@ получателю %2$@?";
 
 /* Transfer: Processing message */
 "TransferScene.SendingFundsProgress" = "Отправляем токены…";
+
+/* Transfer: Title text when it is no available messaging (ADM) nodes */
+"TransferScene.NoActiveMessagingNodes" = "Нет доступных нод ADM, чтобы отправить сообщение. Посмотрите список узлов";
 
 /* Transfer: Tokens transfered successfully message */
 "TransferScene.TransferSuccessMessage" = "Готово!";
@@ -1241,7 +1208,7 @@
 "WalletServices.SharedErrors.notEnoughMoney" = "Недостаточно средств";
 
 /* Wallet Services: Shared error, user has not yet initiated a specific wallet. */
-"WalletServices.SharedErrors.WalletNotInitiated" = "Кошелек получателя еще не инициирован";
+"WalletServices.SharedErrors.WalletNotInitiated" = "У получателя нет публичного %@-кошелька";
 
 /* Wallet Services: Shared error, invalid amount format. %@ for amount */
 "WalletServices.SharedErrors.InvalidAmountFormat" = "Неверное количество для отправки: %@";
@@ -1253,16 +1220,13 @@
 "WalletServices.SharedErrors.BtcTaproot" = "АДАМАНТ не поддерживает адреса биткоина типа Taproot";
 
 /* Wallet Services: Wait until other transactions approved */
-"WalletServices.SharedErrors.walletFrezzed" = "Подождите, пока не будут одобрены другие транзакции";
+"WalletServices.SharedErrors.walletFrezzed" = "Подождите, пока подтвердятся другие транзакции";
 
 /* Wallet Services: Transaction unavailable */
 "WalletServices.SharedErrors.transactionUnavailable" = "Транзакция недоступна";
 
 /* Wallet Services: Cannot verify transaction */
-"WalletServices.SharedErrors.inconsistentTransaction" = "Невозможно подтвердить транзакцию";
-
-/* Welcome: Skip button */
-"WelcomeScene.Skip" = "пропустить";
+"WalletServices.SharedErrors.inconsistentTransaction" = "Не удалось проверить транзакцию";
 
 /* Welcome: Slide 1 Description */
 "WelcomeScene.Description.Slide1" = "Добро пожаловать в АДАМАНТ, настоящий мессенджер на **блокчейне**.";
@@ -1279,13 +1243,13 @@
 /* Welcome: Slide 5 Description */
 "WelcomeScene.Description.Slide5" = "Исходный код проекта [полностью открыт](https://github.com/Adamant-im/). Приложение в разработке, и новые функции добавляются постоянно.\n\nЕсли вы разработчик — приглашаем вас принять участие.";
 
-/* Welcome: Last slide Begin button */
+/* WelcomeScene.Description.BeginButton */
 "WelcomeScene.Description.BeginButton" = "Начать безопасное общение";
 
 /* Welcome: Next screen button */
 "WelcomeScene.Description.ContinueButton" = "Далее";
 
-/* Welcome: Skip button" */
+/* Welcome: Skip button */
 "WelcomeScene.Description.SkipButton" = "Пропустить";
 
 /* Welcome: Description accept */
@@ -1293,8 +1257,11 @@
 
 /* EULA */
 "EULA.Title" = "Условия использования";
+
 "EULA.Accept" = "Принять";
+
 "EULA.Decline" = "Отказаться";
+
 "EULA.Text" = "ADAMANT Messenger основан на децентрализованных технологиях и блокчейне, вследствие чего:\n\n✓ ADAMANT Messenger не допускает незаконный контент или оскорбляющих пользователей\n✓ ADAMANT Messenger изначально сосредоточен на безопасности обмена сообщениями и конфиденциальности своих пользователей.\n✓ Исходный код ADAMANT Messenger всегда в полном объеме доступен под лицензией GPL-3.0. Исходный код доступен в GitHub: github.com/adamant-im\n✓ Использование ADAMANT Messenger предполагается без гарантии, по модели «как есть».\n✓ Разработчики лишь вносят вклад в развитие ADAMANT Messenger.\n✓ Разработчики не имеют возможности контролировать действия пользователей ADAMANT Messenger.\n✓ Разработчики не имеют никаких привилегий в использовании ADAMANT Messenger.\n✓ Разработчики не имеют возможности ограничивать, отключать или блокировать какие-либо учетные записи в ADAMANT Messenger.\n✓ Разработчики не имеют возможности получить ключи шифрования или читать сообщения, или другую информацию пользователей ADAMANT Messenger.\n✓ Разработчики не имеют возможности восстановить доступ к любой учетной записи пользователя в случае ее утери. Только сами пользователи несут ответственность за безопасность и защиту данных своих учетных записей.\n✓ Разработчики не несут ответственности за контент, вносимый пользователем, его сообщения, данные мультимедиа, а также за цели и намерения пользователей при использовании ADAMANT Messenger.\n✓ Разработчики не имеют возможности хранить информацию, передаваемую между пользователями (сообщения, мультимедиа) и не несут ответственности за ее хранение в блокчейне.\n✓ Разработчики не несут ответственности за какие-либо ценные активы (включая, но не ограничиваясь криптовалютами), связанные с или отправленные посредством ADAMANT Messenger, и не имеют возможности доступа к ним.\n✓ ADAMANT Messenger сохраняет метаданные, как факты отправки сообщений, записи о которых доступны публично в блокчейне.\n✓ Разработчики не сотрудничают ни с третьими сторонами, ни с внешними сервисами и компаниями с точки зрения предоставления данных об использовании ADAMANT Messenger.\n✓ Инфраструктура ADAMANT Messenger (узлы блокчейна) принадлежит пользователям и управляется пользователями.\n✓ Разработчики не имеют возможности деактивировать, остановить или приостановить работу ADAMANT Messenger. Разработчики не предоставляют никаких гарантий на безошибочную работу и запуск ADAMANT Messenger и не несут ответственность за стабильную работу ADAMANT Messenger.\n✓ Разработчики не несут ответственности за возможные риски, издержки и проблемы, связанные с ADAMANT Messenger.\n✓ Пользователи ADAMANT Messenger впредь берут на себя всю ответственность за его использование, включая, но не ограничиваясь перечисленным: легитимность блокчейна и других технологий, применяемых в ADAMANT Messenger, использование анонимных сервисов обмена сообщениями, и другие законы, связанные с использованием подобных сервисов.\n\nИспользуя ADAMANT Messenger, вы принимаете настоящие Условия использования и согласны с ними в дальнейшем.";
 
 /* Reply: Short unknown message error */
@@ -1304,10 +1271,10 @@
 "Reply.LongUnknownMessageError" = "Мы не нашли это сообщение";
 
 /* Reply: Failed message reply error */
-"Reply.failedMessageError" = "Вы не можете ответить на ошибочное сообщение";
+"Reply.failedMessageError" = "Нельзя ответить на неотправленное сообщение";
 
 /* Pending message reply error */
-"Reply.pendingMessageError" = "Вы не можете ответить на ожидающее сообщение. Дождитесь подтверждения (оценка 1-2 секунды)";
+"Reply.pendingMessageError" = "Нельзя ответить на неподтвержденное сообщение. Дождитесь подтверждения (1–2 секунды)";
 
 /* Include partner name */
 "PartnerQR.includePartnerName" = "Добавить имя контакта";
@@ -1316,12 +1283,13 @@
 "PartnerQR.includePartnerURL" = "Добавить ссылку на веб-приложение";
 
 /* Transaction: Unknown token */
-"Transaction.UnknownTokenTitle" = "Unknown";
+"Transaction.UnknownTokenTitle" = "Неизвестно";
+
 /* FileManager error 'Can't download file' */
-"FileManagerError.CantDownloadFile" = "Не удалось загрузить файл";
+"FileManagerError.CantDownloadFile" = "Не удалось скачать файл";
 
 /* FileManager error 'Can't upload file' */
-"FileManagerError.CantUploadFile" = "Не удалось загрузить файл на сервер";
+"FileManagerError.CantUploadFile" = "Не удалось отправить файл";
 
 /* FileManager error 'Can't encrypt file' */
 "FileManagerError.CantEncryptFile" = "Не удалось зашифровать файл";
@@ -1329,20 +1297,42 @@
 /* FileManager error 'Can't decrypt file' */
 "FileManagerError.CantDecryptFile" = "Не удалось расшифровать файл";
 
+/* FileManager error 'Unable to download corrupted file' */
+"FileManagerError.FilesUnaccessible" = "Файлы недоступны";
+
 /* File validation error 'Too many files' */
-"FileValidationError.TooManyFiles" = "Превышено максимально допустимое количество файлов (%lld)";
+"FileValidationError.TooManyFiles" = "Слишком много файлов. Можно не больше %lld";
 
 /* File validation error 'File size exceeds limit' */
-"FileValidationError.FileSizeExceedsLimit" = "Превышен размер файла. Отправляйте файлы до  %lld МБ";
+"FileValidationError.FileSizeExceedsLimit" = "Отправляйте файлы размером до %lld МБ";
 
 /* File validation error 'File not found' */
 "FileValidationError.FileNotFound" = "Файл не найден";
 
 /* File picker error 'Cant select file' */
-"FileValidationError.CantSelectFile" = "Невозможно выбрать файл: %@";
+"FileValidationError.CantSelectFile" = "Не удалось выбрать файл: %@";
 
 /* Chat drop view title */
 "Chat.Drop.Title" = "Перетащите файлы сюда";
 
 /* Chat unknown */
 "Chat.unknown.title" = "Неизвестный";
+
+/* No active nodes */
+"Chat.Alert.Title.NoActiveNodes" = "Нет активных узлов ADM";
+
+"Chat.Alert.NoActiveNodes" = "Не удается получить новые сообщения: нет активных узлов блокчейна ADM. Вы отключили некоторые из них, поэтому проверьте список узлов";
+
+/* Timestamp in the future */
+"Chat.Alert.Title.TimestampIsInTheFuture" = "Проверьте время на устройстве";
+
+"Chat.Alert.TimestampIsInTheFuture" = "Узел сети отклонил сообщение, потому что часы на вашем устройстве спешат. Проверьте время на устройстве или отправьте сообщение снова";
+
+"Chat.Alert.TimeSettings" = "Настройки времени";
+
+/* Review Nodes List */
+"Chat.Alert.ReviewNodesList" = "К списку узлов ADM";
+
+"Chat.Timestamp.InFuture.Error" = "Узел сети отклонил сообщение, потому что часы на вашем устройстве спешат.\nПроверьте время на устройстве или отправьте сообщение снова";
+
+"LearnMore" = "Узнать больше";

@@ -1,5 +1,5 @@
 /* Notifications: Something went wrong while registering remote notifications. %@ for description */
-"NotificationsService.Error.RegistrationRemotesFormat" = "Registrierung in ANS fehlgeschlagen. Bitte erneut versuchen. Ursache %@";
+"NotificationsService.Error.RegistrationRemotesFormat" = "Registrierung in ANS fehlgeschlagen. Bitte versuchen Sie es später erneut. Ursache: %@";
 
 /* Notifications: New message notification title */
 "NotificationsService.NewMessage.Title" = "Neue Nachricht";
@@ -8,19 +8,19 @@
 "NotificationsService.NewMessage.BodySingle" = "Sie haben eine neue Nachricht";
 
 /* Notifications: New transfer transaction title */
-"NotificationsService.NewTransfer.Title" = "Neue Transaktion";
+"NotificationsService.NewTransfer.Title" = "Neue Überweisung";
 
 /* Notifications: New single transfer transaction body */
-"NotificationsService.NewTransfer.BodySingle" = "Sie haben eine neue Transaktion";
+"NotificationsService.NewTransfer.BodySingle" = "Sie haben eine neue Überweisung";
 
 /* Notifications: User has disabled notifications. Head him into settings */
-"NotificationsService.NotificationsDisabled" = "Benachrichtigungen deaktiviert. Sie können Benachrichtigungen in den Einstellungen aktivieren";
+"NotificationsService.NotificationsDisabled" = "Benachrichtigungen sind deaktiviert. Sie können sie in den Einstellungen aktivieren";
 
 /* Notifications: Not stayed logged in */
-"NotificationsService.NotStayedLoggedIn" = "Can't turn on notifications without staying logged in";
+"NotificationsService.NotStayedLoggedIn" = "Um Benachrichtigungen zu aktivieren, schalten Sie zuerst „Angemeldet bleiben“ ein";
 
 /* Notifications: Reacted */
-"NotificationsService.Reacted" = "Reagiert";
+"NotificationsService.Reacted" = "Reaktion";
 
 /* Notifications: Modified Reaction */
-"NotificationsService.ModifiedReaction" = "Habe die Reaktion verändert";
+"NotificationsService.ModifiedReaction" = "Reaktion geändert";

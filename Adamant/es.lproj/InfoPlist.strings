@@ -1,0 +1,17 @@
+/* Bundle display name */
+"CFBundleDisplayName" = "ADAMANT";
+
+/* Bundle name */
+"CFBundleName" = "ADAMANT Messenger";
+
+/* Privacy - Camera Usage Description */
+"NSCameraUsageDescription" = "La cámara se necesita para escanear códigos QR de direcciones y frases de contraseña";
+
+/* Privacy - Face ID Usage Description */
+"NSFaceIDUsageDescription" = "Inicie sesión en su cuenta de ADAMANT con Face ID";
+
+/* Privacy - Photo Library Additions Usage Description */
+"NSPhotoLibraryAddUsageDescription" = "Guardar códigos QR con frases de contraseña y direcciones";
+
+/* Privacy - Photo Library Usage Description */
+"NSPhotoLibraryUsageDescription" = "Leer códigos QR con frases de contraseña y direcciones";

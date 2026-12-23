@@ -6,50 +6,47 @@
 //  Copyright © 2018 Adamant. All rights reserved.
 //
 
-import UIKit
 import CommonKit
+import UIKit
 
 extension UITextField {
 
-    private final class UITextField_AssociatedKeys: @unchecked Sendable {
-        var clearButtonTint = "uitextfield_clearButtonTint"
-        var originalImage = "uitextfield_originalImage"
-        
-        private init() {}
-        
-        static let shared: UITextField_AssociatedKeys = .init()
+    /// Only addresses of these variables are used
+    private enum AssociatedKeys {
+        nonisolated(unsafe) static var clearButtonTint: UInt8 = 0
+        nonisolated(unsafe) static var originalImage: UInt8 = 0
     }
-    
+
     private var originalImage: UIImage? {
         get {
-            if let cl = objc_getAssociatedObject(self, &UITextField_AssociatedKeys.shared.originalImage) as? Wrapper<UIImage> {
+            if let cl = objc_getAssociatedObject(self, &AssociatedKeys.originalImage) as? Wrapper<UIImage> {
                 return cl.underlying
             }
             return nil
         }
         set {
-            objc_setAssociatedObject(self, &UITextField_AssociatedKeys.shared.originalImage, Wrapper<UIImage>(newValue), .OBJC_ASSOCIATION_RETAIN)
+            objc_setAssociatedObject(self, &AssociatedKeys.originalImage, Wrapper<UIImage>(newValue), .OBJC_ASSOCIATION_RETAIN)
         }
     }
-    
+
     var clearButtonTint: UIColor? {
         get {
-            if let cl = objc_getAssociatedObject(self, &UITextField_AssociatedKeys.shared.clearButtonTint) as? Wrapper<UIColor> {
+            if let cl = objc_getAssociatedObject(self, &AssociatedKeys.clearButtonTint) as? Wrapper<UIColor> {
                 return cl.underlying
             }
             return nil
         }
         set {
             UITextField.runOnce
-            objc_setAssociatedObject(self, &UITextField_AssociatedKeys.shared.clearButtonTint, Wrapper<UIColor>(newValue), .OBJC_ASSOCIATION_RETAIN)
+            objc_setAssociatedObject(self, &AssociatedKeys.clearButtonTint, Wrapper<UIColor>(newValue), .OBJC_ASSOCIATION_RETAIN)
             applyClearButtonTint()
         }
     }
-    
+
     private static let runOnce: Void = {
         Swizzle.for(UITextField.self, selector: #selector(UITextField.layoutSubviews), with: #selector(UITextField.uitextfield_layoutSubviews))
     }()
-    
+
     private func applyClearButtonTint() {
         if let button = UIView.find(of: UIButton.self, in: self), let color = clearButtonTint {
             if originalImage == nil {
@@ -58,12 +55,12 @@ extension UITextField {
             button.setImage(originalImage?.tinted(with: color), for: .normal)
         }
     }
-    
+
     @objc func uitextfield_layoutSubviews() {
         uitextfield_layoutSubviews()
         applyClearButtonTint()
     }
-    
+
     func setPopupKeyboardType(_ type: UIKeyboardType) {
         guard !isMacOS else { return }
         keyboardType = type
@@ -72,14 +69,14 @@ extension UITextField {
 
 class Wrapper<T> {
     var underlying: T?
-    
+
     init(_ underlying: T?) {
         self.underlying = underlying
     }
 }
 
 extension UIView {
-    
+
     static func find<T>(of type: T.Type, in view: UIView, includeSubviews: Bool = true) -> T? where T: UIView {
         if view.isKind(of: T.self) {
             return view as? T
@@ -93,80 +90,102 @@ extension UIView {
         }
         return nil
     }
-    
+
 }
 
 extension UIImage {
-    
+
     func tinted(with color: UIColor) -> UIImage? {
         UIGraphicsBeginImageContextWithOptions(self.size, false, self.scale)
         color.set()
         self.withRenderingMode(.alwaysTemplate).draw(in: CGRect(origin: CGPoint(x: 0, y: 0), size: self.size))
-        
+
         let result = UIGraphicsGetImageFromCurrentImageContext()
         UIGraphicsEndImageContext()
-        
+
         return result
     }
-    
+
 }
 
 class Swizzle {
-    
+
     class func `for`(_ className: AnyClass, selector originalSelector: Selector, with newSelector: Selector) {
         if let method: Method = class_getInstanceMethod(className, originalSelector),
-            let swizzledMethod: Method = class_getInstanceMethod(className, newSelector) {
-            if (class_addMethod(className, originalSelector, method_getImplementation(swizzledMethod), method_getTypeEncoding(swizzledMethod))) {
+            let swizzledMethod: Method = class_getInstanceMethod(className, newSelector)
+        {
+            if class_addMethod(className, originalSelector, method_getImplementation(swizzledMethod), method_getTypeEncoding(swizzledMethod)) {
                 class_replaceMethod(className, newSelector, method_getImplementation(method), method_getTypeEncoding(method))
             } else {
                 method_exchangeImplementations(method, swizzledMethod)
             }
         }
     }
-    
+
 }
 
 // MARK: Set line break
 extension UITextField {
     func setLineBreakMode() {
-        guard let oldStyle = self.defaultTextAttributes[
-            .paragraphStyle,
-            default: NSParagraphStyle()
-        ] as? NSParagraphStyle,
-              let style = oldStyle.mutableCopy() as? NSMutableParagraphStyle
+        guard
+            let oldStyle = self.defaultTextAttributes[
+                .paragraphStyle,
+                default: NSParagraphStyle()
+            ] as? NSParagraphStyle,
+            let style = oldStyle.mutableCopy() as? NSMutableParagraphStyle
         else {
             return
         }
-        
+
         style.lineBreakMode = .byTruncatingMiddle
         self.defaultTextAttributes[.paragraphStyle] = style
     }
 }
 
 extension UITextField {
-    func enablePasswordToggle() {
+
+    // MARK: - Password toggle button
+
+    static var buttonContainerHeight: CGFloat { 28 }
+
+    static func makeImageButton() -> UIButton {
+        var configuration = UIButton.Configuration.plain()
+        configuration.contentInsets = .init(top: 3, leading: 3, bottom: 3, trailing: 3)
+
+        // Buttons of the system type paint the images over with the tint color
         let button = UIButton(type: .custom)
-        updatePasswordToggleImage(button)
-        button.addTarget(self, action: #selector(togglePasswordView(_:)), for: .touchUpInside)
-        
-        let contanerView = UIView()
-        contanerView.addSubview(button)
+        button.configuration = configuration
+        return button
+    }
+
+    func enablePasswordToggle() {
+        let button = makePasswordButton()
+
+        let containerView = UIView()
+        containerView.addSubview(button)
         button.snp.makeConstraints { make in
-            make.directionalEdges.equalToSuperview().inset(3)
+            make.directionalEdges.equalToSuperview()
         }
-        contanerView.snp.makeConstraints { make in
-            make.size.equalTo(28)
+        containerView.snp.makeConstraints { make in
+            make.size.equalTo(UITextField.buttonContainerHeight)
         }
-        
-        rightView = contanerView
+
+        rightView = containerView
         rightViewMode = .always
     }
-    
+
+    func makePasswordButton() -> UIButton {
+        let button = UITextField.makeImageButton()
+        updatePasswordToggleImage(button)
+        button.addTarget(self, action: #selector(togglePasswordView(_:)), for: .touchUpInside)
+        return button
+    }
+
     private func updatePasswordToggleImage(_ button: UIButton) {
         let imageName = isSecureTextEntry ? "eye_close" : "eye_open"
         button.setImage(.asset(named: imageName), for: .normal)
     }
-    
+
     @objc private func togglePasswordView(_ sender: UIButton) {
         isSecureTextEntry.toggle()
         updatePasswordToggleImage(sender)

@@ -6,9 +6,9 @@
 //  Copyright © 2022 Adamant. All rights reserved.
 //
 
+import CommonKit
 import SnapKit
 import UIKit
-import CommonKit
 
 final class VisibleWalletsCheckmarkRowView: UIView {
     private let checkmarkView = CheckmarkView()
@@ -17,9 +17,9 @@ final class VisibleWalletsCheckmarkRowView: UIView {
     private let captionLabel = makeCaptionLabel()
     private let logoImageView = UIImageView()
     private let balanceLabel = makeAdditionalLabel()
-    
+
     private let awaitingValueString = "⏱"
-    
+
     private lazy var horizontalStack: UIStackView = {
         let stack = UIStackView(arrangedSubviews: [captionLabel, subtitleLabel])
         stack.axis = .horizontal
@@ -29,21 +29,30 @@ final class VisibleWalletsCheckmarkRowView: UIView {
         return stack
     }()
     
+    private lazy var verticalTitlesStack: UIStackView = {
+        let stack = UIStackView(arrangedSubviews: [titleLabel, horizontalStack])
+        stack.axis = .vertical
+        stack.alignment = .leading
+        stack.distribution = .fillProportionally
+        stack.spacing = 0
+        return stack
+    }()
+    
     var title: String? {
         get { titleLabel.text }
         set { titleLabel.text = newValue }
     }
-    
+
     var subtitle: String? {
         get { subtitleLabel.text }
         set { subtitleLabel.text = newValue }
     }
-    
+
     var caption: String? {
         get { captionLabel.text }
         set { captionLabel.text = newValue }
     }
-    
+
     var balance: Decimal? {
         didSet {
             if let balance = balance {
@@ -59,26 +68,26 @@ final class VisibleWalletsCheckmarkRowView: UIView {
             }
         }
     }
-    
+
     var onCheckmarkTap: (() -> Void)? {
         get { checkmarkView.onCheckmarkTap }
         set { checkmarkView.onCheckmarkTap = newValue }
     }
-    
+
     var checkmarkImage: UIImage? {
         get { checkmarkView.image }
         set { checkmarkView.image = newValue }
     }
-    
+
     var logoImage: UIImage? {
         get { logoImageView.image }
         set { logoImageView.image = newValue }
     }
-    
+
     var isChecked: Bool {
         checkmarkView.isChecked
     }
-    
+
     var checkmarkImageBorderColor: UIColor? {
         get {
             guard let imageBorderColor = checkmarkView.imageBorderColor else { return nil }
@@ -86,32 +95,32 @@ final class VisibleWalletsCheckmarkRowView: UIView {
         }
         set { checkmarkView.imageBorderColor = newValue?.cgColor }
     }
-    
+
     var checkmarkImageTintColor: UIColor? {
         get { checkmarkView.imageTintColor }
         set { checkmarkView.imageTintColor = newValue }
     }
-    
+
     init() {
         super.init(frame: .zero)
         setupView()
     }
-    
+
     required init?(coder: NSCoder) {
         super.init(coder: coder)
         setupView()
     }
-    
+
     func setIsChecked(_ isChecked: Bool, animated: Bool) {
         checkmarkView.setIsChecked(isChecked, animated: animated)
     }
-    
+
     private func setupView() {
         addSubview(logoImageView)
         logoImageView.snp.makeConstraints {
             $0.size.equalTo(25)
             $0.centerY.equalToSuperview()
-            $0.leading.equalToSuperview().inset(8)
+            $0.leading.equalToSuperview().inset(20)
         }
         
         addSubview(checkmarkView)
@@ -120,16 +129,10 @@ final class VisibleWalletsCheckmarkRowView: UIView {
             $0.top.trailing.bottom.equalToSuperview().inset(2)
         }
         
-        addSubview(titleLabel)
-        titleLabel.snp.makeConstraints {
-            $0.top.equalTo(checkmarkView)
-            $0.leading.equalTo(logoImageView.snp.trailing).offset(8)
-        }
-        
-        addSubview(horizontalStack)
-        horizontalStack.snp.makeConstraints {
-            $0.top.equalTo(titleLabel.snp.bottom).offset(2)
-            $0.leading.equalTo(titleLabel)
+        addSubview(verticalTitlesStack)
+        verticalTitlesStack.snp.makeConstraints {
+            $0.centerY.equalTo(logoImageView.snp.centerY)
+            $0.leading.equalTo(logoImageView.snp.trailing).offset(16)
         }
         
         addSubview(balanceLabel)
@@ -146,6 +149,7 @@ final class VisibleWalletsCheckmarkRowView: UIView {
 private func makeTitleLabel() -> UILabel {
     let label = UILabel()
     label.font = .systemFont(ofSize: 15, weight: .regular)
+    label.accessibilityIdentifier = "VisibleWalletsCheckmarkRowView.titleLabel"
     return label
 }
 
@@ -154,6 +158,7 @@ private func makeSubtitleLabel() -> UILabel {
     let label = UILabel()
     label.font = .preferredFont(forTextStyle: .caption1)
     label.contentMode = .left
+    label.accessibilityIdentifier = "VisibleWalletsCheckmarkRowView.subtitleLabel"
     return label
 }
 
@@ -163,6 +168,7 @@ private func makeCaptionLabel() -> UILabel {
     label.font = .systemFont(ofSize: 12, weight: .regular)
     label.contentMode = .left
     label.textColor = .lightGray
+    label.accessibilityIdentifier = "VisibleWalletsCheckmarkRowView.captionLabel"
     return label
 }
 
@@ -170,5 +176,6 @@ private func makeCaptionLabel() -> UILabel {
 private func makeAdditionalLabel() -> UILabel {
     let label = UILabel()
     label.font = .systemFont(ofSize: 15, weight: .regular)
+    label.accessibilityIdentifier = "VisibleWalletsCheckmarkRowView.additionalLabel"
     return label
 }

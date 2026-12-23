@@ -1,0 +1,87 @@
+{
+  "name": "Dash",
+  "website": "https://dash.org",
+  "description": "Dash (DASH) is digital cash designed to offer financial freedom to everyone. Payments are instant, easy and secure, with near-zero fees.",
+  "explorer": "https://dashblockexplorer.com",
+  "explorerTx": "https://dashblockexplorer.com/tx/${ID}",
+  "explorerAddress": "https://dashblockexplorer.com/address/${ID}",
+  "regexAddress": "^[7X][1-9A-HJ-NP-Za-km-z]{33,}$",
+  "research": "https://research.binance.com/en/projects/dash",
+  "symbol": "DASH",
+  "type": "coin",
+  "decimals": 8,
+  "minBalance": 0.0001,
+  "cryptoTransferDecimals": 8,
+  "minTransferAmount": 0.00002,
+  "fixedFee": 0.0001,
+  "qqPrefix": "dash",
+  "status": "active",
+  "createCoin": true,
+  "defaultVisibility": true,
+  "defaultOrdinalLevel": 70,
+  "consensus": "PoW",
+  "blockTimeAvg": 160000,
+  "balanceCheckInterval": 25000,
+  "balanceValidInterval": 300000,
+  "txFetchInfo": {
+    "newPendingInterval": 5000,
+    "oldPendingInterval": 3000,
+    "registeredInterval": 30000,
+    "newPendingAttempts": 20,
+    "oldPendingAttempts": 4
+  },
+  "txConsistencyMaxTime": 800000,
+  "nodes": {
+    "displayName": "dash-node",
+    "list": [
+      {
+        "url": "https://dashnode1.adamant.im",
+        "alt_ip": "http://195.201.242.108:44101"
+      },
+      {
+        "url": "https://dashnode1.bbry.org",
+        "alt_ip": "http://147.93.131.80:45272"
+      }
+    ],
+    "healthCheck": {
+      "normalUpdateInterval": 210000,
+      "crucialUpdateInterval": 30000,
+      "onScreenUpdateInterval": 10000,
+      "threshold": 3
+    }
+  },
+  "links": [
+    {
+      "name": "github",
+      "url": "https://github.com/dashpay/dash"
+    },
+    {
+      "name": "twitter",
+      "url": "https://twitter.com/Dashpay"
+    },
+    {
+      "name": "reddit",
+      "url": "https://reddit.com/r/dashpay"
+    },
+    {
+      "name": "whitepaper",
+      "url": "https://github.com/dashpay/dash/wiki/Whitepaper"
+    }
+  ],
+  "tor": {
+    "nodes": {
+      "displayName": "dash-node",
+      "list": [
+        {
+          "url": "http://ldod53womnlwjmd4noq5yuq26xx3mmbrr4uogkfymuakhofjcuqeygad.onion"
+        }
+      ],
+      "healthCheck": {
+        "normalUpdateInterval": 210000,
+        "crucialUpdateInterval": 30000,
+        "onScreenUpdateInterval": 10000,
+        "threshold": 3
+      }
+    }
+  }
+}

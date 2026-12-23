@@ -6,54 +6,63 @@
 //  Copyright © 2018 Adamant. All rights reserved.
 //
 
-import UIKit
-import EFQRCode
 import CommonKit
+import CoreImage.CIFilterBuiltins
+import UIKit
 
 enum QRToolGenerateResult {
     case success(UIImage)
     case failure(error: Error)
 }
 
-enum QRToolDecodeResult {
-    case success(String)
-    case none
-    case failure(error: Error)
-}
+enum AdamantQRTools {
+    private static let size: CGFloat = 600
 
-final class AdamantQRTools {
-    static func generateQrFrom(string: String, withLogo: Bool = false ) -> QRToolGenerateResult {
-        let generator = EFQRCodeGenerator(
-            content: string,
-            size: EFIntSize(width: 600, height: 600)
-        )
-        generator.withColors(backgroundColor: UIColor.white.cgColor, foregroundColor: UIColor.black.cgColor)
-        if withLogo {
+    static func generateQrFrom(string: String, withLogo: Bool = false) -> QRToolGenerateResult {
+        let filter = CIFilter.qrCodeGenerator()
+        filter.message = Data(string.utf8)
+        // The highest level: the logo covers a part of the code
+        filter.correctionLevel = "H"
+
+        guard
+            let output = filter.outputImage,
+            let code = CIContext().createCGImage(output, from: output.extent)
+        else {
+            // The content can be a passphrase, it must not get into the error
+            return .failure(error: AdamantError(message: "Failed to generate QR"))
+        }
+
+        let rect = CGRect(origin: .zero, size: .init(squareSize: size))
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        format.opaque = true
+
+        let image = UIGraphicsImageRenderer(size: rect.size, format: format).image { context in
+            context.cgContext.interpolationQuality = .none
+            UIImage(cgImage: code).draw(in: rect)
+
+            guard withLogo else { return }
             let hasAdm = string.contains("\(AdmWalletService.qqPrefix):") || string.contains("msg.adamant.im")
-            let logoSize = hasAdm ? EFIntSize(width: 156, height: 156) : EFIntSize(width: 138, height: 138)
-            generator.withIcon(UIImage.asset(named: "logo")?.cgImage, size: logoSize)
+            let logoSize: CGFloat = hasAdm ? 156 : 138
+            context.cgContext.interpolationQuality = .high
+            UIImage.asset(named: "logo")?.draw(
+                in: rect.insetBy(dx: (size - logoSize) / 2, dy: (size - logoSize) / 2)
+            )
         }
-        
-        if let qr = generator.generate() {
-            let image = UIImage(cgImage: qr)
-            return .success(image)
-        }
-        
-        return .failure(error: AdamantError(message: "Failed to generate QR from: \(string)"))
+
+        return .success(image)
     }
-    
-    static func readQR(_ qr: UIImage) -> QRToolDecodeResult {
-        guard let image = qr.cgImage else {
-            print("Failed to get image?")
-            return .none
-        }
-        
-        if let result = EFQRCode.recognize(image).first {
-            return .success(result)
-        }
-        
-        return .none
+
+    /// - Returns: contents of all QR codes in the image
+    static func recognize(_ image: CGImage) -> [String] {
+        let detector = CIDetector(
+            ofType: CIDetectorTypeQRCode,
+            context: nil,
+            options: [CIDetectorAccuracy: CIDetectorAccuracyHigh]
+        )
+
+        return detector?
+            .features(in: CIImage(cgImage: image))
+            .compactMap { ($0 as? CIQRCodeFeature)?.messageString } ?? []
     }
-    
-    private init() {}
 }

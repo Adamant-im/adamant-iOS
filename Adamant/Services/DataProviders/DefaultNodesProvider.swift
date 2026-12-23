@@ -10,23 +10,21 @@ import CommonKit
 
 struct DefaultNodesProvider: Sendable {
     func get(_ groups: Set<NodeGroup>) -> [NodeGroup: [Node]] {
-        .init(uniqueKeysWithValues: groups.map {
-            ($0, defaultItems(group: $0))
-        })
+        .init(
+            uniqueKeysWithValues: groups.map {
+                ($0, defaultItems(group: $0))
+            }
+        )
     }
 }
 
-private extension DefaultNodesProvider {
-    func defaultItems(group: NodeGroup) -> [Node] {
+extension DefaultNodesProvider {
+    fileprivate func defaultItems(group: NodeGroup) -> [Node] {
         switch group {
         case .btc:
             return BtcWalletService.nodes
         case .eth:
             return EthWalletService.nodes
-        case .klyNode:
-            return KlyWalletService.nodes
-        case .klyService:
-            return KlyWalletService.serviceNodes
         case .doge:
             return DogeWalletService.nodes
         case .dash:

@@ -1,47 +1,54 @@
-import SwiftUI
 import CommonKit
+import SwiftUI
 
 @MainActor
 public final class PopupManager {
-    private let window = TransparentWindow(frame: UIScreen.main.bounds)
+    private var window: TransparentWindow?
     private let coordinatorModel = PopupCoordinatorModel()
-    
+
     private lazy var autoDismissManager = AutoDismissManager(
         popupCoordinatorModel: coordinatorModel
     )
-    
-    public func setup() {
+
+    /// Call it again when the app gets a new scene
+    public func setup(windowScene: UIWindowScene) {
         let rootView = PopupCoordinatorView(model: coordinatorModel)
         let rootVC = UIHostingController(rootView: rootView)
         rootVC.view.backgroundColor = .clear
+
+        let window = TransparentWindow(windowScene: windowScene)
         window.rootViewController = rootVC
         window.isHidden = false
+        self.window = window
     }
-    
+
     public init() {}
 }
 
 // MARK: - Toast
 
-public extension PopupManager {
-    func showToastMessage(_ message: String) {
-        coordinatorModel.toastMessage = message
-        autoDismissManager.dismissToast()
+extension PopupManager {
+    public func showToastMessage(_ message: String) {
+        autoDismissManager.dismissPreviousToast()
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) { [weak self] in
+            self?.coordinatorModel.toastMessage = message
+            self?.autoDismissManager.dismissToast()
+        }
     }
-    
-    func dismissToast() {
+
+    public func dismissToast() {
         coordinatorModel.toastMessage = nil
     }
 }
 
 // MARK: - Alert
 
-public extension PopupManager {
-    func dismissAlert() {
+extension PopupManager {
+    public func dismissAlert() {
         coordinatorModel.alert = nil
     }
-    
-    func showProgressAlert(message: String?, userInteractionEnabled: Bool) {
+
+    public func showProgressAlert(message: String?, userInteractionEnabled: Bool) {
         autoDismissManager.alertDismissSubscription?.cancel()
         coordinatorModel.alert = .init(
             icon: .loading,
@@ -49,8 +56,8 @@ public extension PopupManager {
             userInteractionEnabled: userInteractionEnabled
         )
     }
-    
-    func showSuccessAlert(message: String?) {
+
+    public func showSuccessAlert(message: String?) {
         coordinatorModel.alert = .init(
             icon: .image(successImage),
             message: message,
@@ -58,8 +65,8 @@ public extension PopupManager {
         )
         autoDismissManager.dismissAlert()
     }
-    
-    func showWarningAlert(message: String?) {
+
+    public func showWarningAlert(message: String?) {
         coordinatorModel.alert = .init(
             icon: .image(warningImage),
             message: message,
@@ -71,8 +78,9 @@ public extension PopupManager {
 
 // MARK: - Notification
 
-public extension PopupManager {
-    func showNotification(
+extension PopupManager {
+    public func showNotification(
+        id: String = UUID().uuidString,
         icon: UIImage?,
         title: String?,
         description: String?,
@@ -80,35 +88,45 @@ public extension PopupManager {
         tapHandler: (() -> Void)?
     ) {
         coordinatorModel.notification = .init(
+            id: id,
             icon: icon,
             title: title,
             description: description,
             tapHandler: tapHandler.map { .init(id: .empty, value: $0) },
-            cancelAutoDismiss: .init(id: .empty, value: { [weak self] in
-                self?.autoDismissManager.notificationDismissSubscription?.cancel()
-            })
+            cancelAutoDismiss: .init(
+                id: .empty,
+                value: { [weak self] in
+                    self?.autoDismissManager.notificationDismissSubscription?.cancel()
+                }
+            )
         )
-        
+
         if autoDismiss {
             autoDismissManager.dismissNotification()
         } else {
             autoDismissManager.notificationDismissSubscription?.cancel()
         }
     }
-    
-    func dismissNotification() {
+
+    public func dismissNotification() {
         coordinatorModel.notification = nil
+    }
+
+    /// Doesn't touch other notifications
+    public func dismissNotification(id: String) {
+        guard coordinatorModel.notification?.id == id else { return }
+        dismissNotification()
     }
 }
 
 // MARK: - Advanced alert
 
-public extension PopupManager {
-    func dismissAdvancedAlert() {
+extension PopupManager {
+    public func dismissAdvancedAlert() {
         coordinatorModel.advancedAlert = nil
     }
-    
-    func showAdvancedAlert(model: AdvancedAlertModel) {
+
+    public func showAdvancedAlert(model: AdvancedAlertModel) {
         coordinatorModel.advancedAlert = model
     }
 }

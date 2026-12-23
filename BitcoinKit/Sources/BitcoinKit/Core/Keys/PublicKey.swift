@@ -24,16 +24,9 @@
 //
 
 import Foundation
-#if BitcoinKitXcode
-import BitcoinKit.Private
-#else
-import BitcoinKitPrivate
-#endif
 
 public struct PublicKey {
     public let data: Data
-    @available(*, deprecated, renamed: "data")
-    public var raw: Data { return data }
     public let network: Network
     public let isCompressed: Bool
     public let hashP2pkh: Data
@@ -45,11 +38,13 @@ public struct PublicKey {
         let header = data[0]
         self.isCompressed = (header == 0x02 || header == 0x03)
         hashP2pkh = Crypto.sha256ripemd160(data)
-        
-        hashP2wpkhWrappedInP2sh = Crypto.sha256ripemd160(OpCode.segWitOutputScript(
-            hashP2pkh,
-            versionByte: .zero
-        ))
+
+        hashP2wpkhWrappedInP2sh = Crypto.sha256ripemd160(
+            OpCode.segWitOutputScript(
+                hashP2pkh,
+                versionByte: .zero
+            )
+        )
     }
 }
 
@@ -64,7 +59,3 @@ extension PublicKey: CustomStringConvertible {
         return data.hex
     }
 }
-
-#if os(iOS) || os(tvOS) || os(watchOS)
-extension PublicKey: QRCodeConvertible {}
-#endif

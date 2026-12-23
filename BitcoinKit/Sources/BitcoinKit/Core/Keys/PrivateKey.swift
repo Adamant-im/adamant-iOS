@@ -24,94 +24,11 @@
 //
 
 import Foundation
-#if BitcoinKitXcode
-import BitcoinKit.Private
-#else
-import BitcoinKitPrivate
-#endif
 
 public struct PrivateKey {
-    @available(*, deprecated, renamed: "data")
-    public var raw: Data { return data }
     public let data: Data
     public let network: Network
     public let isPublicKeyCompressed: Bool
-
-    // QUESTION: これランダムに生成する場合かな？
-    public init(network: Network = .testnet, isPublicKeyCompressed: Bool = true) {
-        self.network = network
-        self.isPublicKeyCompressed = isPublicKeyCompressed
-
-        // Check if vch is greater than or equal to max value
-        func check(_ vch: [UInt8]) -> Bool {
-            let max: [UInt8] = [
-                0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF,
-                0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFE,
-                0xBA, 0xAE, 0xDC, 0xE6, 0xAF, 0x48, 0xA0, 0x3B,
-                0xBF, 0xD2, 0x5E, 0x8C, 0xD0, 0x36, 0x41, 0x40
-            ]
-            var fIsZero = true
-            for byte in vch where byte != 0 {
-                fIsZero = false
-                break
-            }
-            if fIsZero {
-                return false
-            }
-            for (index, byte) in vch.enumerated() {
-                if byte < max[index] {
-                    return true
-                }
-                if byte > max[index] {
-                    return false
-                }
-            }
-            return true
-        }
-
-        let count = 32
-        var key = Data(count: count)
-        var status: Int32 = 0
-        repeat {
-            status = key.withUnsafeMutableBytes { SecRandomCopyBytes(kSecRandomDefault, count, $0) }
-        } while (status != 0 || !check([UInt8](key)))
-
-        self.data = key
-    }
-
-    public init(wif: String) throws {
-        guard let decoded = Base58.decode(wif) else {
-            throw PrivateKeyError.invalidFormat
-        }
-        let checksumDropped = decoded.prefix(decoded.count - 4)
-        guard checksumDropped.count == (1 + 32) || checksumDropped.count == (1 + 32 + 1) else {
-            throw PrivateKeyError.invalidFormat
-        }
-
-        let addressPrefix = checksumDropped[0]
-        switch addressPrefix {
-        case Network.mainnet.privatekey:
-            network = .mainnet
-        case Network.testnet.privatekey:
-            network = .testnet
-        default:
-            throw PrivateKeyError.invalidFormat
-        }
-
-        let h = Crypto.sha256sha256(checksumDropped)
-        let calculatedChecksum = h.prefix(4)
-        let originalChecksum = decoded.suffix(4)
-        guard calculatedChecksum == originalChecksum else {
-            throw PrivateKeyError.invalidFormat
-        }
-
-        // The life is not always easy. Somehow some people added one extra byte to a private key in Base58 to
-        // let us know that the resulting public key must be compressed.
-        self.isPublicKeyCompressed = (checksumDropped.count == (1 + 32 + 1))
-
-        // Private key itself is always 32 bytes.
-        data = checksumDropped.dropFirst().prefix(32)
-    }
 
     public init(data: Data, network: Network = .testnet, isPublicKeyCompressed: Bool = true) {
         self.data = data
@@ -119,12 +36,13 @@ public struct PrivateKey {
         self.isPublicKeyCompressed = isPublicKeyCompressed
     }
 
-    private func computePublicKeyData() -> Data {
-        return _Key.computePublicKey(fromPrivateKey: data, compression: isPublicKeyCompressed)
-    }
-
     public func publicKey() -> PublicKey {
-        return PublicKey(bytes: computePublicKeyData(), network: network)
+        guard let bytes = Crypto.publicKey(privateKey: data, compressed: isPublicKeyCompressed) else {
+            // Keys are SHA-256 hashes, the chance to get an invalid one is about 2^-128
+            preconditionFailure("Invalid private key")
+        }
+
+        return PublicKey(bytes: bytes, network: network)
     }
 
     public func toWIF() -> String {
@@ -149,16 +67,9 @@ extension PrivateKey: Equatable {
     }
 }
 
-extension PrivateKey: CustomStringConvertible {
-    public var description: String {
-        return toWIF()
-    }
-}
-
-#if os(iOS) || os(tvOS) || os(watchOS)
-extension PrivateKey: QRCodeConvertible {}
-#endif
-
-public enum PrivateKeyError: Error {
-    case invalidFormat
+extension PrivateKey: CustomStringConvertible, CustomDebugStringConvertible, CustomReflectable {
+    /// Doesn't contain the key, so it can't get into logs by accident. Use `toWIF()` to export it
+    public var description: String { "PrivateKey(\(network.name))" }
+    public var debugDescription: String { description }
+    public var customMirror: Mirror { Mirror(self, children: [:]) }
 }

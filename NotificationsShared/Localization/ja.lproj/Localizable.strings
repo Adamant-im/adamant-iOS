@@ -1,0 +1,26 @@
+/* Notifications: Something went wrong while registering remote notifications. %@ for description */
+"NotificationsService.Error.RegistrationRemotesFormat" = "ANSへの登録に失敗しました。後でもう一度お試しください。理由: %@";
+
+/* Notifications: New message notification title */
+"NotificationsService.NewMessage.Title" = "新しいメッセージ";
+
+/* Notifications: New single message notification body */
+"NotificationsService.NewMessage.BodySingle" = "新しいメッセージがあります";
+
+/* Notifications: New transfer transaction title */
+"NotificationsService.NewTransfer.Title" = "新しい送金";
+
+/* Notifications: New single transfer transaction body */
+"NotificationsService.NewTransfer.BodySingle" = "新しい送金があります";
+
+/* Notifications: User has disabled notifications. Head him into settings */
+"NotificationsService.NotificationsDisabled" = "通知が無効になっています。「設定」で有効にできます";
+
+/* Notifications: Not stayed logged in */
+"NotificationsService.NotStayedLoggedIn" = "通知をオンにするには、先に「ログイン状態を保持」を有効にしてください";
+
+/* Notifications: Reacted */
+"NotificationsService.Reacted" = "リアクション";
+
+/* Notifications: Modified Reaction */
+"NotificationsService.ModifiedReaction" = "リアクションを変更しました";

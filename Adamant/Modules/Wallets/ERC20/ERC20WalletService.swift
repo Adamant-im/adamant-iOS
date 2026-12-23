@@ -6,79 +6,84 @@
 //  Copyright © 2019 Adamant. All rights reserved.
 //
 
-import Foundation
-import UIKit
-import Swinject
-import web3swift
 import Alamofire
-@preconcurrency import struct BigInt.BigUInt
-@preconcurrency import Web3Core
 import Combine
 import CommonKit
+import Foundation
+import Swinject
+import UIKit
+@preconcurrency import Web3Core
+import web3swift
 
-final class ERC20WalletService: WalletCoreProtocol, @unchecked Sendable {
+@preconcurrency import struct BigInt.BigUInt
+
+final class ERC20WalletService: WalletCoreProtocol, ERC20GasAlgorithmComputable, @unchecked Sendable {
     // MARK: - Constants
     let addressRegex = try! NSRegularExpression(pattern: "^0x[a-fA-F0-9]{40}$")
-    
-    static let currencySymbol: String = ""
-    static let currencyLogo: UIImage = UIImage()
-    static let qqPrefix: String = ""
-    
+
     var minBalance: Decimal = 0
     var minAmount: Decimal = 0
-    
+
     var tokenSymbol: String {
-        return token.symbol
+        token.symbol
     }
-    
+
     var tokenName: String {
-        return token.name
+        token.name
     }
-    
+
     var tokenLogo: UIImage {
-        return token.logo
+        token.logo
     }
-    
+
     static var tokenNetworkSymbol: String {
-        return "ERC20"
+        "ERC20"
     }
-    
+
     var consistencyMaxTime: Double {
-        return 1200
+        1200
     }
-    
+
     var tokenContract: String {
-        return token.contractAddress
+        token.contractAddress
     }
-   
-    var tokenUnicID: String {
+
+    var tokenUniqueID: String {
         Self.tokenNetworkSymbol + tokenSymbol + tokenContract
     }
-    
+
     var defaultVisibility: Bool {
-        return token.defaultVisibility
+        token.defaultVisibility
     }
-    
+
     var defaultOrdinalLevel: Int? {
-        return token.defaultOrdinalLevel
+        token.defaultOrdinalLevel
     }
-    
+
     var richMessageType: String {
-        return Self.richMessageType
-	}
+        Self.richMessageType
+    }
 
     var qqPrefix: String {
-        return EthWalletService.qqPrefix
-	}
+        EthWalletService.qqPrefix
+    }
+
+    var balanceCheckInterval: Int? {
+        EthWalletService.balanceCheckInterval
+    }
+
+    var balanceValidInterval: Int? {
+        EthWalletService.balanceValidInterval
+    }
 
     var isSupportIncreaseFee: Bool {
-        return true
+        true
     }
-    
+
     var isIncreaseFeeEnabled: Bool {
-        return increaseFeeService.isIncreaseFeeEnabled(for: tokenUnicID)
+        increaseFeeService.isIncreaseFeeEnabled(for: tokenUniqueID)
     }
-    
+
     var nodeGroups: [NodeGroup] {
         [.eth]
     }
@@ -86,67 +91,87 @@ final class ERC20WalletService: WalletCoreProtocol, @unchecked Sendable {
     var transferDecimals: Int {
         token.transferDecimals
     }
-    
+
     var explorerAddress: String {
         EthWalletService.explorerAddress
     }
-    
+
     private(set) var blockchainSymbol: String = "ETH"
     private(set) var isDynamicFee: Bool = true
     private(set) var transactionFee: Decimal = 0.0
     private(set) var gasPrice: BigUInt = 0
     private(set) var gasLimit: BigUInt = 0
     private(set) var isWarningGasPrice = false
-    
+
     var isTransactionFeeValid: Bool {
-        return ethWallet?.balance ?? 0 > transactionFee
+        ethWallet?.balance ?? 0 > transactionFee
     }
-    
+
+    var reliabilityGasPricePercent: BigUInt {
+        BigUInt(token.reliabilityGasPricePercent)
+    }
+
+    var reliabilityGasLimitPercent: BigUInt {
+        BigUInt(token.reliabilityGasLimitPercent)
+    }
+
+    var increasedGasPricePercent: Decimal {
+        token.increasedGasPricePercent
+    }
+
     static let transferGas: Decimal = 21000
     static let kvsAddress = "eth:address"
-    
+
     static let walletPath = "m/44'/60'/3'/1"
     static let walletPassword = ""
-    
+
     // MARK: - Dependencies
     weak var accountService: AccountService?
     var apiService: AdamantApiServiceProtocol!
-    var erc20ApiService: ERC20ApiService!
+    var erc20ApiService: ERC20ApiServiceProtocol!
     var dialogService: DialogService!
     var increaseFeeService: IncreaseFeeService!
     var vibroService: VibroService!
     var coreDataStack: CoreDataStack!
-    
+    var ethBIP32Service: EthBIP32ServiceProtocol!
+
     // MARK: - Notifications
-    let walletUpdatedNotification: Notification.Name
     let serviceEnabledChanged: Notification.Name
     let transactionFeeUpdated: Notification.Name
     let serviceStateChanged: Notification.Name
-    
+
+    @MainActor
+    private let walletUpdateSender = ObservableSender<Void>()
+    @MainActor
+    var walletUpdatePublisher: AnyObservable<Void> {
+        walletUpdateSender.eraseToAnyPublisher()
+    }
+
     // MARK: RichMessageProvider properties
     static let richMessageType = "erc20_transaction"
     var dynamicRichMessageType: String {
         return "\(self.token.symbol.lowercased())_transaction"
     }
-    
+
     // MARK: - Properties
-    
+
     let token: ERC20Token
     @Atomic private(set) var enabled = true
     @Atomic private var subscriptions = Set<AnyCancellable>()
     @Atomic private var cachedWalletAddress: [String: String] = [:]
     @Atomic private var balanceInvalidationSubscription: AnyCancellable?
-    
+    @Atomic private var feeRecipient: EthereumAddress?
+
     // MARK: - State
     @Atomic private(set) var state: WalletServiceState = .notInitiated
-    
+
     private func setState(_ newState: WalletServiceState, silent: Bool = false) {
         guard newState != state else {
             return
         }
-        
+
         state = newState
-        
+
         if !silent {
             NotificationCenter.default.post(
                 name: serviceStateChanged,
@@ -155,51 +180,55 @@ final class ERC20WalletService: WalletCoreProtocol, @unchecked Sendable {
             )
         }
     }
-    
+
     private(set) var ethWallet: EthWallet?
     var wallet: WalletAccount? { return ethWallet }
     private var balanceObserver: NSObjectProtocol?
-    
+
     @ObservableValue private(set) var historyTransactions: [TransactionDetails] = []
     @ObservableValue private(set) var hasMoreOldTransactions: Bool = true
 
     var transactionsPublisher: AnyObservable<[TransactionDetails]> {
         $historyTransactions.eraseToAnyPublisher()
     }
-    
+
     var hasMoreOldTransactionsPublisher: AnyObservable<Bool> {
         $hasMoreOldTransactions.eraseToAnyPublisher()
     }
-    
+
     @MainActor
     var hasEnabledNode: Bool {
         erc20ApiService.hasEnabledNode
     }
-    
+
     @MainActor
     var hasEnabledNodePublisher: AnyObservable<Bool> {
         erc20ApiService.hasEnabledNodePublisher
     }
-    
+
+    @MainActor
+    var hasAllowedNodePublisher: AnyObservable<Bool> {
+        erc20ApiService.hasAllowedNodePublisher
+    }
+
     private(set) lazy var coinStorage: CoinStorageService = AdamantCoinStorageService(
-        coinId: tokenUnicID,
+        coinId: tokenUniqueID,
         coreDataStack: coreDataStack,
         blockchainType: dynamicRichMessageType
     )
-    
+
     init(token: ERC20Token) {
         self.token = token
-        walletUpdatedNotification = Notification.Name("adamant.erc20Wallet.\(token.symbol).walletUpdated")
         serviceEnabledChanged = Notification.Name("adamant.erc20Wallet.\(token.symbol).enabledChanged")
         transactionFeeUpdated = Notification.Name("adamant.erc20Wallet.\(token.symbol).feeUpdated")
         serviceStateChanged = Notification.Name("adamant.erc20Wallet.\(token.symbol).stateChanged")
-        
+
         self.setState(.notInitiated)
-        
+
         // Notifications
         addObservers()
     }
-    
+
     func addObservers() {
         NotificationCenter.default
             .notifications(named: .AdamantAccountService.userLoggedIn, object: nil)
@@ -207,7 +236,7 @@ final class ERC20WalletService: WalletCoreProtocol, @unchecked Sendable {
                 self?.update()
             }
             .store(in: &subscriptions)
-        
+
         NotificationCenter.default
             .notifications(named: .AdamantAccountService.userLoggedOut, object: nil)
             .sink { @MainActor [weak self] _ in
@@ -223,7 +252,7 @@ final class ERC20WalletService: WalletCoreProtocol, @unchecked Sendable {
             }
             .store(in: &subscriptions)
     }
-    
+
     func addTransactionObserver() {
         coinStorage.transactionsPublisher
             .sink { [weak self] transactions in
@@ -231,103 +260,113 @@ final class ERC20WalletService: WalletCoreProtocol, @unchecked Sendable {
             }
             .store(in: &subscriptions)
     }
-    
+
     func update() {
         Task {
             await update()
         }
     }
-    
+
+    func resetBalanceAndUpdate() {
+        Task {
+            if let wallet = ethWallet {
+                wallet.isBalanceInitialized = false
+                await walletUpdateSender.send()
+                await update()
+            }
+        }
+    }
+
     @MainActor
     func update() async {
         guard let wallet = ethWallet else {
             return
         }
-        
+
         switch state {
         case .notInitiated, .updating, .initiationFailed:
             return
-            
+
         case .upToDate:
-            break
+            setState(.updating)
         }
-        
-        setState(.updating)
-        
+
         if let balance = try? await getBalance(forAddress: wallet.ethAddress) {
             if wallet.balance < balance, wallet.isBalanceInitialized {
                 vibroService.applyVibration(.success)
             }
-            
+
             wallet.balance = balance
             markBalanceAsFresh(wallet)
-            
-            NotificationCenter.default.post(
-                name: walletUpdatedNotification,
-                object: self,
-                userInfo: [AdamantUserInfoKey.WalletService.wallet: wallet]
-            )
         }
-        
+
+        walletUpdateSender.send()
+
         setState(.upToDate)
-        
+
         await calculateFee()
     }
-    
-    func calculateFee(for address: EthereumAddress? = nil) async {
-        let priceRaw = try? await getGasPrices()
-        let gasLimitRaw = try? await getGasLimit(to: address)
-        
-        var price = priceRaw ?? BigUInt(token.defaultGasPriceGwei).toWei()
-        var gasLimit = gasLimitRaw ?? BigUInt(token.defaultGasLimit)
-        
-        let pricePercent = price * BigUInt(token.reliabilityGasPricePercent) / 100
-        let gasLimitPercent = gasLimit * BigUInt(token.reliabilityGasLimitPercent) / 100
-        
-        price = priceRaw == nil
-        ? price
-        : price + pricePercent
-        
-        gasLimit = gasLimitRaw == nil
-        ? gasLimit
-        : gasLimit + gasLimitPercent
 
-        var newFee = (price * gasLimit).asDecimal(exponent: EthWalletService.currencyExponent)
+    func updateFee(recipient: String?) async {
+        feeRecipient = recipient.flatMap { EthereumAddress($0) }
+        await calculateFee()
+    }
 
-        newFee = isIncreaseFeeEnabled
-        ? newFee * defaultIncreaseFee
-        : newFee
-        
-        guard transactionFee != newFee else { return }
-        
-        transactionFee = newFee
-        let incGasPrice = UInt64(price.asDouble() * defaultIncreaseFee.doubleValue)
-                
-        gasPrice = isIncreaseFeeEnabled
-        ? BigUInt(integerLiteral: incGasPrice)
-        : price
-        
-        isWarningGasPrice = gasPrice >= BigUInt(token.warningGasPriceGwei).toWei()
-        self.gasLimit = gasLimit
-        
+    /// Updates the displayed fee. Default gas values are fine here, but never for sending: see `requestGasParameters`
+    func calculateFee() async {
+        let recipient = feeRecipient
+        async let price = try? getGasPrices()
+        async let limit = try? getGasLimit(to: recipient)
+
+        let parameters = makeGasParameters(
+            estimatedPrice: await price ?? BigUInt(token.defaultGasPriceGwei).toWei(),
+            estimatedLimit: await limit ?? BigUInt(token.defaultGasLimit)
+        )
+
+        guard !Task.isCancelled, recipient == feeRecipient else { return }
+        setGasParameters(parameters)
+    }
+
+    /// Gas for a real transfer. Throws when a node can't estimate it: with a guessed limit
+    /// the transfer may run out of gas, and its fee is spent anyway.
+    func requestGasParameters(for recipient: EthereumAddress) async throws -> GasParameters {
+        async let price = getGasPrices()
+        async let limit = getGasLimit(to: recipient)
+
+        let parameters = makeGasParameters(
+            estimatedPrice: try await price,
+            estimatedLimit: try await limit
+        )
+
+        setGasParameters(parameters)
+        return parameters
+    }
+
+    private func setGasParameters(_ parameters: GasParameters) {
+        gasPrice = parameters.price
+        gasLimit = parameters.limit
+        isWarningGasPrice = parameters.price >= BigUInt(token.warningGasPriceGwei).toWei()
+
+        guard transactionFee != parameters.fee else { return }
+        transactionFee = parameters.fee
         NotificationCenter.default.post(name: transactionFeeUpdated, object: self, userInfo: nil)
     }
-    
+
     func validate(address: String) -> AddressValidationResult {
         return addressRegex.perfectMatch(with: address) ? .valid : .invalid(description: nil)
     }
-    
+
     func getGasPrices() async throws -> BigUInt {
         try await erc20ApiService.requestWeb3(waitsForConnectivity: false) { web3 in
             try await web3.eth.gasPrice()
         }.get()
     }
-    
+
     func getGasLimit(to address: EthereumAddress?) async throws -> BigUInt {
         guard let ethWallet = ethWallet else {
             throw WalletServiceError.internalError(message: "Can't get ethWallet service", error: nil)
         }
-        
+
         let transaction = try await erc20ApiService.requestERC20(token: token) { erc20 in
             try await erc20.transfer(
                 from: ethWallet.ethAddress,
@@ -335,86 +374,66 @@ final class ERC20WalletService: WalletCoreProtocol, @unchecked Sendable {
                 amount: "\(ethWallet.balance)"
             ).transaction
         }.get()
-        
+
         return try await erc20ApiService.requestWeb3(waitsForConnectivity: false) { web3 in
             try await web3.eth.estimateGas(for: transaction)
         }.get()
     }
-    
+
     private func markBalanceAsFresh(_ wallet: EthWallet) {
         wallet.isBalanceInitialized = true
-        
+
         balanceInvalidationSubscription = Task { [weak self] in
-            try await Task.sleep(interval: Self.balanceLifetime, pauseInBackground: true)
-            guard let self else { return }
+            guard let self = self else { return }
+            try await Task.sleep(interval: Double(self.balanceValidInterval ?? Self.balanceCheckIntervalDefault) / 1000, pauseInBackground: true)
             wallet.isBalanceInitialized = false
-            
-            NotificationCenter.default.post(
-                name: walletUpdatedNotification,
-                object: self,
-                userInfo: [AdamantUserInfoKey.WalletService.wallet: wallet]
-            )
+
+            await self.walletUpdateSender.send()
         }.eraseToAnyCancellable()
     }
 }
 
 // MARK: - WalletInitiatedWithPassphrase
 extension ERC20WalletService {
-    func initWallet(withPassphrase passphrase: String) async throws -> WalletAccount {
-        
+    func initWallet(withPassphrase passphrase: String, withPassword password: String) async throws -> WalletAccount {
+
         // MARK: 1. Prepare
         setState(.notInitiated)
-        
+
         if enabled {
             enabled = false
             NotificationCenter.default.post(name: serviceEnabledChanged, object: self)
         }
-        
-        // MARK: 2. Create keys and addresses
-        let keystore: BIP32Keystore
-        do {
-            guard let store = try BIP32Keystore(mnemonics: passphrase, password: EthWalletService.walletPassword, mnemonicsPassword: "", language: .english, prefixPath: EthWalletService.walletPath) else {
-                throw WalletServiceError.internalError(message: "ETH Wallet: failed to create Keystore", error: nil)
-            }
-            
-            keystore = store
-        } catch {
-            throw WalletServiceError.internalError(message: "ETH Wallet: failed to create Keystore", error: error)
-        }
-        
-        await erc20ApiService.setKeystoreManager(.init([keystore]))
-        
+
+        let keystore = try await ethBIP32Service.keyStore(passphrase: passphrase)
+
         guard let ethAddress = keystore.addresses?.first else {
             throw WalletServiceError.internalError(message: "ETH Wallet: failed to create Keystore", error: nil)
         }
-        
+
         // MARK: 3. Update
         let eWallet = EthWallet(
-            unicId: tokenUnicID,
+            unicId: tokenUniqueID,
             address: ethAddress.address,
             ethAddress: ethAddress,
             keystore: keystore
         )
         ethWallet = eWallet
-        
+
         if !enabled {
             enabled = true
             NotificationCenter.default.post(name: serviceEnabledChanged, object: self)
         }
-        
-        NotificationCenter.default.post(
-            name: walletUpdatedNotification,
-            object: self,
-            userInfo: [AdamantUserInfoKey.WalletService.wallet: eWallet]
-        )
-        
+
+        await walletUpdateSender.send()
+
         self.setState(.upToDate, silent: true)
         Task {
             await update()
         }
         return eWallet
     }
-    
+
     func setInitiationFailed(reason: String) {
         setState(.initiationFailed(reason: reason))
         ethWallet = nil
@@ -432,7 +451,8 @@ extension ERC20WalletService: SwinjectDependentService {
         erc20ApiService = container.resolve(ERC20ApiService.self)
         vibroService = container.resolve(VibroService.self)
         coreDataStack = container.resolve(CoreDataStack.self)
-        
+        ethBIP32Service = container.resolve(EthBIP32ServiceProtocol.self)
+
         addTransactionObserver()
     }
 }
@@ -441,22 +461,20 @@ extension ERC20WalletService: SwinjectDependentService {
 extension ERC20WalletService {
     func getTransaction(by hash: String, waitsForConnectivity: Bool) async throws -> EthTransaction {
         let sender = wallet?.address
-        let details: Web3Core.TransactionDetails? = try? await erc20ApiService.requestWeb3(waitsForConnectivity: waitsForConnectivity) { web3 in
+        let details = try await erc20ApiService.requestWeb3(waitsForConnectivity: waitsForConnectivity) { web3 in
             try await web3.eth.transactionDetails(hash)
         }.get()
-        
+
         let receipt: TransactionReceipt? = try? await erc20ApiService.requestWeb3(waitsForConnectivity: waitsForConnectivity) { web3 in
             try await web3.eth.transactionReceipt(hash)
         }.get()
-        guard let tx = details?.transaction else {
-            throw WalletServiceError.remoteServiceError(message: "Transaction details are required to construct transaction.")
-        }
-        
+
+        let tx = details.transaction
         let isOutgoing: Bool = {
             guard let sender = sender else { return false }
-            return details?.transaction.sender?.address == sender
+            return tx.sender?.address == sender
         }()
-        
+
         let timestamp: Date? = await {
             guard let blockNumber = receipt?.blockNumber else { return nil }
             let blockHex = "0x" + String(blockNumber, radix: 16)
@@ -466,24 +484,25 @@ extension ERC20WalletService {
                 return nil
             }
         }()
-        
+
         let confirmations: String? = await {
-            guard let blockNumber = details?.blockNumber else { return nil }
+            guard let blockNumber = details.blockNumber else { return nil }
             do {
                 let currentBlock = try await erc20ApiService.requestWeb3(waitsForConnectivity: waitsForConnectivity) { web3 in
                     try await web3.eth.blockNumber()
                 }.get()
-                return String(currentBlock - blockNumber)
+                // Another node may be a few blocks behind
+                return String(currentBlock > blockNumber ? currentBlock - blockNumber : 0)
             } catch {
                 return nil
             }
         }()
-        
+
         return tx.asEthTransaction(
             date: timestamp,
             gasUsed: receipt?.gasUsed,
             gasPrice: receipt?.effectiveGasPrice,
-            blockNumber: details?.blockNumber.map { String($0) },
+            blockNumber: details.blockNumber.map { String($0) },
             confirmations: confirmations,
             receiptStatus: receipt?.status ?? .notYetProcessed,
             isOutgoing: isOutgoing,
@@ -491,44 +510,51 @@ extension ERC20WalletService {
             for: self.token
         )
     }
-    
+
     func getBalance(address: String) async throws -> Decimal {
         guard let address = EthereumAddress(address) else {
             throw WalletServiceError.internalError(message: "Incorrect address", error: nil)
         }
-        
+
         return try await getBalance(forAddress: address)
     }
-    
+
     func getBalance(forAddress address: EthereumAddress) async throws -> Decimal {
         let exponent = -token.naturalUnits
-        
+
         let balance = try await erc20ApiService.requestERC20(token: token) { erc20 in
             try await erc20.getBalance(account: address)
         }.get()
-        
+
         let value = balance.asDecimal(exponent: exponent)
         return value
     }
-    
+
     func getWalletAddress(byAdamantAddress address: String) async throws -> String {
         if let address = cachedWalletAddress[address], !address.isEmpty {
             return address
         }
-        
-        let result = try await apiService.get(key: EthWalletService.kvsAddress, sender: address)
-            .mapError { $0.asWalletServiceError() }
-            .get()
-        
+
+        let result = try await apiService.get(key: EthWalletService.kvsAddress, sender: address).get()
+
         guard let result = result else {
-            throw WalletServiceError.walletNotInitiated
+            throw WalletServiceError.walletNotInitiated(tokenName: self.tokenSymbol)
         }
-        
+
         cachedWalletAddress[address] = result
-        
+
         return result
     }
 }
+
+#if DEBUG
+    extension ERC20WalletService {
+        /// For tests only
+        func setWalletForTests(_ wallet: EthWallet?) {
+            self.ethWallet = wallet
+        }
+    }
+#endif
 
 extension ERC20WalletService {
     func getTransactionsHistory(
@@ -539,10 +565,11 @@ extension ERC20WalletService {
         guard let address = self.ethWallet?.address else {
             throw WalletServiceError.internalError(message: "Can't get address", error: nil)
         }
-        
+
         // Request
-        let request = "(txto.eq.\(token.contractAddress),or(txfrom.eq.\(address.lowercased()),contract_to.eq.000000000000000000000000\(address.lowercased().replacingOccurrences(of: "0x", with: ""))))"
-        
+        let request =
+            "(txto.eq.\(token.contractAddress),or(txfrom.eq.\(address.lowercased()),contract_to.eq.000000000000000000000000\(address.lowercased().replacingOccurrences(of: "0x", with: ""))))"
+
         // MARK: Request
         let txQueryParameters = [
             "limit": String(limit),
@@ -550,7 +577,7 @@ extension ERC20WalletService {
             "offset": String(offset),
             "order": "time.desc"
         ]
-        
+
         var transactions: [EthTransactionShort] = try await erc20ApiService.requestApiCore(waitsForConnectivity: false) { core, origin in
             await core.sendRequestJsonResponse(
                 origin: origin,
@@ -560,44 +587,44 @@ extension ERC20WalletService {
                 encoding: .url
             )
         }.get()
-        
+
         transactions.sort { $0.date.compare($1.date) == .orderedDescending }
         return transactions
     }
-    
+
     func loadTransactions(offset: Int, limit: Int) async throws -> Int {
         let trs = try await getTransactionsHistory(offset: offset, limit: limit)
-        
+
         guard trs.count > 0 else {
             hasMoreOldTransactions = false
             return .zero
         }
-        
+
         coinStorage.append(trs)
-        
+
         return trs.count
     }
-    
-    func getTransactionsHistory(offset: Int, limit: Int) async throws -> [TransactionDetails] { 
+
+    func getTransactionsHistory(offset: Int, limit: Int) async throws -> [TransactionDetails] {
         guard let address = wallet?.address else {
             throw WalletServiceError.accountNotFound
         }
-        
+
         let trs = try await getTransactionsHistory(
             address: address,
             offset: offset,
             limit: limit
         )
-        
+
         guard trs.count > 0 else {
             hasMoreOldTransactions = false
             return []
         }
-        
+
         let newTrs = trs.map { transaction in
             let isOutgoing = transaction.from == address
             let exponent = -token.naturalUnits
-            
+
             return SimpleTransactionDetails(
                 txId: transaction.hash,
                 senderAddress: transaction.from,
@@ -612,14 +639,14 @@ extension ERC20WalletService {
                 nonceRaw: nil
             )
         }
-        
+
         return newTrs
     }
-    
+
     func getLocalTransactionHistory() -> [TransactionDetails] {
         historyTransactions
     }
-    
+
     func updateStatus(for id: String, status: TransactionStatus?) {
         coinStorage.updateStatus(for: id, status: status)
     }
