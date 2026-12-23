@@ -65,7 +65,7 @@ final class PKGeneratorViewModel: ObservableObject {
         dialogService.presentShareAlertFor(
             string: key,
             types: [
-                .copyToPasteboard,
+                .copySecretToPasteboard,
                 .share,
                 .generateQr(
                     encodedContent: key,

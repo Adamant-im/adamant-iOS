@@ -65,7 +65,9 @@ The app is built with:
 
 - **Core Data stack** keeps messages and transactions in memory only; everything is loaded from nodes after login
 - **Keychain storage** via `SecureStore` protocol: `CommonKit/Sources/CommonKit/Core/SecuredStore.swift`, `CommonKit/Sources/CommonKit/Services/KeychainStore.swift`
-- **Release secrets**: `AdamantSecret.swift` encrypts values in Keychain and isn't in git. Its values can't be changed without losing data of existing users
+- **Keychain**: `KeychainStore` encrypts values with a random key, and a key of the Secure Enclave protects that one. Never change its service name, access group or aliases: all users would have to log in again
+- **Data of other people**: names and IDs of files, numbers, links and texts of messages can contain anything. Use `String.safeFileName`, `String.isValidFileID` and `MarkdownParser.forMessages`, never force-unwrap or convert numbers without checking. `test_hostileMessages` opens such chats
+- **Data of nodes**: nodes are run by different people. Check signatures of saved values with `Transaction.isSignedState`, never take amounts, decimals or fees of a transfer from a node without checking
 - **Local file storage**: `FilesStorageKit`, encrypted files and previews
 
 ## Notifications and Background

@@ -84,7 +84,7 @@ final class ChatListViewController: KeyboardObservingViewController {
     let defaultAvatar = UIImage.asset(named: "avatar-chat-placeholder") ?? .init()
 
     private lazy var markdownParser: MarkdownParser = {
-        let parser = MarkdownParser(
+        let parser = MarkdownParser.forMessages(
             font: UIFont.systemFont(ofSize: ChatTableViewCell.shortDescriptionTextSize),
             color: .adamant.primary,
             enabledElements: [
@@ -777,6 +777,13 @@ extension ChatListViewController {
     private func loadNewChats(offset: Int) {
         loadNewChatTask = Task {
             await chatsProvider.getChatRooms(offset: offset)
+
+            // The table asks for the next page as soon as it is reloaded.
+            // Without a pause a failed request is repeated endlessly
+            if await chatsProvider.roomsLoadedCount == offset, await chatsProvider.roomsMaxCount != offset {
+                try? await Task.sleep(interval: loadingRepeatDelay)
+            }
+
             isBusy = false
             tableView.reloadDataPreservingSelection()
         }
@@ -907,7 +914,8 @@ extension ChatListViewController: NewChatViewControllerDelegate {
         name: String?
     ) {
         guard let chatroom = account.chatroom else {
-            fatalError("No chatroom?")
+            dialogService.showError(withMessage: .adamant.sharedErrors.unknownError, supportEmail: true, error: nil)
+            return
         }
 
         if let name = name,
@@ -1622,11 +1630,8 @@ extension ChatListViewController: UISearchBarDelegate, UISearchResultsUpdating, 
             return false
         }
 
-        Task {
-            let messages = await chatsProvider.getMessages(containing: searchString, in: nil)
-
-            vc.updateResult(contacts: contacts, messages: messages, searchText: searchString)
-        }
+        let messages = chatsProvider.getMessages(containing: searchString, in: nil)
+        vc.updateResult(contacts: contacts, messages: messages, searchText: searchString)
     }
 
     func didSelected(_ message: MessageTransaction) {
@@ -1704,3 +1709,4 @@ extension UITableView {
 
 //delay badge update for current chat to not update it if user will read it instantly
 private let currentChatBudgeUpdateDelay: TimeInterval = 1.0
+private let loadingRepeatDelay: TimeInterval = 3

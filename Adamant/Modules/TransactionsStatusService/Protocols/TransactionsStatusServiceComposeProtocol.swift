@@ -6,7 +6,7 @@
 //  Copyright © 2024 Adamant. All rights reserved.
 //
 
-@TransactionsStatusActor
+@MainActor
 protocol TransactionsStatusServiceComposeProtocol {
     func forceUpdate(transaction: CoinTransaction) async
     func startObserving()

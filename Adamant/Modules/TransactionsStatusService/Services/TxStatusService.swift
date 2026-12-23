@@ -11,11 +11,11 @@ import CommonKit
 import CoreData
 import Foundation
 
-@TransactionsStatusActor
+@MainActor
 final class TxStatusService: TxStatusServiceProtocol {
     private let walletService: WalletService
-    private let saveStatus: @TransactionsStatusActor (NSManagedObjectID, TransactionStatus) -> Void
-    private let dismissService: @TransactionsStatusActor (AnyObject) -> Void
+    private let saveStatus: @MainActor (NSManagedObjectID, TransactionStatus) -> Void
+    private let dismissService: @MainActor (AnyObject) -> Void
 
     private var originalTransaction: CoinTransaction?
     private var richTransactions: [String: RichMessageTransaction] = .init()
@@ -28,8 +28,8 @@ final class TxStatusService: TxStatusServiceProtocol {
     init(
         transaction: CoinTransaction,
         walletService: WalletService,
-        saveStatus: @TransactionsStatusActor @escaping (NSManagedObjectID, TransactionStatus) -> Void,
-        dismissService: @TransactionsStatusActor @escaping (AnyObject) -> Void
+        saveStatus: @MainActor @escaping (NSManagedObjectID, TransactionStatus) -> Void,
+        dismissService: @MainActor @escaping (AnyObject) -> Void
     ) {
         self.walletService = walletService
         self.saveStatus = saveStatus

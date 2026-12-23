@@ -8,6 +8,7 @@
 
 import Foundation
 
-protocol RichTransactionReactService: Actor, AnyObject {
+@MainActor
+protocol RichTransactionReactService: AnyObject, Sendable {
     func startObserving()
 }

@@ -19,6 +19,7 @@ import pathlib
 import random
 import re
 import socketserver
+import struct
 import sys
 import threading
 import time
@@ -74,6 +75,11 @@ class Keys:
         data = json.dumps({"payload": value}).encode()
         nonce = hashlib.sha256(data).digest()[:24]
         return json.dumps({"message": sodium.crypto_secretbox(data, nonce, bytes(key)).hex(), "nonce": nonce.hex()})
+
+    def sign_state(self, timestamp, key, value):
+        """The app checks that a saved value is signed by its owner"""
+        data = struct.pack("<BI", 9, timestamp) + self.public + bytes(8 + 8) + (value + key).encode() + struct.pack("<I", 0)
+        return sodium.crypto_sign(hashlib.sha256(data).digest(), self.private)[:64].hex()
 
 
 OWNER = Keys.from_passphrase(PASSPHRASE)
@@ -135,7 +141,7 @@ class World:
 
     def __init__(self, locale):
         self.locale = locale
-        self.texts = TEXTS[locale]
+        self.texts = TEXTS.get(locale, TEXTS["en-US"])
         self.files = {}
         self.states = {}
         self.payments = {}
@@ -148,7 +154,10 @@ class World:
                 self.states[contact.address, f"{coin}:address"] = f"{coin}{contact.address}"
         book = {contact.address: {"displayName": name} for contact, name in zip(CONTACTS, self.texts["names"])}
         self.states[OWNER.address, "contact_list"] = OWNER.encrypt_value(book)
-        self.fill()
+        if locale == "hostile":
+            self.fill_with_hostile_messages()
+        else:
+            self.fill()
 
     def fill(self):
         texts = self.texts
@@ -175,6 +184,64 @@ class World:
         self.pay(OWNER, nina, 60 * 28, "doge", "420", "")
         self.say(grandpa, OWNER, 60 * 50, texts["photo"])
         self.say(OWNER, alice, 60 * 75, texts["address"])
+
+    def fill_with_hostile_messages(self):
+        """Anyone can send any data, and the app must not crash. There was a real attack with a script in 2026"""
+        scripts, markup, long_texts, files, contents, payments, *_ = CONTACTS
+
+        script = '<script>items.push([String(item.name),item.value instanceof Uint8Array?Array.from(item.value):null])</script>'
+        self.say(scripts, OWNER, 1, script)
+        self.say(scripts, OWNER, 2, f'<img src=x onerror="{script}">' * 10)
+
+        for minutes, text in enumerate((
+            "[a)", "[a](", "[a]()", "[](a)", "[[[[a)", "![a)", "**", "***a**", "```", "`", "~~", "# ", "> ", "- ", "\\",
+            "[a](httpx://example.com)", "[a](adm:)", "[a](javascript:alert(1))", "https://", "adm:U", "\u202egnp.exe", "\u0000", " ",
+        ), start=3):
+            self.say(markup, OWNER, minutes, text)
+
+        self.say(long_texts, OWNER, 30, "long text " * 2000)
+        self.say(long_texts, OWNER, 31, "W" * 20_000)
+        self.say(long_texts, OWNER, 32, "a" + "\u0301" * 5000)
+        self.say(long_texts, OWNER, 33, "[" * 5000 + "a)" * 5000)
+
+        file = {**self.upload(b"not a picture", files, OWNER), "extension": "jpg", "mimeType": "image/jpeg", "size": 13}
+        wrong_files = (
+            {"resolution": [0, 0]},
+            {"resolution": [1e308, 1e-308]},
+            {"resolution": [-1, 5]},
+            {"resolution": []},
+            {"extension": "mp4", "mimeType": "video/mp4", "duration": 1e300, "size": 2**63 - 1},
+            {"extension": "mp4", "mimeType": "video/mp4", "duration": -1e300, "size": -(2**63)},
+            {"name": "../../Library/Preferences/settings", "extension": "plist"},
+            {"name": "", "extension": "/../../x"},
+            {"id": "../../api/node/status", "preview": {"id": "../x", "nonce": "wrong", "extension": "../y"}},
+            {"id": 5, "nonce": [], "name": {}, "extension": 1, "size": "big", "resolution": "wide", "duration": None},
+        )
+        for minutes, values in enumerate(wrong_files, start=40):
+            self.send_files(files, OWNER, minutes, [{**file, **values}], "")
+        self.send_files(files, OWNER, 50, [{**file, **values} for values in wrong_files], "[a)")
+        self.send_files(files, OWNER, 51, [], "")
+
+        for minutes, content in enumerate((
+            {},
+            [],
+            {"type": "eth_transaction"},
+            {"type": "eth_transaction", "amount": "9" * 400, "hash": "", "comments": "[a)"},
+            {"type": "eth_transaction", "amount": -1, "hash": 5, "comments": {}},
+            {"type": "unknown_transaction", "amount": "1", "hash": "00"},
+            {"reply_message": "[a)", "replyto_id": "-1"},
+            {"reply_message": {"files": [{}], "storage": {}}, "replyto_id": "99999999999999999999999"},
+            {"react_message": "a" * 5000, "reactto_id": "1"},
+            {"files": {}, "storage": []},
+        ), start=60):
+            self.add(contents, OWNER, minutes, json.dumps(content), 2)
+        self.add(contents, OWNER, 80, "{", 2)
+        self.add(contents, OWNER, 81, "[" * 100_000, 2)
+
+        self.say(payments, OWNER, 90, "[a)", amount=1)
+        self.say(payments, OWNER, 91, script, amount=9_000_000_000)
+        for chat in self.chats.values():
+            chat.sort(key=lambda transaction: -transaction["timestamp"])
 
     def add(self, sender, recipient, minutes, content, chat_type, amount=0):
         encrypted, nonce = sender.encrypt(content.encode(), recipient)
@@ -305,18 +372,19 @@ def adm_api(world, path, query, body):
     if path == "/api/states/get":
         value = world.states.get((query.get("senderId"), query.get("key")))
         sender = next((k for k in everyone if k.address == query.get("senderId")), OWNER)
+        timestamp = int(world.now) - ADAMANT_EPOCH - 86400
         transactions = [] if value is None else [{
             "id": "6000000000000000001",
             "height": 50_000_000,
             "blockId": "1",
             "type": 9,
-            "timestamp": int(world.now) - ADAMANT_EPOCH - 86400,
+            "timestamp": timestamp,
             "senderPublicKey": sender.public.hex(),
             "senderId": sender.address,
             "recipientId": None,
             "amount": 0,
             "fee": 100000,
-            "signature": "00" * 64,
+            "signature": sender.sign_state(timestamp, query["key"], value),
             "confirmations": 1000,
             "asset": {"state": {"key": query["key"], "value": value, "type": 0}},
         }]
@@ -333,9 +401,11 @@ def adm_api(world, path, query, body):
         if match[2]:
             messages = world.chats.get(match[2], [])
             return adm_response(count=str(len(messages)), messages=messages[offset:offset + limit], participants=[])
-        rooms = sorted(world.chats.values(), key=lambda chat: -chat[0]["timestamp"])
+        rooms = sorted(filter(None, world.chats.values()), key=lambda chat: -chat[0]["timestamp"])
         chats = [{"lastTransaction": chat[0], "participants": []} for chat in rooms]
-        return adm_response(count=str(len(chats)), chats=chats[offset:offset + limit])
+        # A broken node promises more chats than it has
+        count = len(chats) + (5 if world.locale == "hostile" else 0)
+        return adm_response(count=str(count), chats=chats[offset:offset + limit])
     if path == "/api/chats/process":
         return adm_response(transactionId=world.receive(body["transaction"]))
     if path in ("/api/chats/get", "/api/transactions"):

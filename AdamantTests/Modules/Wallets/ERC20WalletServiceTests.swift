@@ -138,10 +138,6 @@ final class ERC20WalletServiceTests: XCTestCase {
     func test_createTransaction_correctFields() async throws {
         // GIVEN
         makeTransactionsCountMock()
-        var calledMakeDecimals = false
-        makeDecimalsMock {
-            calledMakeDecimals = true
-        }
 
         // WHEN
         let result = await Result(catchingAsync: {
@@ -154,38 +150,39 @@ final class ERC20WalletServiceTests: XCTestCase {
         })
 
         // THEN
-        XCTAssertTrue(calledMakeDecimals)
         XCTAssertNil(result.error)
         let transaction = try XCTUnwrap(result.value)
         XCTAssertEqual(transaction.from?.address, Constants.validEthAddress)
         XCTAssertEqual(transaction.to.address.lowercased(), Constants.token.contractAddress.lowercased())
         XCTAssertEqual(transaction.nonce, BigUInt(exactly: Constants.nonce))
         XCTAssertEqual(transaction.gasPrice, BigUInt(clamping: 11).toWei())
-        XCTAssertEqual(transaction.hashForSignature(), Constants.expectedHashForSignature)
+        XCTAssertEqual(transaction.value, .zero)
+        // The amount depends only on the decimals of the token in the app, nodes are not asked about them
+        XCTAssertEqual(transaction.data.toHexString(), Constants.expectedData)
+    }
+
+    func test_createTransaction_muchBiggerFeeThrowsError() async throws {
+        // GIVEN
+        makeTransactionsCountMock()
+
+        // WHEN
+        let result = await Result(catchingAsync: {
+            try await self.sut.createTransaction(
+                recipient: Constants.toEthAddress,
+                amount: 10,
+                fee: 0.000000001,
+                comment: nil
+            )
+        })
+
+        // THEN
+        XCTAssertEqual(result.error as? WalletServiceError, .feeIncreased)
     }
 }
 
 // MARK: Private
 
 extension ERC20WalletServiceTests {
-    fileprivate func makeDecimalsMock(_ onCall: @escaping () -> Void) {
-        let prevHandler = MockURLProtocol.requestHandler
-        MockURLProtocol.requestHandler = MockURLProtocol.combineHandlers(
-            prevHandler
-        ) { request in
-            guard let stream = request.httpBodyStream else { return nil }
-
-            let ethBody = try JSONDecoder().decode(EthRequestBody.self, from: Data(reading: stream))
-            guard ethBody.method == Constants.ethCallMethod else { return nil }
-            onCall()
-            XCTAssertEqual((ethBody.params[0] as? [String: Any])?["to"] as? String, Constants.token.contractAddress.lowercased())
-            return try self.makeResponseAndMockData(
-                url: request.url!,
-                ethResponse: EthAPIResponse(result: Constants.decimalsMethodResponse)
-            )
-        }
-    }
-
     fileprivate func makeTransactionsCountMock() {
         let prevHandler = MockURLProtocol.requestHandler
         MockURLProtocol.requestHandler = MockURLProtocol.combineHandlers(
@@ -253,15 +250,11 @@ private enum Constants {
     static let validEthAddress = "0xBA5CE20aE344CDBd6eAA01ffdDF1976d35Be142d"
 
     static let transactionCountResponseMethod = "eth_getTransactionCount"
-    static let decimalsMethod = "decimals"
-    static let ethCallMethod = "eth_call"
     static let nonce = 2
-    static let decimalsMethodResponse = "0x0000000000000000000000000000000000000000000000000000000000000006"
 
-    static let expectedHashForSignature = Data([
-        19, 32, 58, 56, 131, 178, 156, 49, 149,
-        112, 90, 80, 243, 4, 152, 101, 158, 186,
-        191, 16, 58, 253, 186, 73, 77, 9, 179,
-        26, 213, 185, 77, 201
-    ])
+    /// transfer(address,uint256) with 10 tokens
+    static let expectedData =
+        "a9059cbb"
+        + "000000000000000000000000abfdf505ffd5587d9e7707dfb47f45af1f03e275"
+        + "0000000000000000000000000000000000000000000000008ac7230489e80000"
 }

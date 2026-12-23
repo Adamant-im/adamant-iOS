@@ -47,16 +47,16 @@ final class GasParametersTests: XCTestCase {
 
     func test_asWei_keepsEveryDigit() throws {
         let amount = try XCTUnwrap(Decimal(string: "1234567.123456789012345678"))
-        XCTAssertEqual(amount.asWei, BigUInt("1234567123456789012345678"))
+        XCTAssertEqual(amount.asInteger(decimals: 18), BigUInt("1234567123456789012345678"))
     }
 
     func test_asWei_roundsDown() throws {
         let amount = try XCTUnwrap(Decimal(string: "0.0000000000000000019"))
-        XCTAssertEqual(amount.asWei, 1)
+        XCTAssertEqual(amount.asInteger(decimals: 18), 1)
     }
 
     func test_asWei_rejectsInvalidAmounts() {
-        XCTAssertNil(Decimal.nan.asWei)
-        XCTAssertNil(Decimal(-1).asWei)
+        XCTAssertNil(Decimal.nan.asInteger(decimals: 18))
+        XCTAssertNil(Decimal(-1).asInteger(decimals: 18))
     }
 }

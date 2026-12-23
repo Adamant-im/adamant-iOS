@@ -1,3 +1,6 @@
+• Corregido: un mensaje con un script podía cerrar la app al abrirla
+• La app está protegida contra mensajes y archivos dañinos y datos incorrectos de los nodos
+• Mejor protección de la frase de contraseña y del PIN
 • Nuevos idiomas: español, francés, japonés y árabe. Se han revisado los textos en los demás idiomas
 • Los envíos de Ethereum y tokens están listos para la próxima actualización de Ethereum
 • Un envío ya no aparece como fallido mientras los nodos no responden
@@ -7,3 +10,4 @@
 • Nueva lista de nodos y recuperación más rápida tras problemas de conexión
 • iPad y Mac: el chat abierto aparece resaltado, los menús y las notificaciones funcionan mejor
 • Requiere iOS 16 o macOS 13
+• Si actualiza desde la versión 3.8 o anterior, inicie sesión de nuevo con su frase de contraseña

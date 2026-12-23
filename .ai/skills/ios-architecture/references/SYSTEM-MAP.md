@@ -53,7 +53,7 @@ Detailed map of file locations and responsibilities.
 - `Adamant.xcworkspace/` — Workspace to open; `xcshareddata/swiftpm/Package.resolved` pins versions of dependencies
 - `Package.swift` files — Dependencies of local packages; dependencies of the app itself are in the project
 - `Makefile`, `scripts/` — Development commands
-- `Templates/` — Templates of mocks and secrets
+- `Templates/` — Templates of mocks
 - `.github/workflows/ci.yml` — Build and tests on two versions of Xcode
 
 ## Utilities and Helpers

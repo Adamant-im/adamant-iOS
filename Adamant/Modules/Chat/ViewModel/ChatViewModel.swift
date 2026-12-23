@@ -473,7 +473,7 @@ final class ChatViewModel: NSObject {
                 return
             }
 
-            guard let room = await self.chatsProvider.getChatroom(for: adm.address) else {
+            guard let room = self.chatsProvider.getChatroom(for: adm.address) else {
                 await self.findAccount(with: adm.address, name: adm.name, message: adm.message)
                 return
             }
@@ -1826,6 +1826,7 @@ extension ChatViewModel {
         }
 
         dialog.send(.progress(false))
+        guard !files.isEmpty else { return }
         let index = files.firstIndex(where: { $0.assetId == id }) ?? .zero
         presentDocumentViewerVC.send((files, index))
     }

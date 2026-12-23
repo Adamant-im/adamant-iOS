@@ -1,3 +1,6 @@
+• Behoben: Eine Nachricht mit einem Skript konnte die App beim Öffnen abstürzen lassen
+• Die App ist vor schädlichen Nachrichten, Dateien und falschen Daten von Nodes geschützt
+• Besserer Schutz für Passphrase und PIN
 • Neue Sprachen: Spanisch, Französisch, Japanisch und Arabisch. Die Texte in allen anderen Sprachen wurden überprüft
 • Ethereum- und Token-Überweisungen sind bereit für das kommende Ethereum-Upgrade
 • Eine Überweisung wird nicht mehr als fehlgeschlagen angezeigt, solange die Knoten nicht antworten
@@ -7,3 +10,4 @@
 • Neue Knotenliste, schnellere Wiederherstellung nach Verbindungsproblemen
 • iPad und Mac: Der offene Chat ist hervorgehoben, Menüs und Benachrichtigungen funktionieren besser
 • Erfordert iOS 16 oder macOS 13
+• Beim Update von Version 3.8 oder älter melden Sie sich erneut mit Ihrer Passphrase an

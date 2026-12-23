@@ -392,7 +392,7 @@ final class LoginViewController: FormViewController {
                 let encodedPassphrase = AdamantUriTools.encode(request: AdamantUri.passphrase(passphrase: passphrase))
 
                 let didSelectAction: ((ShareType) -> Void)? = { [weak self] type in
-                    guard case .copyToPasteboard = type else {
+                    guard case .copySecretToPasteboard = type else {
                         return
                     }
 
@@ -403,7 +403,7 @@ final class LoginViewController: FormViewController {
 
                 dialogService.presentShareAlertFor(
                     string: passphrase,
-                    types: [.copyToPasteboard, .share, .generateQr(encodedContent: encodedPassphrase, sharingTip: nil, withLogo: false)],
+                    types: [.copySecretToPasteboard, .share, .generateQr(encodedContent: encodedPassphrase, sharingTip: nil, withLogo: false)],
                     excludedActivityTypes: ShareContentType.passphrase.excludedActivityTypes,
                     animated: true,
                     from: nil,

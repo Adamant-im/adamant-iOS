@@ -107,19 +107,13 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         }
 
         // Setup transactions statuses observing
-        if let service = container.resolve(TransactionsStatusServiceComposeProtocol.self) {
-            Task { await service.startObserving() }
-        }
+        container.resolve(TransactionsStatusServiceComposeProtocol.self)?.startObserving()
 
         // Setup transactions reply observing
-        if let service = container.resolve(RichTransactionReplyService.self) {
-            Task { await service.startObserving() }
-        }
+        container.resolve(RichTransactionReplyService.self)?.startObserving()
 
         // Setup transactions react observing
-        if let service = container.resolve(RichTransactionReactService.self) {
-            Task { await service.startObserving() }
-        }
+        container.resolve(RichTransactionReactService.self)?.startObserving()
 
         // Register repeater services
         if let chatsProvider = container.resolve(ChatsProvider.self) {
@@ -327,10 +321,10 @@ extension AppDelegate {
     }
 
     func fetchBackgroundData(notificationsService: NotificationsService) async -> [FetchResult] {
-        let services: [BackgroundFetchService] = [
-            container.resolve(ChatsProvider.self) as! BackgroundFetchService,
-            container.resolve(TransfersProvider.self) as! BackgroundFetchService
-        ]
+        let services = [
+            container.resolve(ChatsProvider.self) as? BackgroundFetchService,
+            container.resolve(TransfersProvider.self) as? BackgroundFetchService
+        ].compactMap { $0 }
 
         return await withTaskGroup(of: FetchResult.self) { group in
             for case let service in services {
@@ -360,7 +354,7 @@ extension AppDelegate {
         }
 
         guard let stack = container.resolve(CoreDataStack.self), let chatProvider = container.resolve(ChatsProvider.self) else {
-            fatalError("Whoa...")
+            return
         }
 
         let request = NSFetchRequest<MessageTransaction>(entityName: MessageTransaction.entityName)

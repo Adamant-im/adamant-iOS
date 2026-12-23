@@ -300,7 +300,7 @@ extension AdmWalletService: SwinjectDependentService {
         coreDataStack = container.resolve(CoreDataStack.self)
         vibroService = container.resolve(VibroService.self)
 
-        Task {
+        Task { @MainActor in
             let controller = await transfersProvider.unreadTransfersController()
 
             do {

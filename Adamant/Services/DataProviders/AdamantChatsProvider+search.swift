@@ -11,7 +11,7 @@ import CoreData
 import Foundation
 
 extension AdamantChatsProvider {
-    func getMessages(containing text: String, in chatroom: Chatroom?) -> [MessageTransaction]? {
+    @MainActor func getMessages(containing text: String, in chatroom: Chatroom?) -> [MessageTransaction]? {
         let request = NSFetchRequest<MessageTransaction>(entityName: "MessageTransaction")
 
         if let chatroom = chatroom {
@@ -39,31 +39,5 @@ extension AdamantChatsProvider {
         }
 
         return nil
-    }
-
-    func isTransactionUnique(_ transaction: RichMessageTransaction) -> Bool {
-        guard
-            let type = transaction.richType,
-            let hash = transaction.getRichValue(for: RichContentKeys.transfer.hash)
-        else {
-            return false
-        }
-
-        let request = NSFetchRequest<RichMessageTransaction>(entityName: "RichMessageTransaction")
-
-        request.predicate = NSCompoundPredicate(andPredicateWithSubpredicates: [
-            NSPredicate(format: "richType == %@", type),
-            NSPredicate(format: "richContent.hash CONTAINS[cd] %@", hash)
-        ])
-
-        request.sortDescriptors = .sortChatTransactions(ascending: false)
-
-        do {
-            let results = try stack.container.viewContext.fetch(request)
-            return results.count <= 1
-        } catch let error {
-            print(error)
-            return false
-        }
     }
 }

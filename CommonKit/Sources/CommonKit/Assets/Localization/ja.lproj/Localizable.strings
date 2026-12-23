@@ -844,6 +844,9 @@
 /* Pinpad: Ask user to repeat new pin */
 "Pinpad.ReenterPin" = "PINコードを再入力";
 
+/* Pinpad: Several wrong pins were entered. %@ for time, e.g. '5 minutes' */
+"Pinpad.TooManyAttempts" = "試行回数が多すぎます。%@後にもう一度お試しください";
+
 /* QRGenerator: Bad Internal generator error message format. Using %@ for error description */
 "QrGeneratorScene.Error.InternalErrorFormat" = "内部エラー: %@。不具合をご報告ください";
 
@@ -903,6 +906,9 @@
 
 /* Shared alert notification: message about item copied to pasteboard. */
 "Shared.CopiedToPasteboard" = "クリップボードにコピーしました";
+
+/* Shared alert notification: a passphrase or a private key is copied, the system will remove it from the clipboard in 2 minutes */
+"Shared.SecretCopiedToPasteboard" = "コピーしました。クリップボードは2分後に消去されます";
 
 /* Shared alert 'Copy' button. Used anywhere. Used for copy-paste info. */
 "Shared.CopyToPasteboard" = "クリップボードにコピー";
@@ -1212,6 +1218,9 @@
 
 /* Wallet Services: Shared error, invalid amount format. %@ for amount */
 "WalletServices.SharedErrors.InvalidAmountFormat" = "送金額が無効です: %@";
+
+/* Wallet Services: Shared error, the network fee became much bigger than the one shown to the user */
+"WalletServices.SharedErrors.FeeIncreased" = "ネットワーク手数料が上がりました。新しい手数料を確認して、もう一度お試しください";
 
 /* Wallet Services: Shared error, transaction not found */
 "WalletServices.SharedErrors.TransactionNotFound" = "取引が見つかりません";

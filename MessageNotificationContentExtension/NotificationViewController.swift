@@ -152,12 +152,7 @@ class NotificationViewController: UIViewController, UNNotificationContentExtensi
 
         senderAvatarImageView.image = avatarService.avatar(for: transaction.senderPublicKey, size: Double(senderAvatarImageView.frame.height))
 
-        let parsed = MarkdownParser(font: messageLabel.font).parse(message)
-        if parsed.string.count != message.count {
-            messageLabel.attributedText = parsed
-        } else {
-            messageLabel.text = message
-        }
+        messageLabel.attributedText = MarkdownParser.forMessages(font: messageLabel.font, color: .label).parseMessage(message)
 
         dateLabel.text = transaction.date.humanizedDateTime()
 

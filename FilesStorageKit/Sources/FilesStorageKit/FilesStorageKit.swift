@@ -37,7 +37,7 @@ public final class FilesStorageKit: FilesStorageProtocol, @unchecked Sendable {
     }
 
     public func cacheImageToMemoryIfNeeded(id: String, data: Data) -> UIImage? {
-        guard let image = UIImage(data: data),
+        guard let image = UIImage.limited(data: data),
             cachedImages.object(forKey: id as NSString) == nil
         else {
             return nil
@@ -197,7 +197,7 @@ public final class FilesStorageKit: FilesStorageProtocol, @unchecked Sendable {
         } else {
             fileURL = folder.appendingPathComponent(name).appendingPathExtension("jpeg")
         }
-        
+
         try data.write(to: fileURL, options: [.atomic, .completeFileProtection])
 
         return fileURL
@@ -287,9 +287,16 @@ extension FilesStorageKit {
             }
         }
 
-        previewFiles.prefix(maxCachedFilesToLoad).forEach { file in
-            if let data = UIImage(contentsOfFile: file.url.path) {
-                cachedImages.setObject(data, forKey: file.id as NSString)
+        // The storage is created while the app is starting, so images are loaded in background
+        let previews = previewFiles.prefix(maxCachedFilesToLoad)
+        DispatchQueue.global(qos: .utility).async { [weak self] in
+            for file in previews {
+                guard
+                    let self, !isCachedInMemory(file.id),
+                    let data = try? Data(contentsOf: file.url, options: .mappedIfSafe)
+                else { continue }
+
+                cacheFileToMemory(data: data, id: file.id)
             }
         }
     }
@@ -334,14 +341,15 @@ extension FilesStorageKit {
 
         if fileType == .image,
             isPreview,
-            let uiImage = UIImage(contentsOfFile: url.path)
+            let data = try? Data(contentsOf: url, options: .mappedIfSafe),
+            let uiImage = UIImage.limited(data: data)
         {
             cachedImages.setObject(uiImage, forKey: file.id as NSString)
         }
     }
 
     fileprivate func cacheFileToMemory(data: Data, id: String) {
-        guard let uiImage = UIImage(data: data) else { return }
+        guard let uiImage = UIImage.limited(data: data) else { return }
 
         cachedImages.setObject(uiImage, forKey: id as NSString)
     }
@@ -357,6 +365,10 @@ extension FilesStorageKit {
         fileType: FileType,
         isPreview: Bool
     ) throws {
+        guard id.isValidFileID, ownerId.isValidFileID, recipientId.isValidFileID else {
+            throw FileValidationError.fileNotFound
+        }
+
         let folder = try FileManager.default.url(
             for: .cachesDirectory,
             in: .userDomainMask,
@@ -368,7 +380,7 @@ extension FilesStorageKit {
 
         let mainExtension =
             !fileExtension.isEmpty
-            ? ".\(fileExtension)"
+            ? ".\(fileExtension.replacingOccurrences(of: ".", with: "_").safeFileName)"
             : .empty
 
         let additionalExtension =

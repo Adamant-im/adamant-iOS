@@ -12,6 +12,7 @@ import MessageUI
 import PopupKit
 import SafariServices
 import UIKit
+import UniformTypeIdentifiers
 
 @MainActor
 final class AdamantDialogService: DialogService {
@@ -445,6 +446,18 @@ extension AdamantDialogService {
                     }
                 )
 
+            case .copySecretToPasteboard:
+                alert.addAction(
+                    UIAlertAction(title: type.localized, style: .default) { [weak self] _ in
+                        UIPasteboard.general.setItems(
+                            [[UTType.utf8PlainText.identifier: stringForPasteboard]],
+                            options: [.localOnly: true, .expirationDate: Date().addingTimeInterval(secretLifetime)]
+                        )
+                        self?.showToastMessage(String.adamant.alert.secretCopiedToPasteboard)
+                        didSelect?(.copySecretToPasteboard)
+                    }
+                )
+
             case .share:
                 alert.addAction(
                     UIAlertAction(title: type.localized, style: .default) { [weak self] _ in
@@ -729,3 +742,6 @@ private let warningImage = UIImage(
 )!
 
 private let noConnectionNotificationId = "noConnection"
+
+/// How long a copied passphrase stays in the clipboard. The notification has the same time
+private let secretLifetime: TimeInterval = 2 * 60

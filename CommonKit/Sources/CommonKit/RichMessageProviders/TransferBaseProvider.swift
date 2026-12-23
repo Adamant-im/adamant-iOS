@@ -6,7 +6,6 @@
 //  Copyright © 2019 Adamant. All rights reserved.
 //
 
-import MarkdownKit
 import UIKit
 import UserNotifications
 
@@ -43,8 +42,7 @@ public class TransferBaseProvider: TransferNotificationContentProvider {
         var body = String.adamant.notifications.yourTransferBody(with: amountFormated)
 
         if let comment = comment {
-            let stripped = MarkdownParser().parse(comment).string
-            body = "\(body)\n\(stripped)"
+            body = "\(body)\n\(comment.withoutMarkdown)"
         }
 
         let identifier = type(of: self).richMessageType

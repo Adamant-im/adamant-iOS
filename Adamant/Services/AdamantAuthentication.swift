@@ -48,47 +48,25 @@ final class AdamantAuthentication: LocalAuthentication {
     }
 
     func authorizeUser(reason: String, completion: @escaping (AuthenticationResult) -> Void) {
-        let context = LAContext()
-        context.evaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, localizedReason: reason) { (success, error) in
-            if success {
-                completion(.success)
-                return
-            }
-
-            guard let error = error as? LAError else {
-                completion(.failed)
-                return
-            }
-
-            if error.code == LAError.userFallback {
-                completion(.fallback)
-                return
-            }
-
-            if error.code == LAError.userCancel {
-                completion(.cancel)
-                return
-            }
-
-            let tryDeviceOwner = error.code == LAError.biometryLockout
-
-            if tryDeviceOwner {
-                context.evaluatePolicy(.deviceOwnerAuthentication, localizedReason: reason) { (success, error) in
-                    let result: AuthenticationResult
-
-                    if success {
-                        result = .success
-                    } else if let error = error as? LAError, error.code == LAError.userCancel {
-                        result = .cancel
-                    } else {
-                        result = .failed
-                    }
-
-                    completion(result)
+        LAContext().evaluatePolicy(
+            .deviceOwnerAuthenticationWithBiometrics,
+            localizedReason: reason
+        ) { success, error in
+            let result: AuthenticationResult =
+                switch (success, (error as? LAError)?.code) {
+                case (true, _):
+                    .success
+                // After several failures the system asks for the passcode of the device. Someone else may know it,
+                // for example, a family member, so the app asks for its own PIN.
+                case (_, .userFallback), (_, .biometryLockout):
+                    .fallback
+                case (_, .userCancel):
+                    .cancel
+                default:
+                    .failed
                 }
-            } else {
-                completion(.failed)
-            }
+
+            DispatchQueue.main.async { completion(result) }
         }
     }
 }

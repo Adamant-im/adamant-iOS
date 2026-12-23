@@ -11,6 +11,7 @@ extension StoreKey {
         public static let publicKey = "accountService.publicKey"
         public static let privateKey = "accountService.privateKey"
         public static let pin = "accountService.pin"
+        public static let pinFailures = "accountService.pinFailures"
         public static let useBiometry = "accountService.useBiometry"
         public static let passphrase = "accountService.passphrase"
         public static let showedV12 = "accountService.showedV12"

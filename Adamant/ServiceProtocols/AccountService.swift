@@ -189,7 +189,11 @@ protocol AccountService: AnyObject, Sendable {
     func dropSavedAccount()
 
     /// If we have stored data with pin, validate it. If no data saved, always returns false.
+    /// After several wrong pins returns false for any pin until `pinDelay` passes.
     func validatePin(_ pin: String) -> Bool
+
+    /// Seconds until the next pin can be checked
+    var pinDelay: TimeInterval { get }
 
     /// Update use TouchID or FaceID to log in
     func updateUseBiometry(_ newValue: Bool)

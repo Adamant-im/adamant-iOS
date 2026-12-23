@@ -13,6 +13,12 @@ extension String.adamant.alert {
     static var copyToPasteboard: String {
         String.localized("Shared.CopyToPasteboard", comment: "Shared alert 'Copy' button. Used anywhere. Used for copy-paste info.")
     }
+    static var secretCopiedToPasteboard: String {
+        String.localized(
+            "Shared.SecretCopiedToPasteboard",
+            comment: "Shared alert notification: a passphrase or a private key is copied, the system will remove it from the clipboard in 2 minutes"
+        )
+    }
     static var share: String {
         String.localized("Shared.Share", comment: "Shared alert 'Share' button. Used anywhere for presenting standart iOS 'Share' menu.")
     }
@@ -68,6 +74,8 @@ enum AddressChatShareType {
 
 enum ShareType {
     case copyToPasteboard
+    /// For passphrases and private keys: other devices don't get it, and the system removes it soon
+    case copySecretToPasteboard
     case share
     case generateQr(encodedContent: String?, sharingTip: String?, withLogo: Bool)
     case openInExplorer(url: URL)
@@ -79,7 +87,7 @@ enum ShareType {
 
     var localized: String {
         switch self {
-        case .copyToPasteboard:
+        case .copyToPasteboard, .copySecretToPasteboard:
             return String.adamant.alert.copyToPasteboard
 
         case .share:

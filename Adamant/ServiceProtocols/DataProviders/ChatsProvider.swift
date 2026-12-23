@@ -239,12 +239,12 @@ protocol ChatsProvider: DataProvider, Actor {
     var chatLoadedMessages: [String: Int] { get }
 
     // MARK: - Getting chats and messages
-    func getChatroom(for adm: String) -> Chatroom?
+    @MainActor func getChatroom(for adm: String) -> Chatroom?
     func getChatroomsController() -> NSFetchedResultsController<Chatroom>
     @MainActor func getChatController(for chatroom: Chatroom) -> NSFetchedResultsController<ChatTransaction>
     func getChatRooms(offset: Int?) async
     func getChatMessages(with addressRecipient: String, offset: Int?) async
-    nonisolated func getChatTransactionFromDB(id: String) -> ChatTransaction?
+    @MainActor func getChatTransactionFromDB(id: String) -> ChatTransaction?
     func isChatLoading(with addressRecipient: String) -> Bool
     func isChatLoaded(with addressRecipient: String) -> Bool
 
@@ -318,6 +318,5 @@ protocol ChatsProvider: DataProvider, Actor {
     ) async throws -> ChatTransaction
 
     // MARK: - Search
-    func getMessages(containing text: String, in chatroom: Chatroom?) -> [MessageTransaction]?
-    func isTransactionUnique(_ transaction: RichMessageTransaction) -> Bool
+    @MainActor func getMessages(containing text: String, in chatroom: Chatroom?) -> [MessageTransaction]?
 }
