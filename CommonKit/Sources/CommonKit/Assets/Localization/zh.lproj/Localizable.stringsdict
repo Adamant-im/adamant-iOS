@@ -13,9 +13,9 @@
 			<key>NSStringFormatSpecTypeKey</key>
 			<string>NSStringPluralRuleType</string>
 			<key>other</key>
-			<string>%d分鐘前</string>
+			<string>%d分钟前</string>
 			<key>one</key>
-			<string>%d分鐘前</string>
+			<string>%d分钟前</string>
 		</dict>
 	</dict>
 	<key>Doge.TransactionDetails.SendersFormat</key>
