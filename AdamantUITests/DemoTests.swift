@@ -100,10 +100,16 @@ extension DemoTests {
         passphrase.tap()
         // The account exists only on the demo server
         passphrase.typeText("crystal garden museum lawn velvet solar pencil harvest orbit tunnel canvas game")
-        app.cells["login"].tap()
 
+        // Nodes may answer too late while the simulator is starting. Such a login fails and starts a new check of nodes
+        let login = app.cells["login"]
+        for _ in 0..<4 where passphrase.exists && login.isHittable {
+            login.tap()
+            wait(timeout: 25) { !passphrase.exists }
+        }
+
+        XCTAssertFalse(passphrase.exists, "The login screen is still open")
         XCTAssertTrue(button("chats_tab").waitForExistence(timeout: 60), "Not logged in")
-        XCTAssertTrue(wait(timeout: 60) { !passphrase.exists }, "The login screen is still open")
     }
 
     fileprivate func button(_ identifier: String) -> XCUIElement {

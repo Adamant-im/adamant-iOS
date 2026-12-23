@@ -479,6 +479,9 @@ class Server(ThreadingHTTPServer):
 
 if __name__ == "__main__":
     port = int(sys.argv[1]) if len(sys.argv) > 1 else 8080
+    # The app sends many requests at once when it starts, they should not wait for the pictures
+    for locale in TEXTS:
+        world(locale)
     server = Server(("127.0.0.1", port), Handler)
     print(f"Listening on http://127.0.0.1:{port}, address {OWNER.address}", flush=True)
     server.serve_forever()
