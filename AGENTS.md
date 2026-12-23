@@ -89,14 +89,14 @@ A change is not complete until all conditions hold:
 
 ## Commands
 
-- `make setup` — install tools and create placeholder secrets
+- `make setup` — install tools and generate mocks
 - `make build`, `make test` — build the app and run unit tests in a simulator
 - `make uitest` — run UI tests with a demo server, no real accounts are needed
 - `make format` — format changed Swift files
 - `make localizations` — check strings in all languages
 - `make wallets` — update coins, tokens and nodes from `adamant-wallets`
 
-Open `Adamant.xcworkspace`, not the project. Never overwrite or commit `AdamantSecret.swift`.
+Open `Adamant.xcworkspace`, not the project. The app has no built-in secrets, never add them.
 
 ## Agent Skills
 

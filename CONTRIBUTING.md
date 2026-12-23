@@ -17,7 +17,7 @@ make setup
 open Adamant.xcworkspace
 ```
 
-`make setup` installs Sourcery and xcbeautify, and creates `AdamantSecret.swift` with placeholders. Always open the workspace, not the project. Swift packages are downloaded by Xcode.
+`make setup` installs Sourcery and xcbeautify, and generates mocks for tests. Always open the workspace, not the project. Swift packages are downloaded by Xcode.
 
 To run the app on your own device, choose your team and change the bundle identifiers and app groups in the target settings.
 
@@ -85,8 +85,7 @@ Dependencies are Swift packages. Their exact versions are pinned in `Adamant.xcw
 
 1. Run `make wallets` and commit the changes
 2. Set `MARKETING_VERSION` of all targets. `CURRENT_PROJECT_VERSION` has to be greater than in the previous build of the same version
-3. Update `AppStore/metadata/*/release_notes.txt`, and the screenshots if the main screens changed
+3. Update `AppStore/metadata/*/release_notes.txt` and `keywords.txt`, and the screenshots if the main screens changed
 4. Merge to `develop`, then `develop` to `master`
-5. Put the real `AdamantSecret.swift` in place. With placeholders, the update can't read what the released app stored in Keychain, and users have to log in again
-6. Archive the `Adamant.Release` scheme, upload it to App Store Connect and check it in TestFlight on iPhone, iPad and Mac
-7. Tag the commit with the version and publish the release on GitHub
+5. Archive the `Adamant.Release` scheme, upload it to App Store Connect and check it in TestFlight on iPhone, iPad and Mac
+6. Tag the commit with the version and publish the release on GitHub
