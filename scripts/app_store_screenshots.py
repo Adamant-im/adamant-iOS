@@ -1,13 +1,12 @@
 #!/usr/bin/env python3
 """Make App Store pictures: put raw screenshots into device frames and add localized captions.
 
-Usage: scripts/app_store_screenshots.py <raw folder> [output folder]
-
-Raw screenshots are named <raw folder>/<iphone|ipad>/<locale>/<screen>.png, where the locale is
+Raw screenshots are named <raw_folder>/<iphone|ipad>/<locale>/<screen>.png, where the locale is
 one of the folders in AppStore/metadata and the screen is one of the keys in CAPTIONS.
 Requires Pillow with Raqm (the Arabic text is not shaped without it).
 """
 
+import argparse
 import functools
 import pathlib
 import sys
@@ -178,22 +177,22 @@ def make_picture(raw_path, output_path, device, locale, title, text):
 
 
 def main():
-    if len(sys.argv) < 2:
-        sys.exit(__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("raw_folder", type=pathlib.Path)
+    parser.add_argument("output", type=pathlib.Path, nargs="?", default=ROOT / "AppStore/screenshots")
+    arguments = parser.parse_args()
     if not features.check("raqm"):
         sys.exit("Pillow is built without Raqm")
 
-    raw_folder = pathlib.Path(sys.argv[1])
-    output = pathlib.Path(sys.argv[2]) if len(sys.argv) > 2 else ROOT / "AppStore/screenshots"
     missing = []
     jobs = []
 
     for device in DEVICES:
         for number, (screen, captions) in enumerate(CAPTIONS.items(), 1):
             for locale, caption in captions.items():
-                path = raw_folder / device / locale / f"{screen}.png"
+                path = arguments.raw_folder / device / locale / f"{screen}.png"
                 if path.exists():
-                    jobs.append((path, output / locale / f"{device}-{number}-{screen}.png", device, locale, *caption))
+                    jobs.append((path, arguments.output / locale / f"{device}-{number}-{screen}.png", device, locale, *caption))
                 else:
                     missing.append(str(path))
 
