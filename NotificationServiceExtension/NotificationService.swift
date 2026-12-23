@@ -7,7 +7,6 @@
 //
 
 import CommonKit
-import MarkdownKit
 import UserNotifications
 
 class NotificationService: UNNotificationServiceExtension {
@@ -46,12 +45,6 @@ class NotificationService: UNNotificationServiceExtension {
 
     override func didReceive(_ request: UNNotificationRequest, withContentHandler contentHandler: @escaping (UNNotificationContent) -> Void) {
         shouldIgnoreNotification = false
-        AdamantUtilities.consoleLog(
-            "Push notification received",
-            request.content.userInfo.debugDescription,
-            separator: "\n"
-        )
-
         self.contentHandler = contentHandler
         bestAttemptContent = (request.content.mutableCopy() as? UNMutableNotificationContent)
 
@@ -73,7 +66,10 @@ class NotificationService: UNNotificationServiceExtension {
             let passphrase: String = SecureStore.get(passphraseStoreKey),
             let keypair = core.createKeypairFor(passphrase: passphrase, password: .empty),
             AdamantUtilities.generateAddress(publicKey: keypair.publicKey) == pushRecipient
-        else { return }
+        else {
+            contentHandler(bestAttemptContent)
+            return
+        }
 
         // MARK: 2. Get transaction
         guard let transaction = api.getTransaction(by: id) else {
@@ -103,7 +99,12 @@ class NotificationService: UNNotificationServiceExtension {
         }
 
         let contactsBlockList: [String] = SecureStore.get(StoreKey.accountService.blockList) ?? []
-        guard !contactsBlockList.contains(partnerAddress) else { return }
+        guard !contactsBlockList.contains(partnerAddress) else {
+            // The system always shows something, but it can be silent
+            bestAttemptContent.sound = nil
+            contentHandler(bestAttemptContent)
+            return
+        }
 
         // MARK: 4. Address book
         if let addressBook = api.getAddressBook(for: pushRecipient, core: core, keypair: keypair),
@@ -153,8 +154,7 @@ class NotificationService: UNNotificationServiceExtension {
                     )
                 } else {  // Message
                     bestAttemptContent.title = partnerName ?? partnerAddress
-                    var text = MarkdownParser().parse(message).string
-                    text = MessageProcessHelper.process(text)
+                    let text = MessageProcessHelper.process(message.withoutMarkdown)
 
                     bestAttemptContent.body = text
                     bestAttemptContent.categoryIdentifier = AdamantNotificationCategories.message
@@ -201,8 +201,7 @@ class NotificationService: UNNotificationServiceExtension {
                     richContent[RichContentKeys.reply.replyToId] != nil,
                     transaction.amount <= 0
                 {
-                    var text = MarkdownParser().parse(message).string
-                    text = MessageProcessHelper.process(text)
+                    let text = MessageProcessHelper.process(message.withoutMarkdown)
                     content = NotificationContent(
                         title: partnerName ?? partnerAddress,
                         subtitle: nil,
@@ -250,7 +249,7 @@ class NotificationService: UNNotificationServiceExtension {
                     content = NotificationContent(
                         title: partnerName ?? partnerAddress,
                         subtitle: nil,
-                        body: MarkdownParser().parse(text).string,
+                        body: text.withoutMarkdown,
                         attachments: nil,
                         categoryIdentifier: AdamantNotificationCategories.message
                     )
@@ -269,7 +268,7 @@ class NotificationService: UNNotificationServiceExtension {
                     content = NotificationContent(
                         title: partnerName ?? partnerAddress,
                         subtitle: nil,
-                        body: MarkdownParser().parse(text).string,
+                        body: text.withoutMarkdown,
                         attachments: nil,
                         categoryIdentifier: AdamantNotificationCategories.message
                     )
@@ -285,7 +284,7 @@ class NotificationService: UNNotificationServiceExtension {
                     content = NotificationContent(
                         title: partnerName ?? partnerAddress,
                         subtitle: nil,
-                        body: MarkdownParser().parse(text).string,
+                        body: text.withoutMarkdown,
                         attachments: nil,
                         categoryIdentifier: AdamantNotificationCategories.message
                     )

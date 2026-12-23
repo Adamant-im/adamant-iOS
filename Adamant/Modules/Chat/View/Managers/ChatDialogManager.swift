@@ -59,21 +59,21 @@ extension ChatDialogManager {
 
     fileprivate func showDialog(_ dialog: ChatDialog) {
         switch dialog {
-        case let .toast(message):
+        case .toast(let message):
             dialogService.showToastMessage(message)
-        case let .alert(message):
+        case .alert(let message):
             showAlert(message: message)
-        case let .error(message, supportEmail):
+        case .error(let message, let supportEmail):
             dialogService.showError(
                 withMessage: message,
                 supportEmail: supportEmail,
                 error: nil
             )
-        case let .warning(message):
+        case .warning(let message):
             dialogService.showWarning(withMessage: message)
-        case let .richError(error):
+        case .richError(let error):
             dialogService.showRichError(error: error)
-        case let .menu(sender):
+        case .menu(let sender):
             showMenu(sender: sender)
         case .freeTokenAlert:
             showFreeTokenAlert()
@@ -81,27 +81,33 @@ extension ChatDialogManager {
             showNoActiveNodesAlert()
         case .timestampIsInTheFuture:
             showTimestampAlert()
-        case let .removeMessageAlert(id):
+        case .removeMessageAlert(let id):
             showRemoveMessageAlert(id: id)
-        case let .reportMessageAlert(id):
+        case .reportMessageAlert(let id):
             showReportMessageAlert(id: id)
-        case let .admMenu(address, partnerAddress):
+        case .admMenu(let address, let partnerAddress):
             showAdmMenuAction(address, partnerAddress: partnerAddress)
-        case let .dummy(address):
+        case .dummy(let address):
             showDummyAlert(for: address)
-        case let .url(url):
+        case .url(let url):
             showUrl(url)
-        case let .progress(show):
+        case .progress(let show):
             setProgress(show)
-        case let .failedMessageAlert(id, sender):
+        case .failedMessageAlert(let id, let sender):
             showFailedMessageAlert(id: id, sender: sender)
-        case let .presentMenu(
-            presentReactions,
-            arg,
-            didSelectEmojiDelegate,
-            didSelectEmojiAction,
-            didPresentMenuAction,
-            didDismissMenuAction
+        case .presentMenu(
+            let
+                presentReactions,
+            let
+                arg,
+            let
+                didSelectEmojiDelegate,
+            let
+                didSelectEmojiAction,
+            let
+                didPresentMenuAction,
+            let
+                didDismissMenuAction
         ):
             presentMenu(
                 presentReactions: presentReactions,
@@ -428,23 +434,19 @@ extension ChatDialogManager {
     }
 
     fileprivate func showUrl(_ url: URL) {
-        if url.absoluteString.starts(with: "http") {
+        switch url.scheme?.lowercased() {
+        // Safari crashes the app if a link has another scheme
+        case "http", "https":
             let safari = SFSafariViewController(url: url)
             safari.preferredControlTintColor = UIColor.adamant.primary
             safari.modalPresentationStyle = .overFullScreen
             dialogService.present(safari, animated: true, completion: nil)
-        } else if url.absoluteString.starts(with: "mailto") {
-            if UIApplication.shared.canOpenURL(url) {
-                UIApplication.shared.open(url)
-            } else {
-                showAlert(message: String.adamant.chat.noMailAppWarning)
-            }
-        } else {
-            if UIApplication.shared.canOpenURL(url) {
-                UIApplication.shared.open(url)
-            } else {
-                showAlert(message: String.adamant.chat.unsupportedUrlWarning)
-            }
+        case "mailto" where UIApplication.shared.canOpenURL(url):
+            UIApplication.shared.open(url)
+        case "mailto":
+            showAlert(message: String.adamant.chat.noMailAppWarning)
+        default:
+            showAlert(message: String.adamant.chat.unsupportedUrlWarning)
         }
     }
 

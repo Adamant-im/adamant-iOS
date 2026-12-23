@@ -51,7 +51,7 @@ struct InfoServiceMapper: InfoServiceMapperProtocol {
     ) -> NodeStatusInfo {
         .init(
             ping: ping,
-            height: Int(status.lastUpdated.timeIntervalSince1970),
+            height: Int(exactly: status.lastUpdated.timeIntervalSince1970.rounded()) ?? .zero,
             wsEnabled: false,
             wsPort: nil,
             version: status.version

@@ -21,6 +21,7 @@ final class AdamantAccountService: AccountService, @unchecked Sendable {
     private let walletServiceCompose: WalletServiceCompose
     private let currencyInfoService: InfoServiceProtocol
     private let coreDataStack: CoreDataStack
+    private let pinAttemptsLimiter: PinAttemptsLimiter
 
     weak var notificationsService: NotificationsService?
     weak var pushNotificationsTokenService: PushNotificationsTokenService?
@@ -54,6 +55,7 @@ final class AdamantAccountService: AccountService, @unchecked Sendable {
         self.walletServiceCompose = walletServiceCompose
         self.currencyInfoService = currencyInfoService
         self.coreDataStack = coreDataStack
+        self.pinAttemptsLimiter = .init(secureStore: SecureStore)
 
         NotificationCenter.default.addObserver(forName: .AdamantAccountService.forceUpdateBalance, object: nil, queue: OperationQueue.main) { [weak self] _ in
             self?.update(resetBalanceAndUpdate: false, updateOnlyADM: false, updateOnlyVisible: true)
@@ -127,11 +129,21 @@ extension AdamantAccountService {
     }
 
     func validatePin(_ pin: String) -> Bool {
-        guard let savedPin = SecureStore.get(.pin) else {
+        guard pinDelay == .zero, let savedPin = SecureStore.get(.pin) else {
             return false
         }
 
-        return pin == savedPin
+        guard pin == savedPin else {
+            pinAttemptsLimiter.saveFailure()
+            return false
+        }
+
+        pinAttemptsLimiter.reset()
+        return true
+    }
+
+    var pinDelay: TimeInterval {
+        pinAttemptsLimiter.delay
     }
 
     private func getSavedKeypair() -> Keypair? {
@@ -343,19 +355,6 @@ extension AdamantAccountService {
         return .success(account: account, alert: nil)
     }
 
-    // MARK: Pincode
-    func loginWith(pincode: String) async throws -> AccountServiceResult {
-        guard let storePin = SecureStore.get(.pin) else {
-            throw AccountServiceError.invalidPassphrase
-        }
-
-        guard storePin == pincode else {
-            throw AccountServiceError.invalidPassphrase
-        }
-
-        return try await loginWithStoredAccount()
-    }
-
     // MARK: Biometry
     @MainActor
     func loginWithStoredAccount() async throws -> AccountServiceResult {
@@ -493,6 +492,7 @@ private enum Key: CaseIterable {
     case publicKey
     case privateKey
     case pin
+    case pinFailures
     case useBiometry
     case passphrase
     case showedV12
@@ -504,6 +504,7 @@ private enum Key: CaseIterable {
         case .publicKey: return StoreKey.accountService.publicKey
         case .privateKey: return StoreKey.accountService.privateKey
         case .pin: return StoreKey.accountService.pin
+        case .pinFailures: return StoreKey.accountService.pinFailures
         case .useBiometry: return StoreKey.accountService.useBiometry
         case .passphrase: return StoreKey.accountService.passphrase
         case .showedV12: return StoreKey.accountService.showedV12

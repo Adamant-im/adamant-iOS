@@ -1483,7 +1483,7 @@ extension AdamantChatsProvider {
         return controller
     }
 
-    func getChatroom(for adm: String) -> Chatroom? {
+    @MainActor func getChatroom(for adm: String) -> Chatroom? {
         let request: NSFetchRequest<Chatroom> = NSFetchRequest(entityName: Chatroom.entityName)
         request.sortDescriptors = [
             NSSortDescriptor(key: "updatedAt", ascending: false),
@@ -1505,9 +1505,8 @@ extension AdamantChatsProvider {
     }
 
     @MainActor func getChatController(for chatroom: Chatroom) -> NSFetchedResultsController<ChatTransaction> {
-        guard let context = chatroom.managedObjectContext else {
-            fatalError()
-        }
+        // A deleted chatroom has no context
+        let context = chatroom.managedObjectContext ?? stack.container.viewContext
 
         let request: NSFetchRequest<ChatTransaction> = NSFetchRequest(entityName: "ChatTransaction")
         request.predicate = NSCompoundPredicate(andPredicateWithSubpredicates: [
@@ -1574,7 +1573,7 @@ extension AdamantChatsProvider {
         }
     }
 
-    nonisolated func getChatTransactionFromDB(id: String) -> ChatTransaction? {
+    @MainActor func getChatTransactionFromDB(id: String) -> ChatTransaction? {
         let request = NSFetchRequest<ChatTransaction>(entityName: "ChatTransaction")
         request.predicate = NSPredicate(format: "transactionId == %@", String(id))
         request.fetchLimit = 1
@@ -1946,8 +1945,8 @@ extension AdamantChatsProvider {
             unreadTransactions.forEach {
                 UserDefaultsManager.addLastReceivedId($0.transactionId)
             }
-            let chatrooms = Dictionary(grouping: unreadTransactions, by: ({ (t: ChatTransaction) -> Chatroom in t.chatroom! }))
-            for (chatroom, trs) in chatrooms {
+            for (chatroom, trs) in Dictionary(grouping: unreadTransactions, by: \.chatroom) {
+                guard let chatroom else { continue }
                 if let address = chatroom.partner?.address {
                     chatroom.isHidden = self.blockList.contains(address)
                 }

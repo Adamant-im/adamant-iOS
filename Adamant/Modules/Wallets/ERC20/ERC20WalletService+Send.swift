@@ -31,6 +31,10 @@ extension ERC20WalletService: WalletServiceTwoStepSend {
             throw WalletServiceError.accountNotFound
         }
 
+        guard let tokenAmount = amount.asInteger(decimals: token.naturalUnits) else {
+            throw WalletServiceError.invalidAmount(amount)
+        }
+
         guard let keystoreManager = await erc20ApiService.keystoreManager else {
             throw WalletServiceError.internalError(message: "Failed to get web3.provider.KeystoreManager", error: nil)
         }
@@ -44,14 +48,14 @@ extension ERC20WalletService: WalletServiceTwoStepSend {
         // MARK: Create transaction
 
         var tx = try await erc20ApiService.requestERC20(token: token) { erc20 in
-            try await erc20.transfer(
+            try erc20.makeTransfer(
                 from: ethWallet.ethAddress,
                 to: ethRecipient,
-                amount: "\(amount)"
-            ).transaction
+                amount: tokenAmount
+            )
         }.get()
 
-        let gas = try await requestGasParameters(for: ethRecipient)
+        let gas = try await requestGasParameters(for: ethRecipient, confirmedFee: fee)
 
         let policies: Policies = Policies(
             gasLimitPolicy: .manual(gas.limit),
@@ -78,5 +82,23 @@ extension ERC20WalletService: WalletServiceTwoStepSend {
         _ = try await erc20ApiService.requestWeb3(waitsForConnectivity: false) { web3 in
             try await web3.eth.send(raw: txEncoded)
         }.get()
+    }
+}
+
+extension ERC20 {
+    /// `transfer` of the library asks a node for the number of decimals, so a wrong node could change the amount.
+    ///
+    /// - Parameter amount: in the smallest units of the token
+    func makeTransfer(from sender: EthereumAddress, to recipient: EthereumAddress, amount: BigUInt) throws -> CodableTransaction {
+        transaction.from = sender
+        transaction.to = address
+        transaction.callOnBlock = .latest
+        contract.transaction = transaction
+
+        guard let operation = contract.createWriteOperation("transfer", parameters: [recipient, amount]) else {
+            throw WalletServiceError.internalError(message: "Can't create a transfer of a token", error: nil)
+        }
+
+        return operation.transaction
     }
 }

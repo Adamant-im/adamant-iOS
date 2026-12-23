@@ -35,10 +35,11 @@ final class AdamantCoinStorageService: NSObject, CoinStorageService {
         self.blockchainType = blockchainType
         super.init()
 
-        try? transactionController.performFetch()
-        transactions = transactionController.fetchedObjects ?? []
-
-        setupObserver()
+        DispatchQueue.onMainThreadSyncSafe {
+            try? transactionController.performFetch()
+            transactions = transactionController.fetchedObjects ?? []
+            setupObserver()
+        }
     }
 
     func append(_ transaction: TransactionDetails) {
@@ -46,15 +47,31 @@ final class AdamantCoinStorageService: NSObject, CoinStorageService {
     }
 
     func append(_ transactions: [TransactionDetails]) {
-        let privateContext = coreDataStack.container.viewContext
-        privateContext.mergePolicy = NSMergePolicy(merge: NSMergePolicyType.mergeByPropertyObjectTrumpMergePolicyType)
+        DispatchQueue.onMainThreadSyncSafe { save(transactions) }
+    }
+
+    func updateStatus(for transactionId: String, status: TransactionStatus?) {
+        DispatchQueue.onMainThreadSyncSafe { saveStatus(status, for: transactionId) }
+    }
+
+    func clear() {
+        DispatchQueue.onMainThreadSyncSafe { transactions = [] }
+    }
+}
+
+/// Wallets call the storage from background threads, but the main context can be used only on the main one
+@MainActor
+extension AdamantCoinStorageService {
+    fileprivate func save(_ transactions: [TransactionDetails]) {
+        let context = coreDataStack.container.viewContext
+        context.mergePolicy = NSMergePolicy(merge: NSMergePolicyType.mergeByPropertyObjectTrumpMergePolicyType)
 
         var savedIds = Set(self.transactions.map { $0.txId })
 
         transactions.forEach { transaction in
             guard savedIds.insert(transaction.txId).inserted else { return }
 
-            let coinTransaction = CoinTransaction(context: privateContext)
+            let coinTransaction = CoinTransaction(context: context)
             coinTransaction.amount = NSDecimalNumber(decimal: transaction.amountValue ?? 0)
             coinTransaction.date = (transaction.dateValue ?? Date()) as NSDate
             coinTransaction.recipientId = transaction.recipientAddress
@@ -68,25 +85,21 @@ final class AdamantCoinStorageService: NSObject, CoinStorageService {
             coinTransaction.nonceRaw = transaction.nonceRaw
         }
 
-        try? privateContext.save()
+        try? context.save()
     }
 
-    func updateStatus(for transactionId: String, status: TransactionStatus?) {
-        let privateContext = coreDataStack.container.viewContext
+    fileprivate func saveStatus(_ status: TransactionStatus?, for transactionId: String) {
+        let context = coreDataStack.container.viewContext
 
         guard
             let transaction = getTransactionFromDB(
                 id: transactionId,
-                context: privateContext
+                context: context
             )
         else { return }
 
         transaction.transactionStatus = status
-        try? privateContext.save()
-    }
-
-    func clear() {
-        transactions = []
+        try? context.save()
     }
 }
 

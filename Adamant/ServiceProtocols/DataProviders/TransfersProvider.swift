@@ -157,8 +157,6 @@ protocol TransfersProvider: DataProvider, Actor {
     func transfersController() -> NSFetchedResultsController<TransferTransaction>
     func unreadTransfersController() -> NSFetchedResultsController<TransferTransaction>
 
-    func transfersController(for account: CoreDataAccount) -> NSFetchedResultsController<TransferTransaction>
-
     // Force update transactions
     func update() async -> TransfersProviderResult?
 
@@ -171,7 +169,7 @@ protocol TransfersProvider: DataProvider, Actor {
     ) async throws -> AdamantTransactionDetails
 
     // MARK: - Transactions
-    func getTransfer(id: String) -> TransferTransaction?
+    @MainActor func getTransfer(id: String) -> TransferTransaction?
     func refreshTransfer(id: String) async throws
 
     /// Load moore transactions

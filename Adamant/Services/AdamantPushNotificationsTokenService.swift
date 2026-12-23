@@ -83,7 +83,6 @@ extension AdamantPushNotificationsTokenService {
         }
 
         let token = mapToken(token)
-        AdamantUtilities.consoleLog("APNS token:", token)
 
         guard token != getToken() else {
             tokenProcessingSemaphore.signal()

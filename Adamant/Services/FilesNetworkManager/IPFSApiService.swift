@@ -77,6 +77,9 @@ final class IPFSApiService: FileApiServiceProtocol {
         id: String,
         downloadProgress: @escaping @Sendable (Progress) -> Void
     ) async -> FileApiServiceResult<Data> {
+        // The ID comes from a message, it must not change the address of the request
+        guard id.isValidFileID else { return .failure(.cantDownloadFile) }
+
         let result: Result<Data, ApiServiceError> = await request { core, origin in
             let result: APIResponseModel = await core.sendRequest(
                 origin: origin,

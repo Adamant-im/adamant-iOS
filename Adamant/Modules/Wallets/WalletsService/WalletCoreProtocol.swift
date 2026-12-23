@@ -39,6 +39,7 @@ enum WalletServiceError: Error, Sendable {
     case transactionNotFound(reason: String)
     case requestCancelled
     case dustAmountError
+    case feeIncreased
 }
 
 extension WalletServiceError: RichError {
@@ -98,6 +99,11 @@ extension WalletServiceError: RichError {
             return String.adamant.sharedErrors.requestCancelled
         case .dustAmountError:
             return String.adamant.sharedErrors.dustError
+        case .feeIncreased:
+            return .localized(
+                "WalletServices.SharedErrors.FeeIncreased",
+                comment: "Wallet Services: Shared error, the network fee became much bigger than the one shown to the user"
+            )
         }
     }
 
@@ -110,7 +116,8 @@ extension WalletServiceError: RichError {
 
     var level: ErrorLevel {
         switch self {
-        case .notLogged, .notEnoughMoney, .networkError, .accountNotFound, .invalidAmount, .walletNotInitiated, .transactionNotFound, .requestCancelled:
+        case .notLogged, .notEnoughMoney, .networkError, .accountNotFound, .invalidAmount, .walletNotInitiated, .transactionNotFound, .requestCancelled,
+            .feeIncreased:
             return .warning
 
         case .dustAmountError, .remoteServiceError:

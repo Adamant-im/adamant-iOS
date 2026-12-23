@@ -10,6 +10,7 @@ import UIKit
 final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     var window: UIWindow?
 
+    private var coverWindow: UIWindow?
     private var interface: MainInterface?
 
     private var appDelegate: AppDelegate? {
@@ -52,9 +53,26 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         appDelegate?.pauseUpdates()
     }
 
-    func sceneDidEnterBackground(_: UIScene) {
+    func sceneWillEnterForeground(_: UIScene) {
+        coverWindow?.isHidden = true
+        coverWindow = nil
+    }
+
+    func sceneDidEnterBackground(_ scene: UIScene) {
         appDelegate?.pauseUpdates()
         appDelegate?.saveAddressBook()
+        coverContent(of: scene)
+    }
+
+    /// The system makes a screenshot for the app switcher and saves it. It must not contain chats and passphrases.
+    private func coverContent(of scene: UIScene) {
+        guard coverWindow == nil, let windowScene = scene as? UIWindowScene else { return }
+
+        let window = UIWindow(windowScene: windowScene)
+        window.windowLevel = .alert + 1
+        window.rootViewController = UIStoryboard(name: "LaunchScreen", bundle: nil).instantiateInitialViewController()
+        window.isHidden = false
+        coverWindow = window
     }
 
     // MARK: - Links

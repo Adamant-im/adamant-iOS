@@ -185,10 +185,8 @@ public struct Transaction {
 
             let keysOfUtxo: [PrivateKey] = keys.filter { $0.publicKey().hashP2pkh == pubkeyHash }
             guard let key = keysOfUtxo.first else {
-                print("No keys to this txout : \(utxo.output.value)")
                 continue
             }
-            print("Value of signing txout : \(utxo.output.value)")
 
             let sighash: Data = transactionToSign.signatureHash(for: utxo.output, inputIndex: i, hashType: SighashType.BTC.ALL)
             let signature: Data = try! BitcoinKit.Crypto.sign(sighash, privateKey: key)

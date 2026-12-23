@@ -61,6 +61,19 @@ public struct Sign: Sendable {
         return signature
     }
 
+    public func verify(message: Bytes, publicKey: Bytes, signature: Bytes) -> Bool {
+        // libsodium reads a fixed number of bytes, so a shorter value would be read out of bounds
+        guard publicKey.count == PublicKeyBytes, signature.count == SignBytes else { return false }
+
+        return .SUCCESS
+            == crypto_sign_verify_detached(
+                signature,
+                message,
+                UInt64(message.count),
+                publicKey
+            ).exitCode
+    }
+
     public init() {}
 }
 

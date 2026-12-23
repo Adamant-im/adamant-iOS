@@ -31,7 +31,7 @@ extension EthWalletService: WalletServiceTwoStepSend {
     ) async throws -> CodableTransaction {
         try await ethApiService.requestWeb3(waitsForConnectivity: false) { [weak self] web3 in
             guard let self = self else { throw WalletServiceError.internalError(.unknownError) }
-            return try await createTransaction(recipient: recipient, amount: amount, web3: web3)
+            return try await createTransaction(recipient: recipient, amount: amount, fee: fee, web3: web3)
         }.get()
     }
 
@@ -39,6 +39,7 @@ extension EthWalletService: WalletServiceTwoStepSend {
     private func createTransaction(
         recipient: String,
         amount: Decimal,
+        fee: Decimal,
         web3: Web3
     ) async throws -> CodableTransaction {
         guard let ethWallet = ethWallet else {
@@ -49,7 +50,7 @@ extension EthWalletService: WalletServiceTwoStepSend {
             throw WalletServiceError.accountNotFound
         }
 
-        guard let bigUIntAmount = amount.asWei else {
+        guard let bigUIntAmount = amount.asInteger(decimals: -Self.currencyExponent) else {
             throw WalletServiceError.invalidAmount(amount)
         }
 
@@ -71,7 +72,7 @@ extension EthWalletService: WalletServiceTwoStepSend {
         tx.to = ethRecipient
         tx.value = bigUIntAmount
 
-        let gas = try await requestGasParameters(for: ethRecipient)
+        let gas = try await requestGasParameters(for: ethRecipient, confirmedFee: fee)
 
         let resolver = PolicyResolver(provider: provider)
         let policies: Policies = Policies(
@@ -107,13 +108,14 @@ extension EthWalletService: WalletServiceTwoStepSend {
 }
 
 extension Decimal {
-    /// Exact amount in wei. `Double` holds only about 16 significant digits, so it must not be used here.
-    var asWei: BigUInt? {
+    /// Exact amount in the smallest units of a coin, such as wei.
+    /// `Double` holds only about 16 significant digits, so it must not be used here.
+    func asInteger(decimals: Int) -> BigUInt? {
         guard isFinite, self >= .zero else { return nil }
 
-        var wei = self * pow(10, 18)
+        var amount = self * pow(10, decimals)
         var rounded = Decimal()
-        NSDecimalRound(&rounded, &wei, .zero, .down)
+        NSDecimalRound(&rounded, &amount, .zero, .down)
         return BigUInt("\(rounded)")
     }
 }

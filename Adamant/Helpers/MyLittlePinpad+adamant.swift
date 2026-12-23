@@ -18,6 +18,18 @@ extension String.adamant {
         static var reenterPin: String {
             String.localized("Pinpad.ReenterPin", comment: "Pinpad: Ask user to repeat new pin")
         }
+        static func tooManyAttempts(delay: TimeInterval) -> String {
+            let formatter = DateComponentsFormatter()
+            formatter.unitsStyle = .full
+            formatter.allowedUnits = [.hour, .minute]
+            formatter.calendar?.locale = .init(identifier: Bundle.main.preferredLocalizations.first ?? "en")
+
+            return String.localizedStringWithFormat(
+                .localized("Pinpad.TooManyAttempts", comment: "Pinpad: Several wrong pins were entered. %@ for time, e.g. '5 minutes'"),
+                // The last minute is shown as a whole one
+                formatter.string(from: (delay / 60).rounded(.up) * 60) ?? .empty
+            )
+        }
     }
 }
 
@@ -80,5 +92,16 @@ extension PinpadViewController {
         pinpad.pinDigits = 6
 
         return pinpad
+    }
+
+    /// - Parameter delay: seconds until the next attempt
+    func showWrongPin(delay: TimeInterval) {
+        clearPin()
+        playWrongPinAnimation()
+
+        guard delay > .zero else { return }
+        commentLabel.text = .adamant.pinpad.tooManyAttempts(delay: delay)
+        commentLabel.adjustsFontSizeToFitWidth = true
+        commentLabel.isHidden = false
     }
 }

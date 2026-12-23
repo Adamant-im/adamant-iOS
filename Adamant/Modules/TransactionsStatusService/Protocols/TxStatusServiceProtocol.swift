@@ -6,7 +6,7 @@
 //  Copyright © 2024 Adamant. All rights reserved.
 //
 
-@TransactionsStatusActor
+@MainActor
 protocol TxStatusServiceProtocol: AnyObject {
     func add(transaction: CoinTransaction)
     func remove(transaction: CoinTransaction)

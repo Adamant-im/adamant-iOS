@@ -844,6 +844,9 @@
 /* Pinpad: Ask user to repeat new pin */
 "Pinpad.ReenterPin" = "Saisissez à nouveau le code PIN";
 
+/* Pinpad: Several wrong pins were entered. %@ for time, e.g. '5 minutes' */
+"Pinpad.TooManyAttempts" = "Trop de tentatives. Réessayez dans %@";
+
 /* QRGenerator: Bad Internal generator error message format. Using %@ for error description */
 "QrGeneratorScene.Error.InternalErrorFormat" = "Erreur interne : %@. Signalez cette erreur";
 
@@ -903,6 +906,9 @@
 
 /* Shared alert notification: message about item copied to pasteboard. */
 "Shared.CopiedToPasteboard" = "Copié dans le presse-papiers";
+
+/* Shared alert notification: a passphrase or a private key is copied, the system will remove it from the clipboard in 2 minutes */
+"Shared.SecretCopiedToPasteboard" = "Copié. Le presse-papiers sera effacé dans 2 minutes";
 
 /* Shared alert 'Copy' button. Used anywhere. Used for copy-paste info. */
 "Shared.CopyToPasteboard" = "Copier dans le presse-papiers";
@@ -1212,6 +1218,9 @@
 
 /* Wallet Services: Shared error, invalid amount format. %@ for amount */
 "WalletServices.SharedErrors.InvalidAmountFormat" = "Montant à envoyer non valide : %@";
+
+/* Wallet Services: Shared error, the network fee became much bigger than the one shown to the user */
+"WalletServices.SharedErrors.FeeIncreased" = "Les frais de réseau ont augmenté. Vérifiez les nouveaux frais et réessayez";
 
 /* Wallet Services: Shared error, transaction not found */
 "WalletServices.SharedErrors.TransactionNotFound" = "Transaction introuvable";

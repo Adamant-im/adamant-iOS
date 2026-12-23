@@ -153,7 +153,7 @@ final class AdmTransactionDetailsViewController: TransactionDetailsViewControlle
 
             do {
                 try await transfersProvider.refreshTransfer(id: id)
-                adamantTransaction = await transfersProvider.getTransfer(id: id)
+                adamantTransaction = transfersProvider.getTransfer(id: id)
                 refreshControl.endRefreshing()
                 tableView.reloadData()
             } catch {

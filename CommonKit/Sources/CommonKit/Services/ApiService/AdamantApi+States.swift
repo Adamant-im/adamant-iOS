@@ -67,13 +67,22 @@ extension AdamantApiService {
 
         let response: ApiServiceResult<ServerCollectionResponse<Transaction>>
         response = await request { [parameters] core, origin in
-            await core.sendRequestJsonResponse(
+            let response: ApiServiceResult<ServerCollectionResponse<Transaction>> = await core.sendRequestJsonResponse(
                 origin: origin,
                 path: ApiCommands.States.get,
                 method: .get,
                 parameters: parameters,
                 encoding: .url
             )
+
+            return response.flatMap { response in
+                guard let record = response.collection?.first, !record.isSignedState(key: key, senderId: sender) else {
+                    return .success(response)
+                }
+
+                // The same as a broken node, so the next one will be asked
+                return .failure(.networkError(error: AdamantError(message: "Wrong signature of \(key) from \(origin.asString())")))
+            }
         }
 
         return

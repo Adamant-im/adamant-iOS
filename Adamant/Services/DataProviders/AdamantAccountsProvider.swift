@@ -455,69 +455,6 @@ extension AdamantAccountsProvider {
         return coreAccount
     }
 
-    /*
-
-    Запросы на аккаунт по publicId и запросы на аккаунт по address надо взаимно согласовывать. Иначе может случиться такое, что разные службы запросят один и тот же аккаунт через разные методы - он будет добавлен дважды.
-
-    /// Get account info from servier.
-    ///
-    /// - Parameters:
-    ///   - publicKey: publicKey of an account
-    ///   - completion: returns Account created in viewContext
-    func getAccount(byPublicKey publicKey: String, completion: @escaping (AccountsProviderResult) -> Void) {
-        // Go background, to not to hang threads (especially main) on semaphores and dispatch groups
-        queue.async {
-            self.groupsSemaphore.wait()
-
-            // If there is already request for a this address, wait
-            if let group = self.requestGroups[publicKey] {
-                self.groupsSemaphore.signal()
-                group.wait()
-                self.groupsSemaphore.wait()
-            }
-
-
-            // Check account
-            if let account = self.getAccount(byPredicate: NSPredicate(format: "publicKey == %@", publicKey)) {
-                self.groupsSemaphore.signal()
-                completion(.success(account))
-                return
-            }
-
-            // Not found, maybe on server?
-            let group = DispatchGroup()
-            self.requestGroups[publicKey] = group
-            group.enter()
-            self.groupsSemaphore.signal()
-
-            self.apiService.getAccount(byPublicKey: publicKey) { result in
-                defer {
-                    self.groupsSemaphore.wait()
-                    self.requestGroups.removeValue(forKey: publicKey)
-                    self.groupsSemaphore.signal()
-                    group.leave()
-                }
-
-                switch result {
-                case .success(let account):
-                    let coreAccount = self.createCoreDataAccount(from: account)
-                    completion(.success(coreAccount))
-
-                case .failure(let error):
-                    switch error {
-                    case .accountNotFound:
-                        completion(.notFound)
-
-                    default:
-                        completion(.serverError(error))
-                    }
-                }
-            }
-        }
-    }
-
-    */
-
     /// Keys saved by older app versions were not verified. Keys of built-in contacts are a part of the app.
     private func hasTrustedPublicKey(_ account: CoreDataAccount) -> Bool {
         guard let address = account.address else { return false }

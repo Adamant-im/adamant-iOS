@@ -274,13 +274,7 @@ class NotificationViewController: UIViewController, UNNotificationContentExtensi
         currencySymbolLabel.text = provider.currencySymbol
 
         if let comments = comments {
-            let parsed = MarkdownParser(font: commentLabel.font).parse(comments)
-
-            if parsed.string.count != comments.count {
-                commentLabel.attributedText = parsed
-            } else {
-                commentLabel.text = comments
-            }
+            commentLabel.attributedText = MarkdownParser.forMessages(font: commentLabel.font, color: .label).parseMessage(comments)
         } else {
             commentLabel.isHidden = true
         }
