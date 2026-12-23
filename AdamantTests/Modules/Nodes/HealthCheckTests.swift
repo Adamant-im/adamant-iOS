@@ -93,6 +93,13 @@ final class HealthCheckTests: XCTestCase {
         let sut = await makeSUT()
 
         await sut.healthCheckInternal()
+
+        // The first check starts on its own, and a node is not asked again until it answers
+        for _ in 0..<40 where storage.heights != [.max, .max] {
+            try? await Task.sleep(interval: 0.05)
+        }
+
+        XCTAssertEqual(storage.heights, [.max, .max])
         XCTAssertEqual(storage.statuses, [.allowed, .allowed])
     }
 
@@ -164,6 +171,10 @@ private final class NodesStorageStub: NodesStorageProtocol, @unchecked Sendable 
 
     var statuses: [NodeConnectionStatus?] {
         subject.value.map(\.connectionStatus)
+    }
+
+    var heights: [Int?] {
+        subject.value.map(\.height)
     }
 
     var nodesPublisher: AnyObservable<[NodeGroup: [Node]]> {

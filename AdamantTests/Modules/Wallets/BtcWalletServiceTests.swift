@@ -72,7 +72,7 @@ final class BtcWalletServiceTests: XCTestCase {
     func test_createTransaction_accountNotFoundThrowsError() async throws {
         // GIVEN
         sut.setWalletForTests(try makeWallet())
-        addressConverterMock.given(.convert(address: .any, willThrow: NSError()))
+        addressConverterMock.given(.convert(address: .any, willThrow: URLError(.badURL)))
 
         // WHEN
         let result = await Result(catchingAsync: {

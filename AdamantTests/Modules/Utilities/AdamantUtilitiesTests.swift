@@ -35,7 +35,7 @@ final class AdamantUtilitiesTests: XCTestCase {
         XCTAssertFalse(AdamantUtilities.validateAdamantPassphrase(passphrase: passphrase + " cat"))
         XCTAssertFalse(AdamantUtilities.validateAdamantPassphrase(passphrase: passphrase + "\n"))
         XCTAssertFalse(AdamantUtilities.validateAdamantPassphrase(passphrase: passphrase.uppercased()))
-        XCTAssertFalse(AdamantUtilities.validateAdamantPassphrase(passphrase: passphrase.replacingOccurrences(of: "bring", with: "one")))
+        XCTAssertFalse(AdamantUtilities.validateAdamantPassphrase(passphrase: passphrase.replacingOccurrences(of: "bring", with: "brin")))
         XCTAssertFalse(AdamantUtilities.validateAdamantPassphrase(passphrase: "bring hurry funny"))
     }
 

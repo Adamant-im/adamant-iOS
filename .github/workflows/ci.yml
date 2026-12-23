@@ -71,6 +71,11 @@ jobs:
             -derivedDataPath build/DerivedData \
             -resultBundlePath build/UITests.xcresult \
             $SIGNING | tee ui_test.log | xcbeautify
+      - name: Collect crash reports
+        if: ${{ failure() }}
+        run: |
+          mkdir -p crashes
+          find ~/Library/Logs/DiagnosticReports -name 'Adamant*.ips' -exec cp {} crashes/ \;
       - name: Upload the result of UI tests
         if: ${{ failure() }}
         uses: actions/upload-artifact@v7
@@ -87,5 +92,6 @@ jobs:
             build.log
             test.log
             ui_test.log
+            crashes
             Adamant.xcworkspace/xcshareddata/swiftpm/Package.resolved
           if-no-files-found: ignore

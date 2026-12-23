@@ -65,6 +65,11 @@ jobs:
           name: screenshots-${{ matrix.device }}
           path: build/screenshots
           if-no-files-found: ignore
+      - name: Collect crash reports
+        if: ${{ failure() }}
+        run: |
+          mkdir -p crashes
+          find ~/Library/Logs/DiagnosticReports -name 'Adamant*.ips' -exec cp {} crashes/ \;
       - name: Upload the log and the result
         if: ${{ failure() }}
         uses: actions/upload-artifact@v7
@@ -72,5 +77,6 @@ jobs:
           name: screenshots-${{ matrix.device }}-result
           path: |
             screenshots.log
+            crashes
             build/Screenshots.xcresult
           if-no-files-found: ignore
