@@ -67,10 +67,13 @@ enum RIPEMD160 {
             let left = process(left, block: block, state: state)
             let right = process(right, block: block, state: state)
 
-            state = (0..<5).map { state[($0 + 1) % 5] &+ left[($0 + 2) % 5] &+ right[($0 + 3) % 5] }
+            state = (0..<5).map { index -> UInt32 in
+                let sum: UInt32 = state[(index + 1) % 5] &+ left[(index + 2) % 5]
+                return sum &+ right[(index + 3) % 5]
+            }
         }
 
-        return Data(state.flatMap { word in (0..<4).map { UInt8(truncatingIfNeeded: word >> ($0 * 8)) } })
+        return Data(state.flatMap(littleEndianBytes))
     }
 
     private static func padded(_ message: Data) -> [UInt8] {
@@ -81,13 +84,21 @@ enum RIPEMD160 {
         let lengthSize = MemoryLayout<UInt64>.size
         let zeros = (2 * blockSize - lengthSize - bytes.count % blockSize) % blockSize
         bytes.append(contentsOf: [UInt8](repeating: .zero, count: zeros))
-        bytes.append(contentsOf: (0..<lengthSize).map { UInt8(truncatingIfNeeded: bitCount >> ($0 * 8)) })
+        bytes.append(contentsOf: littleEndianBytes(bitCount))
 
         return bytes
     }
 
+    private static func littleEndianBytes<T: FixedWidthInteger>(_ value: T) -> [UInt8] {
+        withUnsafeBytes(of: value.littleEndian) { Array($0) }
+    }
+
     private static func word(in bytes: [UInt8], at index: Int) -> UInt32 {
-        (0..<4).reduce(.zero) { $0 | UInt32(bytes[index + $1]) << ($1 * 8) }
+        var word: UInt32 = .zero
+        for offset in (0..<4).reversed() {
+            word = word << 8 | UInt32(bytes[index + offset])
+        }
+        return word
     }
 
     private static func process(_ line: Line, block: [UInt32], state: [UInt32]) -> [UInt32] {
@@ -95,7 +106,8 @@ enum RIPEMD160 {
 
         for step in 0..<80 {
             let round = step / 16
-            let sum = a &+ function(line.functions[round], b, c, d) &+ block[line.words[step]] &+ line.constants[round]
+            var sum: UInt32 = a &+ function(line.functions[round], b, c, d)
+            sum = sum &+ block[line.words[step]] &+ line.constants[round]
             let next = rotated(sum, by: line.shifts[step]) &+ e
             (a, b, c, d, e) = (e, next, b, rotated(c, by: 10), d)
         }
