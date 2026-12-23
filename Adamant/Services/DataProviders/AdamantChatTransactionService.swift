@@ -120,16 +120,13 @@ actor AdamantChatTransactionService: ChatTransactionService {
                         ) {
                             trs = trsDB
                         } else {
-                            trs = TransferTransaction(
-                                entity: TransferTransaction.entity(),
-                                insertInto: context
-                            )
+                            trs = TransferTransaction(context: context)
                         }
 
                         trs.comment = decodedMessage
                         chatTransaction = trs
                     } else {
-                        let trs = MessageTransaction(entity: MessageTransaction.entity(), insertInto: context)
+                        let trs = MessageTransaction(context: context)
                         trs.message = decodedMessage
                         chatTransaction = trs
                     }
@@ -181,12 +178,12 @@ actor AdamantChatTransactionService: ChatTransactionService {
                         break
                     }
 
-                    let trs = MessageTransaction(entity: MessageTransaction.entity(), insertInto: context)
+                    let trs = MessageTransaction(context: context)
                     trs.message = decodedMessage
                     chatTransaction = trs
                 }
             } else {
-                let trs = MessageTransaction(entity: MessageTransaction.entity(), insertInto: context)
+                let trs = MessageTransaction(context: context)
                 trs.message = ""
                 trs.isHidden = true
                 chatTransaction = trs
@@ -194,7 +191,7 @@ actor AdamantChatTransactionService: ChatTransactionService {
         }
         // MARK: Failed to decode, or message was empty
         else {
-            let trs = MessageTransaction(entity: MessageTransaction.entity(), insertInto: context)
+            let trs = MessageTransaction(context: context)
             trs.message = ""
             trs.isHidden = true
             chatTransaction = trs
@@ -282,10 +279,7 @@ extension AdamantChatTransactionService {
             richContent[RichContentKeys.file.files] == nil
         else { return nil }
 
-        let trs = RichMessageTransaction(
-            entity: RichMessageTransaction.entity(),
-            insertInto: context
-        )
+        let trs = RichMessageTransaction(context: context)
 
         trs.richTransferHash = richContent[RichContentKeys.hash] as? String
         trs.richContent = richContent
@@ -319,10 +313,7 @@ extension AdamantChatTransactionService {
         ) {
             trs = trsDB
         } else {
-            trs = TransferTransaction(
-                entity: TransferTransaction.entity(),
-                insertInto: context
-            )
+            trs = TransferTransaction(context: context)
         }
 
         trs.comment = richContent[RichContentKeys.reply.replyMessage] as? String
@@ -349,10 +340,7 @@ extension AdamantChatTransactionService {
             return trs
         }
 
-        let trs = RichMessageTransaction(
-            entity: RichMessageTransaction.entity(),
-            insertInto: context
-        )
+        let trs = RichMessageTransaction(context: context)
         let transferContent = richContent[RichContentKeys.reply.replyMessage] as? [String: String]
         let type = (transferContent?[RichContentKeys.type] as? String) ?? RichContentKeys.reply.reply
 
@@ -386,10 +374,7 @@ extension AdamantChatTransactionService {
             return trs
         }
 
-        let trs = RichMessageTransaction(
-            entity: RichMessageTransaction.entity(),
-            insertInto: context
-        )
+        let trs = RichMessageTransaction(context: context)
 
         trs.richTransferHash = richContent[RichContentKeys.hash] as? String
         trs.richContent = richContent
@@ -417,10 +402,7 @@ extension AdamantChatTransactionService {
             return trs
         }
 
-        let trs = RichMessageTransaction(
-            entity: RichMessageTransaction.entity(),
-            insertInto: context
-        )
+        let trs = RichMessageTransaction(context: context)
 
         trs.richTransferHash = richContent[RichContentKeys.hash] as? String
         trs.richContent = richContent

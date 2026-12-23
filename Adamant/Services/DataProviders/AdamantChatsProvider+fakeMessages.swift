@@ -145,7 +145,7 @@ extension AdamantChatsProvider {
         privateContext.parent = stack.container.viewContext
 
         // MARK: 1. Create transaction
-        let transaction = MessageTransaction(entity: MessageTransaction.entity(), insertInto: privateContext)
+        let transaction = MessageTransaction(context: privateContext)
         transaction.date = date as NSDate
         transaction.recipientId = recipient.address
         transaction.senderId = loggedAddress
@@ -193,7 +193,7 @@ extension AdamantChatsProvider {
         privateContext.parent = stack.container.viewContext
 
         // MARK: 1. Create transaction
-        let transaction = MessageTransaction(entity: MessageTransaction.entity(), insertInto: privateContext)
+        let transaction = MessageTransaction(context: privateContext)
         transaction.date = date as NSDate
         transaction.recipientId = loggedAddress
         transaction.senderId = sender.address

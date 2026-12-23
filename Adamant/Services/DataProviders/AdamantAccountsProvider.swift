@@ -578,11 +578,11 @@ extension AdamantAccountsProvider {
             return account
         }
 
-        let coreAccount = CoreDataAccount(entity: CoreDataAccount.entity(), insertInto: context)
+        let coreAccount = CoreDataAccount(context: context)
         coreAccount.address = account.address
         coreAccount.publicKey = account.publicKey
 
-        let chatroom = Chatroom(entity: Chatroom.entity(), insertInto: context)
+        let chatroom = Chatroom(context: context)
         chatroom.updatedAt = NSDate()
 
         coreAccount.chatroom = chatroom
@@ -612,11 +612,11 @@ extension AdamantAccountsProvider {
         publicKey: String,
         context: NSManagedObjectContext
     ) -> CoreDataAccount {
-        let coreAccount = CoreDataAccount(entity: CoreDataAccount.entity(), insertInto: context)
+        let coreAccount = CoreDataAccount(context: context)
         coreAccount.address = address
         coreAccount.publicKey = publicKey
 
-        let chatroom = Chatroom(entity: Chatroom.entity(), insertInto: context)
+        let chatroom = Chatroom(context: context)
         chatroom.updatedAt = NSDate()
 
         coreAccount.chatroom = chatroom
@@ -655,7 +655,7 @@ extension AdamantAccountsProvider {
             return account
 
         case .notFound:
-            let dummy = DummyAccount(entity: DummyAccount.entity(), insertInto: context)
+            let dummy = DummyAccount(context: context)
             dummy.address = address
 
             do {
