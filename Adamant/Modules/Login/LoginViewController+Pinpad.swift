@@ -123,8 +123,7 @@ extension LoginViewController: PinpadViewControllerDelegate {
             }
 
             guard accountService.validatePin(pin) else {
-                pinpad.clearPin()
-                pinpad.playWrongPinAnimation()
+                pinpad.showWrongPin(delay: accountService.pinDelay)
                 return
             }
 

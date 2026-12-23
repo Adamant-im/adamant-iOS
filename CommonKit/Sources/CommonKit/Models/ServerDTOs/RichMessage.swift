@@ -173,25 +173,25 @@ public struct RichMessageFile: RichMessage, @unchecked Sendable {
             self.`extension` =
                 data[RichContentKeys.file.extension] as? String
                 ?? data[RichContentKeys.file.type] as? String
-            self.size = (data[RichContentKeys.file.size] as? Int64) ?? .zero
+            self.size = min(max((data[RichContentKeys.file.size] as? Int64) ?? .zero, .zero), maxFileSize)
             self.name = data[RichContentKeys.file.name] as? String
             self.nonce = data[RichContentKeys.file.nonce] as? String ?? .empty
-            self.duration = data[RichContentKeys.file.duration] as? Float64
+            self.duration = (data[RichContentKeys.file.duration] as? Float64).flatMap {
+                (.zero...maxDuration).contains($0) ? $0 : nil
+            }
             self.mimeType = data[RichContentKeys.file.mimeType] as? String
 
             if let previewData = data[RichContentKeys.file.preview] as? [String: Any] {
                 self.preview = Preview(previewData)
             }
 
-            if let resolution = data[RichContentKeys.file.resolution] as? [CGFloat] {
-                self.resolution = .init(
-                    width: resolution.first ?? .zero,
-                    height: resolution.last ?? .zero
-                )
-            } else if let resolution = data[RichContentKeys.file.resolution] as? CGSize {
-                self.resolution = resolution
-            } else {
-                self.resolution = nil
+            let resolution =
+                (data[RichContentKeys.file.resolution] as? [CGFloat]).map {
+                    CGSize(width: $0.first ?? .zero, height: $0.last ?? .zero)
+                } ?? data[RichContentKeys.file.resolution] as? CGSize
+
+            self.resolution = resolution.flatMap {
+                resolutionRange.contains($0.width) && resolutionRange.contains($0.height) ? $0 : nil
             }
         }
 
@@ -499,3 +499,9 @@ extension RichMessageTransfer {
         return AdamantBalanceFormat.rawNumberDotFormatter.string(from: balance) ?? "0"
     }
 }
+
+// Files are described by other people. The values are used to calculate sizes of views and a progress,
+// so wrong ones (zero, negative or huge) would crash the app.
+private let maxFileSize: Int64 = 1 << 40
+private let maxDuration: Float64 = 1_000 * 3_600
+private let resolutionRange: ClosedRange<CGFloat> = 1...100_000

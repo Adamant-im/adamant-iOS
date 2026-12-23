@@ -844,6 +844,9 @@
 /* Pinpad: Ask user to repeat new pin */
 "Pinpad.ReenterPin" = "再次输入 PIN 码";
 
+/* Pinpad: Several wrong pins were entered. %@ for time, e.g. '5 minutes' */
+"Pinpad.TooManyAttempts" = "尝试次数过多。请在%@后重试";
+
 /* QRGenerator: Bad Internal generator error message format. Using %@ for error description */
 "QrGeneratorScene.Error.InternalErrorFormat" = "内部错误：%@。请报告此错误";
 
@@ -903,6 +906,9 @@
 
 /* Shared alert notification: message about item copied to pasteboard. */
 "Shared.CopiedToPasteboard" = "已复制到剪贴板";
+
+/* Shared alert notification: a passphrase or a private key is copied, the system will remove it from the clipboard in 2 minutes */
+"Shared.SecretCopiedToPasteboard" = "已复制。剪贴板将在 2 分钟后清空";
 
 /* Shared alert 'Copy' button. Used anywhere. Used for copy-paste info. */
 "Shared.CopyToPasteboard" = "复制到剪贴板";
@@ -1212,6 +1218,9 @@
 
 /* Wallet Services: Shared error, invalid amount format. %@ for amount */
 "WalletServices.SharedErrors.InvalidAmountFormat" = "无效的发送金额：%@";
+
+/* Wallet Services: Shared error, the network fee became much bigger than the one shown to the user */
+"WalletServices.SharedErrors.FeeIncreased" = "网络费用已上涨。请确认新费用后重试";
 
 /* Wallet Services: Shared error, transaction not found */
 "WalletServices.SharedErrors.TransactionNotFound" = "未找到交易";

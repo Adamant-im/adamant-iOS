@@ -10,7 +10,9 @@ import Combine
 import CommonKit
 import CoreData
 
-actor AdamantRichTransactionReactService: NSObject, RichTransactionReactService {
+/// Works with objects of the main context, so it has to stay on the main thread
+@MainActor
+final class AdamantRichTransactionReactService: NSObject, RichTransactionReactService {
     private let coreDataStack: CoreDataStack
     private let apiService: AdamantApiServiceProtocol
     private let adamantCore: AdamantCore

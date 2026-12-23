@@ -21,6 +21,25 @@ public enum MessageDisplayLimits {
 }
 
 extension MarkdownParser {
+    /// Use it to create a parser for texts of other people: messages, comments, notifications.
+    /// Don't use the initializer for them, because the default link element crashes on some texts.
+    public static func forMessages(
+        font: UIFont = MarkdownParser.defaultFont,
+        color: UIColor = MarkdownParser.defaultColor,
+        enabledElements: EnabledElements = .all,
+        customElements: [MarkdownElement] = []
+    ) -> MarkdownParser {
+        let parser = MarkdownParser(
+            font: font,
+            color: color,
+            enabledElements: enabledElements,
+            customElements: customElements
+        )
+
+        parser.replaceDefaultElement(parser.link, with: MarkdownSafeLink())
+        return parser
+    }
+
     /// Use it for a text of a message
     public func parseMessage(_ text: String) -> NSMutableAttributedString {
         let text = text.limited(
@@ -41,7 +60,35 @@ extension MarkdownParser {
     }
 }
 
+/// Replaces `MarkdownLink`, which expects that every match has an address in parentheses.
+/// But its expression also matches "[a)", and then the app crashes with `NSRangeException`.
+/// - ex: [ADAMANT](https://adamant.im)
+final class MarkdownSafeLink: MarkdownLink {
+    private static let regex = #"\[([^\[\]]{1,500})\]\(([^\s()]{1,2000}(?:\([^\s()]{0,500}\)[^\s()]{0,500})?)\)"#
+
+    override var regex: String {
+        Self.regex
+    }
+
+    override func match(_ match: NSTextCheckingResult, attributedString: NSMutableAttributedString) {
+        let text = NSMutableAttributedString(
+            attributedString: attributedString.attributedSubstring(from: match.range(at: 1))
+        )
+        let link = attributedString.attributedSubstring(from: match.range(at: 2)).string
+        let range = NSRange(location: .zero, length: text.length)
+
+        formatText(text, range: range, link: link)
+        addAttributes(text, range: range)
+        attributedString.replaceCharacters(in: match.range, with: text)
+    }
+}
+
 extension String {
+    /// Use it to show a message as a plain text, for example, in a notification
+    public var withoutMarkdown: String {
+        MarkdownParser.forMessages().parseMessage(self).string
+    }
+
     /// Counts unicode scalars, because one character may consist of thousands of them
     public func limited(length: Int, lines: Int = .max) -> String {
         let scalars = unicodeScalars

@@ -16,31 +16,7 @@ public final class DocumentInteractionService: NSObject {
     private var itemsToBeRemoved: ItemsList = .default
 
     public func openFile(files: [FileResult]) {
-        let urls = files.map { file in
-            let name = file.name ?? "Unknown"
-            let ext = file.extenstion
-
-            let fullName = [name, ext]
-                .compactMap { $0 }
-                .joined(separator: ".")
-
-            var copyURL = URL(fileURLWithPath: file.url.deletingLastPathComponent().path)
-            copyURL.appendPathComponent(fullName)
-
-            if FileManager.default.fileExists(atPath: copyURL.path) {
-                try? FileManager.default.removeItem(at: copyURL)
-            }
-
-            if let data = file.data {
-                try? data.write(to: copyURL, options: [.atomic, .completeFileProtection])
-            } else {
-                try? FileManager.default.copyItem(at: file.url, to: copyURL)
-            }
-
-            return copyURL
-        }
-
-        items = .init(urls: urls)
+        items = .init(urls: files.map(makePreviewFile))
     }
 }
 
@@ -73,11 +49,39 @@ extension DocumentInteractionService: QLPreviewControllerDelegate, QLPreviewCont
             ? items.urls
             : Set(itemsToBeRemoved.urls).subtracting(.init(items.urls)).map { $0 }
 
-        urlToDelete.forEach { try? FileManager.default.removeItem(at: $0) }
+        urlToDelete.forEach { try? FileManager.default.removeItem(at: $0.deletingLastPathComponent()) }
     }
 }
 
 extension DocumentInteractionService {
+    /// Every file has its own temporary folder, so files with the same name don't replace each other or anything else.
+    /// Without the file the system shows that it can't be opened.
+    fileprivate func makePreviewFile(_ file: FileResult) -> URL {
+        let name = [file.name ?? "Unknown", file.extenstion]
+            .compactMap { $0?.safeFileName }
+            .joined(separator: ".")
+
+        let folder = FileManager.default.temporaryDirectory
+            .appendingPathComponent("previews", isDirectory: true)
+            .appendingPathComponent(UUID().uuidString, isDirectory: true)
+
+        let url = folder.appendingPathComponent(name)
+
+        do {
+            try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+
+            if let data = file.data {
+                try data.write(to: url, options: [.atomic, .completeFileProtection])
+            } else {
+                try FileManager.default.copyItem(at: file.url, to: url)
+            }
+        } catch {
+            try? FileManager.default.removeItem(at: folder)
+        }
+
+        return url
+    }
+
     fileprivate struct ItemsList {
         let id: UUID = .init()
         let urls: [URL]

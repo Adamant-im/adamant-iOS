@@ -79,18 +79,41 @@ final class DemoTests: XCTestCase {
             "The message is not shown"
         )
     }
+
+    /// Anyone can send any data to any account. One message must not make the app unusable.
+    func test_hostileMessages() {
+        logIn(locale: "hostile")
+
+        let chats = app.tables.cells
+        XCTAssertTrue(wait(timeout: 60) { chats.count >= 6 }, "No chats")
+
+        for index in 0..<6 {
+            chats.element(boundBy: index).tap()
+            XCTAssertTrue(app.textViews.firstMatch.waitForExistence(timeout: 20), "Chat \(index) is not opened")
+            wait(timeout: 3)
+            // Older messages
+            app.swipeDown()
+            app.swipeDown()
+            wait(timeout: 1)
+            XCTAssertEqual(app.state, .runningForeground, "The app has crashed in chat \(index)")
+            goBack()
+        }
+
+        XCTAssertTrue(wait(timeout: 20) { chats.count >= 6 }, "The app doesn't show the chats anymore")
+    }
 }
 
 extension DemoTests {
     fileprivate func logIn(locale: String) {
         let server = environment["DEMO_SERVER"] ?? "http://127.0.0.1:8080"
-        let language = locale.hasPrefix("zh") ? "zh-Hans" : String(locale.prefix(2))
+        let systemLocale = systemLocales[locale] ?? "en_US"
+        let language = locale.hasPrefix("zh") ? "zh-Hans" : String(systemLocale.prefix(2))
 
         app = XCUIApplication()
         app.launchArguments = [
             "-demoServer", "\(server)/\(locale)",
             "-AppleLanguages", "(\(language))",
-            "-AppleLocale", systemLocales[locale] ?? "en_US",
+            "-AppleLocale", systemLocale,
             "-app.welcomeScreensIsShown", "YES"
         ]
         app.launch()

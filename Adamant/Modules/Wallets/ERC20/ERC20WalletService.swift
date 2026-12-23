@@ -329,7 +329,8 @@ final class ERC20WalletService: WalletCoreProtocol, ERC20GasAlgorithmComputable,
 
     /// Gas for a real transfer. Throws when a node can't estimate it: with a guessed limit
     /// the transfer may run out of gas, and its fee is spent anyway.
-    func requestGasParameters(for recipient: EthereumAddress) async throws -> GasParameters {
+    /// Throws when the fee is much bigger than the one on the screen: a node must not decide how much a user pays.
+    func requestGasParameters(for recipient: EthereumAddress, confirmedFee: Decimal) async throws -> GasParameters {
         async let price = getGasPrices()
         async let limit = getGasLimit(to: recipient)
 
@@ -339,6 +340,7 @@ final class ERC20WalletService: WalletCoreProtocol, ERC20GasAlgorithmComputable,
         )
 
         setGasParameters(parameters)
+        guard parameters.fee <= confirmedFee * 2 else { throw WalletServiceError.feeIncreased }
         return parameters
     }
 
@@ -367,12 +369,16 @@ final class ERC20WalletService: WalletCoreProtocol, ERC20GasAlgorithmComputable,
             throw WalletServiceError.internalError(message: "Can't get ethWallet service", error: nil)
         }
 
+        guard let balance = ethWallet.balance.asInteger(decimals: token.naturalUnits) else {
+            throw WalletServiceError.invalidAmount(ethWallet.balance)
+        }
+
         let transaction = try await erc20ApiService.requestERC20(token: token) { erc20 in
-            try await erc20.transfer(
+            try erc20.makeTransfer(
                 from: ethWallet.ethAddress,
                 to: address ?? ethWallet.ethAddress,
-                amount: "\(ethWallet.balance)"
-            ).transaction
+                amount: balance
+            )
         }.get()
 
         return try await erc20ApiService.requestWeb3(waitsForConnectivity: false) { web3 in

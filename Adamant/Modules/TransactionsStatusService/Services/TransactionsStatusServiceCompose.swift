@@ -9,7 +9,7 @@
 import CommonKit
 import CoreData
 
-@TransactionsStatusActor
+@MainActor
 final class TransactionsStatusServiceCompose: NSObject, TransactionsStatusServiceComposeProtocol {
     private let coreDataStack: CoreDataStack
     private let walletServiceCompose: WalletServiceCompose

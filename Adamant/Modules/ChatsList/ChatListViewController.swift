@@ -84,7 +84,7 @@ final class ChatListViewController: KeyboardObservingViewController {
     let defaultAvatar = UIImage.asset(named: "avatar-chat-placeholder") ?? .init()
 
     private lazy var markdownParser: MarkdownParser = {
-        let parser = MarkdownParser(
+        let parser = MarkdownParser.forMessages(
             font: UIFont.systemFont(ofSize: ChatTableViewCell.shortDescriptionTextSize),
             color: .adamant.primary,
             enabledElements: [
@@ -907,7 +907,8 @@ extension ChatListViewController: NewChatViewControllerDelegate {
         name: String?
     ) {
         guard let chatroom = account.chatroom else {
-            fatalError("No chatroom?")
+            dialogService.showError(withMessage: .adamant.sharedErrors.unknownError, supportEmail: true, error: nil)
+            return
         }
 
         if let name = name,
@@ -1622,11 +1623,8 @@ extension ChatListViewController: UISearchBarDelegate, UISearchResultsUpdating, 
             return false
         }
 
-        Task {
-            let messages = await chatsProvider.getMessages(containing: searchString, in: nil)
-
-            vc.updateResult(contacts: contacts, messages: messages, searchText: searchString)
-        }
+        let messages = chatsProvider.getMessages(containing: searchString, in: nil)
+        vc.updateResult(contacts: contacts, messages: messages, searchText: searchString)
     }
 
     func didSelected(_ message: MessageTransaction) {

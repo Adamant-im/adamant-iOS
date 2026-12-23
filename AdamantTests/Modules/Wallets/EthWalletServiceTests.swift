@@ -213,6 +213,25 @@ final class EthWalletServiceTests: XCTestCase {
         XCTAssertEqual(transaction.gasLimit, 217_760)
     }
 
+    func test_createTransaction_muchBiggerFeeThrowsError() async throws {
+        // GIVEN
+        await setupKeyStoreManager()
+        makeTransactionsCountMock()
+
+        // WHEN
+        let result = await Result(catchingAsync: {
+            try await self.sut.createTransaction(
+                recipient: Constants.toEthAddress,
+                amount: 10,
+                fee: 0.000000001,
+                comment: nil
+            )
+        })
+
+        // THEN
+        XCTAssertEqual(result.error as? WalletServiceError, .feeIncreased)
+    }
+
     func test_createTransaction_failedGasEstimateThrowsError() async throws {
         // GIVEN
         await setupKeyStoreManager()

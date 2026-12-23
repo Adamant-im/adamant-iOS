@@ -368,21 +368,6 @@ extension AdamantTransfersProvider {
         return controller
     }
 
-    func transfersController(for account: CoreDataAccount) -> NSFetchedResultsController<TransferTransaction> {
-        let request = NSFetchRequest<TransferTransaction>(entityName: TransferTransaction.entityName)
-        request.sortDescriptors = .sortChatTransactions(ascending: false)
-        request.predicate = NSPredicate(format: "partner = %@", account)
-
-        let controller = NSFetchedResultsController(
-            fetchRequest: request,
-            managedObjectContext: stack.container.viewContext,
-            sectionNameKeyPath: nil,
-            cacheName: nil
-        )
-        try! controller.performFetch()
-        return controller
-    }
-
     func unreadTransfersController() -> NSFetchedResultsController<TransferTransaction> {
         let request = NSFetchRequest<TransferTransaction>(entityName: TransferTransaction.entityName)
         request.predicate = NSPredicate(format: "isUnread == true")
@@ -767,7 +752,7 @@ extension AdamantTransfersProvider {
     ///
     /// - Parameter id: Transacton ID
     /// - Returns: Transaction, if found
-    func getTransfer(id: String) -> TransferTransaction? {
+    @MainActor func getTransfer(id: String) -> TransferTransaction? {
         let request = NSFetchRequest<TransferTransaction>(entityName: TransferTransaction.entityName)
         request.predicate = NSPredicate(format: "transactionId == %@", String(id))
         request.fetchLimit = 1
@@ -802,7 +787,7 @@ extension AdamantTransfersProvider {
     ///   - id: Transaction ID
     ///   - completion: callback
     func refreshTransfer(id: String) async throws {
-        guard let transfer = getTransfer(id: id) else {
+        guard let objectID = await getTransfer(id: id)?.objectID else {
             throw TransfersProviderError.transactionNotFound(id: id)
         }
 
@@ -816,18 +801,18 @@ extension AdamantTransfersProvider {
         do {
             let transaction = try await apiService.getTransaction(id: intId).get()
 
-            guard transfer.confirmations != transaction.confirmations else {
-                return
-            }
-
             let context = NSManagedObjectContext(concurrencyType: .privateQueueConcurrencyType)
             context.parent = self.stack.container.viewContext
 
-            guard let trsfr = context.object(with: transfer.objectID) as? TransferTransaction else {
+            guard let trsfr = context.object(with: objectID) as? TransferTransaction else {
                 throw TransfersProviderError.internalError(
                     message: "Failed to update transaction: CoreData context changed",
                     error: nil
                 )
+            }
+
+            guard trsfr.confirmations != transaction.confirmations else {
+                return
             }
 
             trsfr.confirmations = transaction.confirmations

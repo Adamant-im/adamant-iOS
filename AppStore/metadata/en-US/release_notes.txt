@@ -1,3 +1,6 @@
+• Fixed: a message with a script could crash the app when it was opened
+• The app is protected from harmful messages, files and wrong data from nodes
+• Stronger protection of your passphrase and PIN
 • New languages: Spanish, French, Japanese and Arabic. Texts in all other languages are reviewed
 • Ethereum and token transfers are ready for the upcoming Ethereum upgrade
 • A transfer is no longer shown as failed while nodes don't answer
@@ -7,3 +10,4 @@
 • New list of nodes, faster recovery after connection problems
 • iPad and Mac: the open chat is highlighted, menus and notifications work better
 • Requires iOS 16 or macOS 13
+• If you update from version 3.8 or older, log in again with your passphrase

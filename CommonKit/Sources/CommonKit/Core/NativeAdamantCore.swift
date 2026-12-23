@@ -263,6 +263,35 @@ extension String {
     }
 }
 
+// MARK: - Signature
+extension Transaction {
+    /// Checks that a record in the key-value storage was saved by its owner.
+    /// A node can return any value, for example, its own wallet address, but it can't sign the value with someone else's key.
+    public func isSignedState(key: String, senderId: String) -> Bool {
+        guard type == .state,
+            let state = asset.state, state.key == key, state.type == .keyValue,
+            self.senderId == senderId, hasValidSenderKey,
+            let timestamp = UInt32(exactly: AdamantUtilities.encodeAdamant(date: date))
+        else { return false }
+
+        let transaction = NormalizedTransaction(
+            type: type,
+            amount: amount,
+            senderPublicKey: senderPublicKey,
+            requesterPublicKey: requesterPublicKey,
+            timestamp: UInt64(timestamp),
+            recipientId: recipientId,
+            asset: asset
+        )
+
+        return Crypto.sign.verify(
+            message: transaction.bytes.sha256(),
+            publicKey: senderPublicKey.hexBytes(),
+            signature: signature.hexBytes()
+        )
+    }
+}
+
 // MARK: - Bytes
 extension SignableTransaction {
 
@@ -273,7 +302,7 @@ extension SignableTransaction {
     }
 
     fileprivate var typeBytes: [UInt8] {
-        return [UInt8(type.rawValue)]
+        return [UInt8(truncatingIfNeeded: type.rawValue)]
     }
 
     fileprivate var timestampBytes: [UInt8] {
@@ -315,12 +344,12 @@ extension SignableTransaction {
         case .chatMessage:
             guard let msg = asset.chat?.message, let own = asset.chat?.ownMessage, let type = asset.chat?.type else { return [] }
 
-            return msg.hexBytes() + own.hexBytes() + ByteBackpacker.pack(UInt32(type.rawValue), byteOrder: .littleEndian)
+            return msg.hexBytes() + own.hexBytes() + ByteBackpacker.pack(UInt32(truncatingIfNeeded: type.rawValue), byteOrder: .littleEndian)
 
         case .state:
             guard let key = asset.state?.key, let value = asset.state?.value, let type = asset.state?.type else { return [] }
 
-            return value.bytes + key.bytes + ByteBackpacker.pack(UInt32(type.rawValue), byteOrder: .littleEndian)
+            return value.bytes + key.bytes + ByteBackpacker.pack(UInt32(truncatingIfNeeded: type.rawValue), byteOrder: .littleEndian)
 
         case .vote:
             guard

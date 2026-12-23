@@ -7,7 +7,6 @@
 //
 
 import Foundation
-import os
 
 public enum AdamantUtilities {
     public enum Git {}
@@ -71,11 +70,6 @@ public enum AdamantUtilities {
         publicKey.utf8.count == publicKeyHexLength
             && publicKey.utf8.allSatisfy(\.isHexDigit)
             && generateAddress(publicKey: publicKey) == address
-    }
-
-    public static func consoleLog(_ args: String..., separator: String = " ") {
-        let message = args.joined(separator: separator)
-        os_log("adamant-console-log %{public}@", message)
     }
 }
 

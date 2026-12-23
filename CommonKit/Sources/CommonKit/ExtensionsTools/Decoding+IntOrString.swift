@@ -9,7 +9,7 @@ extension KeyedDecodingContainer {
             return Int(strVal)
         }
         if let doubleVal = try? self.decode(Double.self, forKey: key) {
-            return Int(doubleVal)
+            return Int(exactly: doubleVal.rounded())
         }
         return nil
     }

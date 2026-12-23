@@ -15,7 +15,7 @@ import UIKit
 struct ChatMessageFactory: Sendable {
     private let walletServiceCompose: WalletServiceCompose
 
-    static let markdownParser = MarkdownParser(
+    static let markdownParser = MarkdownParser.forMessages(
         font: .adamantChatDefault,
         color: .adamant.primary,
         enabledElements: [
@@ -40,7 +40,7 @@ struct ChatMessageFactory: Sendable {
         ]
     )
 
-    static let markdownReplyParser = MarkdownParser(
+    static let markdownReplyParser = MarkdownParser.forMessages(
         font: .adamantChatReplyDefault,
         color: .adamant.primary,
         enabledElements: [

@@ -90,7 +90,7 @@ xcuserdata/
 !*.xcworkspace/contents.xcworkspacedata
 /*.gcno
 
-### Here we store Release password. It's super-secret, not for git. ###
+### Old versions had release passwords here. The file may stay on disk, never commit it. ###
 AdamantSecret.swift
 GitData.plist
 runkit ex.rtf

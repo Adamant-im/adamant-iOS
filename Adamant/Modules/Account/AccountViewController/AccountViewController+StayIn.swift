@@ -159,8 +159,7 @@ extension AccountViewController: PinpadViewControllerDelegate {
             // MARK: Users want to turn off the pin. Validate and turn off.
             case .turnOffPin?:
                 guard accountService.validatePin(pin) else {
-                    pinpad.playWrongPinAnimation()
-                    pinpad.clearPin()
+                    pinpad.showWrongPin(delay: accountService.pinDelay)
                     break
                 }
 
@@ -171,8 +170,7 @@ extension AccountViewController: PinpadViewControllerDelegate {
             // MARK: User wants to turn on biometry
             case .turnOnBiometry?:
                 guard accountService.validatePin(pin) else {
-                    pinpad.playWrongPinAnimation()
-                    pinpad.clearPin()
+                    pinpad.showWrongPin(delay: accountService.pinDelay)
                     break
                 }
 
@@ -182,8 +180,7 @@ extension AccountViewController: PinpadViewControllerDelegate {
             // MARK: User wants to turn off biometry
             case .turnOffBiometry?:
                 guard accountService.validatePin(pin) else {
-                    pinpad.playWrongPinAnimation()
-                    pinpad.clearPin()
+                    pinpad.showWrongPin(delay: accountService.pinDelay)
                     break
                 }
 

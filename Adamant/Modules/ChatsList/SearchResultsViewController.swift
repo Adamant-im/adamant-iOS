@@ -49,7 +49,9 @@ final class SearchResultsViewController: UITableViewController {
     private var searchText: String = ""
     private var newAccount: CoreDataAccount?
 
-    private let markdownParser = MarkdownParser(font: UIFont.systemFont(ofSize: ChatTableViewCell.shortDescriptionTextSize))
+    private let markdownParser = MarkdownParser.forMessages(
+        font: UIFont.systemFont(ofSize: ChatTableViewCell.shortDescriptionTextSize)
+    )
 
     weak var delegate: SearchResultDelegate?
 

@@ -13,7 +13,8 @@ extension WalletServiceError: @retroactive Equatable {
         switch (lhs, rhs) {
         case (.notLogged, .notLogged), (.notEnoughMoney, .notEnoughMoney), (.networkError, .networkError),
             (.accountNotFound, .accountNotFound), (.walletNotInitiated, .walletNotInitiated),
-            (.requestCancelled, .requestCancelled), (.dustAmountError, .dustAmountError):
+            (.requestCancelled, .requestCancelled), (.dustAmountError, .dustAmountError),
+            (.feeIncreased, .feeIncreased):
             return true
         case (.invalidAmount(let lhsValue), invalidAmount(let rhsValue)):
             return lhsValue == rhsValue
@@ -25,9 +26,7 @@ extension WalletServiceError: @retroactive Equatable {
             return lhsValue == rhsValue
         case (.internalError(let lhsValue, _), .internalError(let rhsValue, _)):
             return lhsValue == rhsValue
-        case (.notLogged, _), (.notEnoughMoney, _), (.networkError, _), (.accountNotFound, _), (.walletNotInitiated, _),
-            (.requestCancelled, _), (.dustAmountError, _), (.invalidAmount, _), (.transactionNotFound, _),
-            (.apiError, _), (.remoteServiceError, _), (.internalError, _):
+        default:
             return false
         }
     }
