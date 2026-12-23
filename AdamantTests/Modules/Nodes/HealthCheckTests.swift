@@ -185,7 +185,9 @@ private final class NodesStorageStub: NodesStorageProtocol, @unchecked Sendable 
         subject = .init(
             (0..<nodesCount).map {
                 var node = Node.makeDefaultNode(url: URL(string: "https://node\($0).test")!)
+                // An available node always has a height, a check resets the status of a node without it
                 node.connectionStatus = .allowed
+                node.height = 100
                 return node
             }
         )
