@@ -9,6 +9,13 @@ This repository contains the native app for iPhone, iPad and Macs with Apple sil
 
 > Your ADAMANT passphrase cannot be recovered by developers, support, or infrastructure operators. Store it offline and treat it like a wallet seed phrase.
 
+<p>
+  <img src=".github/images/chats.jpg" width="24%" alt="List of chats">
+  <img src=".github/images/transfers.jpg" width="24%" alt="Transfers of coins in a chat">
+  <img src=".github/images/files.jpg" width="24%" alt="Photos and files in a chat">
+  <img src=".github/images/wallets.jpg" width="24%" alt="List of wallets">
+</p>
+
 ## Highlights
 
 - Anonymous accounts: no phone number, email or contact list

@@ -102,3 +102,6 @@ Generated/
 
 ### AI ###
 .ai/temp/
+
+# Pictures for the App Store, see CONTRIBUTING.md
+AppStore/screenshots/

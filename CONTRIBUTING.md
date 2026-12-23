@@ -53,10 +53,11 @@ CI builds the app and runs the tests with two versions of Xcode for every pull r
 
 ## App Store page
 
-Texts are in `AppStore/metadata`, pictures are in `AppStore/screenshots`. To update the pictures:
+Texts are in `AppStore/metadata`. Pictures are attached to [releases](https://github.com/Adamant-im/adamant-iOS/releases) and are not stored in Git because of their size. To update them:
 
 1. Run the "App Store screenshots" workflow and unpack both artifacts into `build/raw`
-2. Run `scripts/app_store_screenshots.py build/raw` on a Mac: it adds frames and captions
+2. Run `scripts/app_store_screenshots.py build/raw` on a Mac: it adds frames and captions and saves the pictures to `AppStore/screenshots`
+3. Attach an archive of this folder to the release
 
 ## Localization
 
