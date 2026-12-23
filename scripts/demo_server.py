@@ -403,7 +403,9 @@ def adm_api(world, path, query, body):
             return adm_response(count=str(len(messages)), messages=messages[offset:offset + limit], participants=[])
         rooms = sorted(filter(None, world.chats.values()), key=lambda chat: -chat[0]["timestamp"])
         chats = [{"lastTransaction": chat[0], "participants": []} for chat in rooms]
-        return adm_response(count=str(len(chats)), chats=chats[offset:offset + limit])
+        # A broken node promises more chats than it has
+        count = len(chats) + (5 if world.locale == "hostile" else 0)
+        return adm_response(count=str(count), chats=chats[offset:offset + limit])
     if path == "/api/chats/process":
         return adm_response(transactionId=world.receive(body["transaction"]))
     if path in ("/api/chats/get", "/api/transactions"):
