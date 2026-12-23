@@ -22,7 +22,7 @@ jobs:
       matrix:
         include:
           - device: iphone
-            simulator: iPhone 17 Pro Max
+            simulator: iPhone 18 Pro Max
           - device: ipad
             simulator: iPad Pro 13-inch (M5)
     env:
@@ -38,9 +38,13 @@ jobs:
         run: cp Templates/AdamantSecret.swift.template CommonKit/Sources/CommonKit/AdamantSecret.swift
       - name: Start the simulator
         run: |
-          xcrun simctl boot '${{ matrix.simulator }}'
-          xcrun simctl bootstatus '${{ matrix.simulator }}'
-          xcrun simctl status_bar '${{ matrix.simulator }}' override --time 9:41 \
+          # Every iOS version has a simulator with this name, take the newest one
+          id=$(xcrun simctl list devices available --json | jq -er --arg name '${{ matrix.simulator }}' \
+            '[.devices | to_entries | sort_by(.key)[].value[] | select(.name == $name)] | last.udid')
+          echo "SIMULATOR=$id" >> "$GITHUB_ENV"
+          xcrun simctl boot "$id"
+          xcrun simctl bootstatus "$id"
+          xcrun simctl status_bar "$id" override --time 9:41 \
             --wifiBars 3 --cellularBars 4 --operatorName '' --batteryState charged --batteryLevel 100
       - name: Take screenshots
         env:
@@ -49,7 +53,7 @@ jobs:
         run: |
           set -o pipefail
           scripts/ui_tests.sh \
-            -destination 'platform=iOS Simulator,name=${{ matrix.simulator }}' \
+            -destination "platform=iOS Simulator,id=$SIMULATOR" \
             -derivedDataPath build/DerivedData \
             -resultBundlePath build/Screenshots.xcresult \
             -only-testing:AdamantUITests/DemoTests/test_mainScreens \
