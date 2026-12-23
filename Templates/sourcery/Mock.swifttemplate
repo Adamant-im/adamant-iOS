@@ -833,6 +833,9 @@ class MethodWrapper {
         current.type.inheritedTypes.contains("Actor")
         && method.attributes["MainActor"] != nil
     }
+    var isNonisolatedInActor: Bool {
+        current.type.inheritedTypes.contains("Actor") && method.isNonisolated
+    }
 
     let current: Current
     let methodRegistrar: MethodRegistrar
@@ -1709,6 +1712,7 @@ func generate(type: Type, idx: Int, methodRegistrar: MethodRegistrar, subscriptR
     let allMethods = uniques(methods: aProtocol.allMethods.filter({ !$0.isStatic || $0.isInitializer }))
     let selfConstrained = allMethods.map { wrapMethod($0, current: current, methodRegistrar: methodRegistrar) }.contains(where: { $0.returnsGenericConstrainedToSelf || $0.parametersContainsSelf })
     let isActor = type.inheritedTypes.contains("Actor") // Check for Actor inheritance
+    let isIsolated = isActor || type.attributes["MainActor"] != nil
     let accessModifier: String = isActor ? "public" : (selfConstrained ? "public final" : "open") // Use actor if inherited
     current.accessModifier = accessModifier // TODO: Temporary workaround for access modifiers
     let inheritFromNSObject = type.annotations["ObjcProtocol"] != nil || attributes.contains("@objc")
@@ -1719,7 +1723,7 @@ func generate(type: Type, idx: Int, methodRegistrar: MethodRegistrar, subscriptR
 <%_ if autoMockable { -%>
 // MARK: - <%= type.name %>
 <%= attributes %>
-<%= accessModifier %> <%= isActor ? "actor" : "class" %> <%= type.name %><%= mockTypeName %><%= genericTypesModifier %>:<%= inheritFromNSObject ? " NSObject," : "" %> <%= type.name %>, <%= isActor ? "@preconcurrency" : "" %> Mock<%= conformsToStaticMock ? ", StaticMock" : "" %><%= genericTypesConstraints %> {
+<%= accessModifier %> <%= isActor ? "actor" : "class" %> <%= type.name %><%= mockTypeName %><%= genericTypesModifier %>:<%= inheritFromNSObject ? " NSObject," : "" %> <%= type.name %>, <%= isIsolated ? "@preconcurrency " : "" %>Mock<%= isIsolated ? "" : ", @unchecked Sendable" %><%= conformsToStaticMock ? ", StaticMock" : "" %><%= genericTypesConstraints %> {
     public init(sequencing sequencingPolicy: SequencingPolicy = .lastWrittenResolvedFirst, stubbing stubbingPolicy: StubbingPolicy = .wrap, file: StaticString = #file, line: UInt = #line) {
         SwiftyMockyTestObserver.setup()
         self.sequencingPolicy = sequencingPolicy
@@ -1844,7 +1848,13 @@ func generate(type: Type, idx: Int, methodRegistrar: MethodRegistrar, subscriptR
   <%# ================================================== STUBS -%><%_ -%>
     <%_ for method in wrappedMethods { -%>
 
-    <%_ if method.isMainActorInActor { -%>
+    <%_ if method.isNonisolatedInActor { -%>
+    // The mock keeps its state in the actor, so it can't answer a nonisolated call.
+    nonisolated <%= method.functionPrototype() _%> {
+        fatalError("Nonisolated methods of actors can't be stubbed.")
+    }
+
+    <%_ } else if method.isMainActorInActor { -%>
 
     <%= method.functionPrototype() _%> {
         fatalError("This method is not implemented. Use async version instead.")

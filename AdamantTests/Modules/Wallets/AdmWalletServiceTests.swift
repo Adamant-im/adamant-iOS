@@ -203,7 +203,7 @@ final class AdmWalletServiceTests: XCTestCase {
     func test_sendMoney_correctRecipientBadMessageEncodeThrowsError() async throws {
         // GIVEN
         setupAccountService()
-        let (room, account) = setupCoreDataEntities(accountPublicKey: Constants.recipientPublicKey)
+        let (_, account) = setupCoreDataEntities(accountPublicKey: Constants.recipientPublicKey)
         await MainActor.run {
             accountsProviderMock.given(.getAccount(byAddress: .any, willReturn: account))
         }
@@ -241,7 +241,7 @@ final class AdmWalletServiceTests: XCTestCase {
     func test_sendMoney_signTransactionFailureThrowsError() async throws {
         // GIVEN
         setupAccountService()
-        let (room, account) = setupCoreDataEntities(accountPublicKey: Constants.recipientPublicKey)
+        let (_, account) = setupCoreDataEntities(accountPublicKey: Constants.recipientPublicKey)
         await MainActor.run {
             accountsProviderMock.given(.getAccount(byAddress: .any, willReturn: account))
         }
@@ -284,7 +284,7 @@ final class AdmWalletServiceTests: XCTestCase {
     func test_sendMoney_sendTransactionFailureThrowsError() async throws {
         // GIVEN
         setupAccountService()
-        let (room, account) = setupCoreDataEntities(accountPublicKey: Constants.recipientPublicKey)
+        let (_, account) = setupCoreDataEntities(accountPublicKey: Constants.recipientPublicKey)
         await MainActor.run {
             accountsProviderMock.given(.getAccount(byAddress: .any, willReturn: account))
         }
@@ -465,7 +465,7 @@ final class AdmWalletServiceTests: XCTestCase {
     func test_sendJustMoney_correctRecipientBadMessageEncodeThrowsError() async throws {
         // GIVEN
         setupAccountService()
-        let (room, account) = setupCoreDataEntities(accountPublicKey: Constants.recipientPublicKey)
+        let (_, account) = setupCoreDataEntities(accountPublicKey: Constants.recipientPublicKey)
         await MainActor.run {
             accountsProviderMock.given(.getAccount(byAddress: .any, willReturn: account))
         }
@@ -494,7 +494,7 @@ final class AdmWalletServiceTests: XCTestCase {
     func test_sendJustMoney_signTransactionFailureThrowsError() async throws {
         // GIVEN
         setupAccountService()
-        let (room, account) = setupCoreDataEntities(accountPublicKey: Constants.recipientPublicKey)
+        let (_, account) = setupCoreDataEntities(accountPublicKey: Constants.recipientPublicKey)
         await MainActor.run {
             accountsProviderMock.given(.getAccount(byAddress: .any, willReturn: account))
         }
@@ -537,7 +537,7 @@ final class AdmWalletServiceTests: XCTestCase {
     func test_sendJustMoney_sendTransactionFailureThrowsError() async throws {
         // GIVEN
         setupAccountService()
-        let (room, account) = setupCoreDataEntities(accountPublicKey: Constants.recipientPublicKey)
+        let (_, account) = setupCoreDataEntities(accountPublicKey: Constants.recipientPublicKey)
         await MainActor.run {
             accountsProviderMock.given(.getAccount(byAddress: .any, willReturn: account))
         }

@@ -217,12 +217,12 @@ extension ComplexTransferViewController: PagingViewControllerDataSource {
     nonisolated func pagingViewController(_: PagingViewController, pagingItemAt index: Int) -> PagingItem {
         MainActor.assertIsolated()
 
-        return DispatchQueue.onMainThreadSyncSafe {
+        // It never leaves the main thread
+        nonisolated(unsafe) var item = AccountWalletCellState.default
+        DispatchQueue.onMainThreadSyncSafe {
             let service = services[index].core
 
-            guard let wallet = service.wallet else {
-                return AccountWalletCellState.default
-            }
+            guard let wallet = service.wallet else { return }
 
             var network: String?
             if ERC20Token.supportedTokens.contains(where: { token in
@@ -231,7 +231,7 @@ extension ComplexTransferViewController: PagingViewControllerDataSource {
                 network = type(of: service).tokenNetworkSymbol
             }
 
-            let item = WalletCollectionViewCellModel(
+            let model = WalletCollectionViewCellModel(
                 index: index,
                 coinID: service.tokenUniqueID,
                 currencySymbol: service.tokenSymbol,
@@ -242,9 +242,9 @@ extension ComplexTransferViewController: PagingViewControllerDataSource {
                 notificationBadgeCount: 0
             )
 
-            let model = AccountWalletCellState(model: item)
-            return model
+            item = AccountWalletCellState(model: model)
         }
+        return item
     }
 }
 

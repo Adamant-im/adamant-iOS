@@ -123,7 +123,7 @@ extension StorageUsageViewModel {
 
             Task { @MainActor in
                 guard let self else { return }
-                storageUsedDescription = formatSize(size)
+                self.storageUsedDescription = self.formatSize(size)
             }
         }
     }

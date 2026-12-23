@@ -6,11 +6,11 @@
 //
 
 import BigInt
-import CommonKit
 import Web3Core
 import XCTest
 
 @testable import Adamant
+@testable import CommonKit
 
 final class EthTransactionTests: XCTestCase {
     private let token = ERC20Token(
