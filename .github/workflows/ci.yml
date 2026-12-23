@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [develop, master, chore/modernize]
+    branches: [develop, master]
   pull_request:
     branches: [develop, master]
   workflow_dispatch:
