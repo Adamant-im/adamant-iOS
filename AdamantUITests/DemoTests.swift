@@ -50,6 +50,10 @@ final class DemoTests: XCTestCase {
                 try save("wallets", locale: locale, delay: 3)
                 goBack()
 
+                // The first check runs together with the start of the app and shows a slow ping
+                openRow("nds")
+                wait(timeout: 6)
+                goBack()
                 openRow("nds")
                 try save("nodes", locale: locale, delay: 6)
             }
