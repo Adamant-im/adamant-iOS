@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Checks that every language has the same strings and format specifiers as English.
+"""Checks that every language has the same strings and format specifiers as English,
+and that its plural forms are translated.
 
 Usage: python3 scripts/check_localizations.py
 """
@@ -40,12 +41,16 @@ def read(path, errors):
     return strings
 
 
-def check_plural(name, language, key, entry, errors):
+def check_plural(name, language, key, source, entry, errors):
     for variable, rule in entry.items():
         if variable == "NSStringLocalizedFormatKey":
             continue
         for form in PLURAL_FORMS.get(language, {"one", "other"}) - rule.keys():
             errors.append(f"{name}: {key} has no plural form '{form}'")
+        english = source.get(variable, {})
+        for form, text in rule.items():
+            if language != "en" and not form.startswith("NSString") and text == english.get(form):
+                errors.append(f"{name}: plural form '{form}' of {key} is not translated")
 
 
 def main():
@@ -62,7 +67,7 @@ def main():
 
             for key in source.keys() & strings.keys():
                 if path.suffix == ".stringsdict":
-                    check_plural(name, path.parent.stem, key, strings[key], errors)
+                    check_plural(name, path.parent.stem, key, source[key], strings[key], errors)
                 elif sorted(SPECIFIER.findall(source[key])) != sorted(SPECIFIER.findall(strings[key])):
                     errors.append(f"{name}: different format specifiers in {key}")
 

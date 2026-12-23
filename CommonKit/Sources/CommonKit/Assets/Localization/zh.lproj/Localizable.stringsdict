@@ -29,9 +29,9 @@
 			<key>NSStringFormatSpecTypeKey</key>
 			<string>NSStringPluralRuleType</string>
 			<key>other</key>
-			<string>%d senders</string>
+			<string>%d 个发送方</string>
 			<key>one</key>
-			<string>%d sender</string>
+			<string>%d 个发送方</string>
 		</dict>
 	</dict>
 	<key>Doge.TransactionDetails.RecipientsFormat</key>
@@ -45,9 +45,9 @@
 			<key>NSStringFormatValueTypeKey</key>
 			<string>d</string>
 			<key>other</key>
-			<string>%d recipients</string>
+			<string>%d 个接收方</string>
 			<key>one</key>
-			<string>%d recipient</string>
+			<string>%d 个接收方</string>
 		</dict>
 	</dict>
 </dict>
