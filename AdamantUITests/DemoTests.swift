@@ -25,8 +25,6 @@ final class DemoTests: XCTestCase {
     }
 
     func test_mainScreens() throws {
-        // Pictures in the App Store are dark
-        XCUIDevice.shared.appearance = .dark
         let locales = (environment["DEMO_LOCALES"] ?? "en-US").split(separator: ",").map(String.init)
 
         for locale in locales {
@@ -46,7 +44,7 @@ final class DemoTests: XCTestCase {
                 goBack()
 
                 button("account-tab").tap()
-                try save("account", locale: locale, delay: 6)
+                try save("account", locale: locale, delay: 10)
 
                 openRow("visibleWallets")
                 try save("wallets", locale: locale, delay: 3)

@@ -44,6 +44,7 @@ jobs:
           echo "SIMULATOR=$id" >> "$GITHUB_ENV"
           xcrun simctl boot "$id"
           xcrun simctl bootstatus "$id"
+          xcrun simctl ui "$id" appearance dark
           xcrun simctl status_bar "$id" override --time 9:41 \
             --wifiBars 3 --cellularBars 4 --operatorName '' --batteryState charged --batteryLevel 100
       - name: Take screenshots
