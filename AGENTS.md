@@ -85,8 +85,18 @@ A change is not complete until all conditions hold:
 5. Code builds without errors or warnings
 6. All modified files follow project code style
 7. Localization is updated if user-facing strings changed
-8. Core Data migrations are included if model changed
-9. DI container registrations are updated if new services were added
+8. DI container registrations are updated if new services were added
+
+## Commands
+
+- `make setup` — install tools and create placeholder secrets
+- `make build`, `make test` — build the app and run unit tests in a simulator
+- `make uitest` — run UI tests with a demo server, no real accounts are needed
+- `make format` — format changed Swift files
+- `make localizations` — check strings in all languages
+- `make wallets` — update coins, tokens and nodes from `adamant-wallets`
+
+Open `Adamant.xcworkspace`, not the project. Never overwrite or commit `AdamantSecret.swift`.
 
 ## Agent Skills
 

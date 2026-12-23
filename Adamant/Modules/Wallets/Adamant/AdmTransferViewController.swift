@@ -70,7 +70,7 @@ final class AdmTransferViewController: TransferViewControllerBase {
         dialogService.showProgress(withMessage: String.adamant.transfer.transferProcessingMessage, userInteractionEnable: false)
 
         // Check recipient
-        Task {
+        Task { [self] in
             do {
                 let account = try await accountsProvider.getAccount(byAddress: recipient)
 
@@ -106,7 +106,7 @@ final class AdmTransferViewController: TransferViewControllerBase {
                             comments: comments
                         )
                     }
-                case .invalidAddress, .serverError, .networkError:
+                case .invalidAddress, .invalidPublicKey, .serverError, .networkError:
                     self.dialogService.showWarning(withMessage: error.localized)
                 }
             } catch {

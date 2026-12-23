@@ -11,7 +11,7 @@ import CoreData
 import Foundation
 
 @objc(MessageTransaction)
-public class MessageTransaction: ChatTransaction {
+public class MessageTransaction: ChatTransaction, @unchecked Sendable {
     static let entityName = "MessageTransaction"
 
     override func serializedMessage() -> String? {

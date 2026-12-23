@@ -101,49 +101,10 @@ extension AdamantUtilities {
     }
 
     private static func validate(string: String, with regex: NSRegularExpression) -> Bool {
-        let matches = regex.matches(in: string, options: [], range: NSRange(location: 0, length: string.count))
+        let range = NSRange(string.startIndex..., in: string)
 
-        return matches.count == 1
-    }
-}
-
-// MARK: - Hex
-extension AdamantUtilities {
-    static func getHexString(from bytes: [UInt8]) -> String {
-        if bytes.count > 0 {
-            return Data(bytes).reduce("") { $0 + String(format: "%02x", $1) }
-        } else {
-            return ""
-        }
-    }
-
-    static func getBytes(from hex: String) -> [UInt8] {
-        let hexa = Array(hex)
-        return stride(from: 0, to: hex.count, by: 2).compactMap { UInt8(String(hexa[$0..<$0.advanced(by: 2)]), radix: 16) }
-    }
-}
-
-// MARK: - JSON
-extension AdamantUtilities {
-    static func json(from object: Any) -> String? {
-        do {
-            let data = try JSONSerialization.data(withJSONObject: object, options: [])
-            return String(data: data, encoding: String.Encoding.utf8)
-        } catch {
-            print(error.localizedDescription)
-        }
-        return nil
-    }
-
-    static func toArray(text: String) -> [String]? {
-        if let data = text.data(using: .utf8) {
-            do {
-                return try JSONSerialization.jsonObject(with: data, options: []) as? [String]
-            } catch {
-                print(error.localizedDescription)
-            }
-        }
-        return nil
+        // `$` also matches before a trailing line break
+        return regex.firstMatch(in: string, range: range)?.range == range
     }
 }
 

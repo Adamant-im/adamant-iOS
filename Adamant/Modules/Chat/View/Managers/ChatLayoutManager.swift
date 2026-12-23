@@ -59,12 +59,8 @@ final class ChatLayoutManager: MessagesLayoutDelegate {
         at _: IndexPath,
         in _: MessagesCollectionView
     ) -> LabelAlignment? {
-        MainActor.assumeIsolatedSafe {
-            .init(
-                textAlignment: textAlignment(for: message),
-                textInsets: topBottomLabelInsets
-            )
-        }
+        let alignment = MainActor.assumeIsolatedSafe { textAlignment(for: message) }
+        return LabelAlignment(textAlignment: alignment, textInsets: topBottomLabelInsets)
     }
 
     nonisolated func messageBottomLabelAlignment(
@@ -72,12 +68,8 @@ final class ChatLayoutManager: MessagesLayoutDelegate {
         at _: IndexPath,
         in _: MessagesCollectionView
     ) -> LabelAlignment? {
-        MainActor.assumeIsolatedSafe {
-            .init(
-                textAlignment: textAlignment(for: message),
-                textInsets: topBottomLabelInsets
-            )
-        }
+        let alignment = MainActor.assumeIsolatedSafe { textAlignment(for: message) }
+        return LabelAlignment(textAlignment: alignment, textInsets: topBottomLabelInsets)
     }
 
     nonisolated func textCellSizeCalculator(
@@ -125,7 +117,8 @@ final class ChatLayoutManager: MessagesLayoutDelegate {
     ) -> CGSize {
         MainActor.assumeIsolatedSafe {
             guard let separatorIndex = viewModel.separatorState.separatorIndex,
-                    section == separatorIndex else { return .zero }
+                section == separatorIndex
+            else { return .zero }
             return CGSize(width: messagesCollectionView.bounds.width, height: 25)
         }
     }

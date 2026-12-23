@@ -6,7 +6,6 @@
 //  Copyright © 2019 Adamant. All rights reserved.
 //
 
-import ProcedureKit
 import UIKit
 
 final class DashTransactionsViewController: TransactionsListViewControllerBase {
@@ -30,33 +29,5 @@ final class DashTransactionsViewController: TransactionsListViewControllerBase {
         }
 
         navigationController?.pushViewController(controller, animated: true)
-    }
-}
-
-private class LoadMoreDashTransactionsProcedure: Procedure {
-    let service: DashWalletService
-
-    private(set) var result: DashTransactionsPointer?
-
-    init(service: DashWalletService) {
-        self.service = service
-
-        super.init()
-
-        log.severity = .warning
-    }
-
-    override func execute() {
-        service.getNextTransaction { result in
-            switch result {
-            case .success(let result):
-                self.result = result
-                self.finish()
-
-            case .failure(let error):
-                self.result = nil
-                self.finish(with: error)
-            }
-        }
     }
 }

@@ -14,7 +14,8 @@ public final class AdvancedContextMenuManager: NSObject {
     private var viewModel: ContextMenuOverlayViewModel?
     private var viewModelMac: ContextMenuOverlayViewModelMac?
     private var vcOverlay: UIViewController?
-    private let window = TransparentWindow(frame: UIScreen.main.bounds)
+    private var window: TransparentWindow?
+    private weak var sourceView: UIView?
     private var locationOnScreen: CGPoint = .zero
     private var getPositionOnScreen: (() -> CGPoint)?
     private var messageId: String = ""
@@ -33,6 +34,7 @@ public final class AdvancedContextMenuManager: NSObject {
         self.messageId = arg.messageId
         self.locationOnScreen = arg.location
         self.getPositionOnScreen = arg.getPositionOnScreen
+        self.sourceView = arg.copyView
 
         let containerCopyView = ContanierPreviewView(
             contentView: arg.copyView,
@@ -160,12 +162,23 @@ extension AdvancedContextMenuManager {
     }
 
     fileprivate func present(vc: UIViewController) {
+        guard let scene = sourceView?.window?.windowScene ?? .active else { return }
+
+        // A window of a disconnected scene is not shown, so don't reuse the previous one
+        let window = TransparentWindow(windowScene: scene)
         window.rootViewController = vc
         window.makeKeyAndVisible()
+        self.window = window
 
         UIImpactFeedbackGenerator(style: .medium).impactOccurred()
         didPresentMenuAction?(messageId)
         vcOverlay = vc
+    }
+
+    fileprivate func tearDownWindow() {
+        window?.rootViewController = nil
+        window?.isHidden = true
+        window = nil
     }
 
     fileprivate func getMenuVC(content: AMenuSection) -> AMenuViewController {
@@ -202,12 +215,13 @@ extension AdvancedContextMenuManager: OverlayViewDelegate {
     func didDissmis() {
         didDismissMenuAction?(messageId)
         getPositionOnScreen = nil
+        sourceView = nil
+        vcOverlay = nil
         // Postpone window dismissal to the next iteration to allow the contentView to become visible
         Task {
             // TODO: Bug - Occasionally, the copied content view disappears faster than the original view is presented. Fix it later.
-            try await Task.sleep(interval: 0.1)
-            window.rootViewController = nil
-            window.isHidden = true
+            try? await Task.sleep(interval: 0.1)
+            tearDownWindow()
         }
     }
 

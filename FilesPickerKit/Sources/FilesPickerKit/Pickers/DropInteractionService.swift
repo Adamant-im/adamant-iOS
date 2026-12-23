@@ -72,7 +72,7 @@ extension DropInteractionService {
 
         for itemProvider in itemProviders {
             guard let url = try? await helper.getUrl(for: itemProvider),
-                let file = try? helper.getFileResult(for: url)
+                let file = try? await helper.getFileResult(for: url)
             else {
                 continue
             }

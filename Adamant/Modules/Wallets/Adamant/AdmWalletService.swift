@@ -55,15 +55,15 @@ final class AdmWalletService: NSObject, WalletCoreProtocol, WalletStaticCoreProt
     var qqPrefix: String {
         return Self.qqPrefix
     }
-    
+
     var balanceCheckInterval: Int? {
         Self.balanceCheckInterval
     }
-    
+
     var balanceValidInterval: Int? {
         Self.balanceValidInterval
     }
-    
+
     var balanceCheckIntervalNewAccount: Int? {
         Self.coinInfo?.balanceCheckIntervalNewAccount
     }
@@ -126,7 +126,7 @@ final class AdmWalletService: NSObject, WalletCoreProtocol, WalletStaticCoreProt
     var hasEnabledNodePublisher: AnyObservable<Bool> {
         apiService.hasEnabledNodePublisher
     }
-    
+
     @MainActor
     var hasAllowedNodePublisher: AnyObservable<Bool> {
         apiService.hasAllowedNodePublisher
@@ -147,7 +147,7 @@ final class AdmWalletService: NSObject, WalletCoreProtocol, WalletStaticCoreProt
     // MARK: - Logic
     override init() {
         super.init()
-        
+
         // Notifications
         addObservers()
     }
@@ -166,7 +166,7 @@ final class AdmWalletService: NSObject, WalletCoreProtocol, WalletStaticCoreProt
                 self?.admWallet = nil
             }
             .store(in: &subscriptions)
-        
+
         NotificationCenter.default
             .publisher(for: .AdamantAccountService.isBalanceExpired)
             .compactMap { $0.object as? Bool }
@@ -176,8 +176,8 @@ final class AdmWalletService: NSObject, WalletCoreProtocol, WalletStaticCoreProt
             .store(in: &subscriptions)
     }
 
-    func resetBalanceAndUpdate(){
-        Task {        
+    func resetBalanceAndUpdate() {
+        Task { [self] in
             await walletUpdateSender.send()
             await update({ [weak self] in
                 guard let self = self, let isBalanceExpired = self.accountService?.isBalanceExpired else {
@@ -187,20 +187,20 @@ final class AdmWalletService: NSObject, WalletCoreProtocol, WalletStaticCoreProt
             })
         }
     }
-    
+
     func update() {
-        Task{
+        Task {
             await update(nil)
         }
     }
-    
+
     @MainActor
     func update(_ completion: (() -> Void)?) async {
         guard let accountService = accountService, let account = accountService.account else {
             admWallet = nil
             return
         }
-        
+
         let isRaised: Bool
 
         if let wallet = admWallet {
@@ -218,7 +218,7 @@ final class AdmWalletService: NSObject, WalletCoreProtocol, WalletStaticCoreProt
         if isBalanceInitialized == false, !accountService.isBalanceExpired {
             admWallet?.isBalanceInitialized = !accountService.isBalanceExpired
         }
-        
+
         completion?()
 
         if wallet != nil {

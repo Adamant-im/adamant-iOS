@@ -235,21 +235,24 @@ extension AdamantAccountsProvider {
         // Check if there is an account, that we are looking for
         let dummy: DummyAccount?
         switch getAccount(byPredicate: NSPredicate(format: "address == %@", address)) {
-            case .core(let account):
-                dummy = nil
-                if !account.isDummy {
-                    return account
-                }
-            case .dummy(let account):
-                dummy = account
-            case .notFound:
-                dummy = nil
+        case .core(let account):
+            dummy = nil
+            if !account.isDummy, hasTrustedPublicKey(account) {
+                return account
+            }
+        case .dummy(let account):
+            dummy = account
+        case .notFound:
+            dummy = nil
         }
 
         switch validation {
         case .valid:
             do {
                 var account = try await apiService.getAccount(byAddress: address).get()
+                let knownPublicKey = knownContacts[address]?.publicKey
+                account.publicKey = knownPublicKey ?? account.publicKey
+
                 guard account.publicKey != nil else {
                     account.publicKey = "dummy\(address)"
                     account.isDummy = true
@@ -262,6 +265,10 @@ extension AdamantAccountsProvider {
                     return coreAccount
                 }
 
+                guard let publicKey = account.publicKey,
+                    publicKey == knownPublicKey || AdamantUtilities.isPublicKey(publicKey, ownedBy: address)
+                else { throw AccountsProviderError.invalidPublicKey(address: address) }
+
                 let coreAccount = createAndSaveCoreDataAccount(
                     from: account,
                     dummy: dummy,
@@ -269,8 +276,10 @@ extension AdamantAccountsProvider {
                 )
 
                 return coreAccount
-            } catch let error {
-                switch error {
+            } catch let error as AccountsProviderError {
+                throw error
+            } catch {
+                switch error as? ApiServiceError {
                 case .accountNotFound:
                     if let dummy = dummy {
                         throw AccountsProviderError.dummy(dummy)
@@ -309,7 +318,8 @@ extension AdamantAccountsProvider {
             throw AccountsProviderError.invalidAddress(address: address)
         }
 
-        if publicKey.isEmpty {
+        // The key comes from a transaction sent by a node, so it can't be trusted without a check
+        guard AdamantUtilities.isPublicKey(publicKey, ownedBy: address) else {
             return try await getAccount(byAddress: address)
         }
 
@@ -319,6 +329,10 @@ extension AdamantAccountsProvider {
         let dummy: DummyAccount?
         switch getAccount(byPredicate: NSPredicate(format: "address == %@", address)) {
         case .core(let account):
+            if !account.isDummy, !hasTrustedPublicKey(account) {
+                account.publicKey = publicKey
+                try? context.save()
+            }
             return account
         case .dummy(let account):
             dummy = account
@@ -391,20 +405,20 @@ extension AdamantAccountsProvider {
         if case .core(let existingAccount) = result {
             // If account does not contain publicKey we mark it as dummy, but every new account has a small time being without publick key.
             // So this checking needs to update previously created dummy account if it is not dummy anymore
-            
-            // If existing account is dummy, update it with real data
-            if existingAccount.isDummy, !account.isDummy {
+
+            // If existing account is dummy or its stored key is wrong, update it with real data
+            if !account.isDummy, existingAccount.isDummy || !hasTrustedPublicKey(existingAccount) {
                 existingAccount.publicKey = account.publicKey
                 existingAccount.isDummy = account.isDummy
-                
+
                 // If we have dummy account data, transfer it
                 if let dummy = dummy {
                     existingAccount.name = dummy.name
-                    
+
                     if let transfers = dummy.transfers {
                         dummy.removeFromTransfers(transfers)
                         existingAccount.addToTransfers(transfers)
-                        
+
                         if let chatroom = existingAccount.chatroom {
                             chatroom.addToTransactions(transfers)
                             chatroom.updateLastTransaction()
@@ -412,7 +426,7 @@ extension AdamantAccountsProvider {
                     }
                     context.delete(dummy)
                 }
-                
+
                 try? context.save()
             }
             return existingAccount
@@ -504,6 +518,18 @@ extension AdamantAccountsProvider {
 
     */
 
+    /// Keys saved by older app versions were not verified. Keys of built-in contacts are a part of the app.
+    private func hasTrustedPublicKey(_ account: CoreDataAccount) -> Bool {
+        guard let address = account.address else { return false }
+
+        // System chats are local: they have no address in the blockchain and no key to check
+        guard AdamantUtilities.validateAdamantAddress(address: address) == .valid else { return true }
+
+        if let contact = knownContacts[address] { return account.publicKey == contact.publicKey }
+        guard let publicKey = account.publicKey else { return false }
+        return AdamantUtilities.isPublicKey(publicKey, ownedBy: address)
+    }
+
     private func createCoreDataAccountIfNeeded(
         with address: String,
         publicKey: String,
@@ -552,11 +578,11 @@ extension AdamantAccountsProvider {
             return account
         }
 
-        let coreAccount = CoreDataAccount(entity: CoreDataAccount.entity(), insertInto: context)
+        let coreAccount = CoreDataAccount(context: context)
         coreAccount.address = account.address
         coreAccount.publicKey = account.publicKey
 
-        let chatroom = Chatroom(entity: Chatroom.entity(), insertInto: context)
+        let chatroom = Chatroom(context: context)
         chatroom.updatedAt = NSDate()
 
         coreAccount.chatroom = chatroom
@@ -586,11 +612,11 @@ extension AdamantAccountsProvider {
         publicKey: String,
         context: NSManagedObjectContext
     ) -> CoreDataAccount {
-        let coreAccount = CoreDataAccount(entity: CoreDataAccount.entity(), insertInto: context)
+        let coreAccount = CoreDataAccount(context: context)
         coreAccount.address = address
         coreAccount.publicKey = publicKey
 
-        let chatroom = Chatroom(entity: Chatroom.entity(), insertInto: context)
+        let chatroom = Chatroom(context: context)
         chatroom.updatedAt = NSDate()
 
         coreAccount.chatroom = chatroom
@@ -629,7 +655,7 @@ extension AdamantAccountsProvider {
             return account
 
         case .notFound:
-            let dummy = DummyAccount(entity: DummyAccount.entity(), insertInto: context)
+            let dummy = DummyAccount(context: context)
             dummy.address = address
 
             do {

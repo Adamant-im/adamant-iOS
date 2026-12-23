@@ -23,14 +23,10 @@ final class ChatDisplayManager: MessagesDisplayDelegate {
         at _: IndexPath,
         in _: MessagesCollectionView
     ) -> MessageStyle {
-        DispatchQueue.onMainThreadSyncSafe {
-            .bubbleTail(
-                message.sender.senderId == viewModel.sender.senderId
-                    ? .bottomRight
-                    : .bottomLeft,
-                .curved
-            )
+        let isOutgoing = DispatchQueue.onMainThreadSyncSafe {
+            message.sender.senderId == viewModel.sender.senderId
         }
+        return .bubbleTail(isOutgoing ? .bottomRight : .bottomLeft, .curved)
     }
 
     nonisolated func backgroundColor(

@@ -1,17 +1,17 @@
 /* Bundle display name */
-"CFBundleDisplayName" = "Adamant";
+"CFBundleDisplayName" = "ADAMANT";
 
 /* Bundle name */
-"CFBundleName" = "Adamant";
+"CFBundleName" = "ADAMANT Messenger";
 
 /* Privacy - Camera Usage Description */
-"NSCameraUsageDescription" = "Die Kamera wird benötigt, um QR-Codes für Adressen und Passphrases zu scannen";
+"NSCameraUsageDescription" = "Die Kamera wird benötigt, um QR-Codes mit Adressen und Passphrasen zu scannen";
 
 /* Privacy - Face ID Usage Description */
-"NSFaceIDUsageDescription" = "In dein ADAMANT mit Face ID einloggen";
+"NSFaceIDUsageDescription" = "Mit Face ID bei Ihrem ADAMANT-Konto anmelden";
 
 /* Privacy - Photo Library Additions Usage Description */
-"NSPhotoLibraryAddUsageDescription" = "Generierte QR-Codes mit Passphrases und Adressen werden gespeichert";
+"NSPhotoLibraryAddUsageDescription" = "QR-Codes mit Passphrasen und Adressen sichern";
 
 /* Privacy - Photo Library Usage Description */
-"NSPhotoLibraryUsageDescription" = "QR-Codes mit Passphrases und Adressen werden gelesen";
+"NSPhotoLibraryUsageDescription" = "QR-Codes mit Passphrasen und Adressen lesen";

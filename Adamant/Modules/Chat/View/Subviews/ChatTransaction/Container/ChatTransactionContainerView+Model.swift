@@ -41,7 +41,7 @@ extension ChatTransactionContainerView {
 
             let content = "\(content.title) \(content.currency) \(content.amount)\(comment)"
 
-            return ChatMessageFactory.markdownParser.parse(content)
+            return ChatMessageFactory.markdownParser.parsePreview(content)
         }
     }
 }

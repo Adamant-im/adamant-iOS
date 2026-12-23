@@ -111,11 +111,11 @@ final class EthWalletService: WalletCoreProtocol, WalletStaticCoreProtocol, ERC2
     var qqPrefix: String {
         Self.qqPrefix
     }
-    
+
     var balanceCheckInterval: Int? {
         Self.balanceCheckInterval
     }
-    
+
     var balanceValidInterval: Int? {
         Self.balanceValidInterval
     }
@@ -142,6 +142,7 @@ final class EthWalletService: WalletCoreProtocol, WalletStaticCoreProtocol, ERC2
     @Atomic private(set) var gasLimit: BigUInt = 0
     @Atomic private(set) var isWarningGasPrice = false
     @Atomic private var balanceInvalidationSubscription: AnyCancellable?
+    @Atomic private var feeRecipient: EthereumAddress?
 
     static let transferGas: Decimal = 21000
     static let kvsAddress = "eth:address"
@@ -205,7 +206,7 @@ final class EthWalletService: WalletCoreProtocol, WalletStaticCoreProtocol, ERC2
     var hasEnabledNodePublisher: AnyObservable<Bool> {
         ethApiService.hasEnabledNodePublisher
     }
-    
+
     @MainActor
     var hasAllowedNodePublisher: AnyObservable<Bool> {
         ethApiService.hasAllowedNodePublisher
@@ -296,7 +297,7 @@ final class EthWalletService: WalletCoreProtocol, WalletStaticCoreProtocol, ERC2
             await update()
         }
     }
-    
+
     func resetBalanceAndUpdate() {
         Task {
             if let wallet = ethWallet {
@@ -306,13 +307,13 @@ final class EthWalletService: WalletCoreProtocol, WalletStaticCoreProtocol, ERC2
             }
         }
     }
-    
+
     @MainActor
     func update() async {
         guard let wallet = await getWallet() else {
             return
         }
-        
+
         switch state {
         case .notInitiated, .updating, .initiationFailed:
             return
@@ -329,7 +330,7 @@ final class EthWalletService: WalletCoreProtocol, WalletStaticCoreProtocol, ERC2
             wallet.balance = balance
             markBalanceAsFresh(wallet)
         }
-        
+
         walletUpdateSender.send()
 
         setState(.upToDate)
@@ -348,42 +349,49 @@ final class EthWalletService: WalletCoreProtocol, WalletStaticCoreProtocol, ERC2
         }.eraseToAnyCancellable()
     }
 
-    func calculateFee(for address: EthereumAddress? = nil) async {
-        var gasPriceCoeficient: Decimal = 1
-        if isIncreaseFeeEnabled {
-            gasPriceCoeficient += increasedGasPricePercent / 100
-        }
+    func updateFee(recipient: String?) async {
+        feeRecipient = recipient.flatMap { EthereumAddress($0) }
+        await calculateFee()
+    }
 
-        let gasPrice: BigUInt
-        let gasLimit: BigUInt
+    /// Updates the displayed fee. Default gas values are fine here, but never for sending: see `requestGasParameters`
+    func calculateFee() async {
+        let recipient = feeRecipient
+        async let price = try? getGasPrices()
+        async let limit = try? getGasLimit(to: recipient)
 
-        // Getting gas data
-        do {
-            let gasPriceFromChain = try await getGasPrices()
-            let gasLimitFromChain = try await getGasLimit(to: address)
-            try Task.checkCancellation()
-            
-            gasPrice = gasPriceFromChain
-            gasLimit = gasLimitFromChain
-        } catch {
-            gasPrice = BigUInt(defaultGasPriceGwei).toWei()
-            gasLimit = BigUInt(defaultGasLimit)
-        }
+        let parameters = makeGasParameters(
+            estimatedPrice: await price ?? BigUInt(defaultGasPriceGwei).toWei(),
+            estimatedLimit: await limit ?? BigUInt(defaultGasLimit)
+        )
 
-        // Updating localy
-        updateGasAndFee(
-            gasPrice: gasPrice,
-            gasLimit: gasLimit,
-            gasPriceCoeficient: gasPriceCoeficient
-        ) { [weak self] gasPrice, gasLimit, newFee in
-            guard let self else { return }
-            self.gasPrice = gasPrice
-            self.gasLimit = gasLimit
-            guard transactionFee != newFee else { return }
-            transactionFee = newFee
-            isWarningGasPrice = gasPrice >= BigUInt(warningGasPriceGwei).toWei()
-            NotificationCenter.default.post(name: transactionFeeUpdated, object: self, userInfo: nil)
-        }
+        guard !Task.isCancelled, recipient == feeRecipient else { return }
+        setGasParameters(parameters)
+    }
+
+    /// Gas for a real transfer. Throws when a node can't estimate it: with a guessed limit
+    /// the transfer may run out of gas, and its fee is spent anyway.
+    func requestGasParameters(for recipient: EthereumAddress) async throws -> GasParameters {
+        async let price = getGasPrices()
+        async let limit = getGasLimit(to: recipient)
+
+        let parameters = makeGasParameters(
+            estimatedPrice: try await price,
+            estimatedLimit: try await limit
+        )
+
+        setGasParameters(parameters)
+        return parameters
+    }
+
+    private func setGasParameters(_ parameters: GasParameters) {
+        gasPrice = parameters.price
+        gasLimit = parameters.limit
+        isWarningGasPrice = parameters.price >= BigUInt(warningGasPriceGwei).toWei()
+
+        guard transactionFee != parameters.fee else { return }
+        transactionFee = parameters.fee
+        NotificationCenter.default.post(name: transactionFeeUpdated, object: self, userInfo: nil)
     }
 
     // MARK: - Tools
@@ -403,6 +411,9 @@ final class EthWalletService: WalletCoreProtocol, WalletStaticCoreProtocol, ERC2
         var transaction: CodableTransaction = .emptyTransaction
         transaction.from = ethWallet.ethAddress
         transaction.to = address ?? ethWallet.ethAddress
+        // A transfer of nothing is cheaper than a real one since the Glamsterdam upgrade (EIP-8037),
+        // so its estimate would be too low to send any amount
+        transaction.value = 1
 
         return try await ethApiService.requestWeb3(waitsForConnectivity: false) { [transaction] web3 in
             try await web3.eth.estimateGas(for: transaction)
@@ -573,26 +584,26 @@ extension EthWalletService {
         if let address = cachedWalletAddress[address], !address.isEmpty {
             return address
         }
-        
+
         let result = try await apiService.get(key: EthWalletService.kvsAddress, sender: address).get()
-        
+
         guard let result = result else {
             throw WalletServiceError.walletNotInitiated(tokenName: self.tokenSymbol)
         }
-        
+
         cachedWalletAddress[address] = result
-        
+
         return result
     }
 }
 
 #if DEBUG
-extension EthWalletService {
-    @available(*, deprecated, message: "For testing purposes only")
-    func setWalletForTests(_ wallet: EthWallet?) {
-        self.ethWallet = wallet
+    extension EthWalletService {
+        /// For tests only
+        func setWalletForTests(_ wallet: EthWallet?) {
+            self.ethWallet = wallet
+        }
     }
-}
 #endif
 
 // MARK: - KVS
@@ -640,92 +651,72 @@ extension EthWalletService {
 extension EthWalletService {
     func getTransaction(by hash: String) async throws -> EthTransaction {
         let sender = wallet?.address
-        
+
         // MARK: 1. Transaction details
         let details = try await ethApiService.requestWeb3(waitsForConnectivity: false) { web3 in
             try await web3.eth.transactionDetails(hash)
         }.get()
-        
+
         let isOutgoing: Bool
         if let sender = sender {
             isOutgoing = details.transaction.to.address != sender
         } else {
             isOutgoing = false
         }
-        
-        // MARK: 2. Transaction receipt
-        do {
-            let receipt = try await ethApiService.requestWeb3(waitsForConnectivity: false) { web3 in
-                try await web3.eth.transactionReceipt(hash)
-            }.get()
-            
-            // MARK: 3. Check if transaction is delivered
-            guard receipt.status == .ok,
-                  let blockNumber = details.blockNumber
-            else {
-                let transaction = details.transaction.asEthTransaction(
-                    date: nil,
-                    gasUsed: receipt.gasUsed,
-                    gasPrice: receipt.effectiveGasPrice,
-                    blockNumber: nil,
-                    confirmations: nil,
-                    receiptStatus: receipt.status,
-                    isOutgoing: isOutgoing
-                )
-                return transaction
-            }
-            
-            // MARK: 4. Block timestamp & confirmations
-            let currentBlock = try await ethApiService.requestWeb3(waitsForConnectivity: false) { web3 in
-                try await web3.eth.blockNumber()
-            }.get()
-            
-            let timestamp: Date? = await {
-                let blockHex = "0x" + String(receipt.blockNumber, radix: 16)
-                do {
-                    return try await ethApiService.fetchBlockTimestamp(blockNumberHex: blockHex)
-                } catch {
-                    return nil
-                }
-            }()
-            
-            let confirmations = currentBlock - blockNumber
-            
-            let transaction = details.transaction.asEthTransaction(
-                date: timestamp,
+
+        // MARK: 2. A transaction that isn't in a block yet has no receipt
+        guard let blockNumber = details.blockNumber else {
+            return details.transaction.asEthTransaction(
+                date: nil,
+                gasUsed: nil,
+                gasPrice: nil,
+                blockNumber: nil,
+                confirmations: nil,
+                receiptStatus: .notYetProcessed,
+                isOutgoing: isOutgoing,
+                hash: details.transaction.txHash ?? hash
+            )
+        }
+
+        // MARK: 3. Transaction receipt
+        let receipt = try await ethApiService.requestWeb3(waitsForConnectivity: false) { web3 in
+            try await web3.eth.transactionReceipt(hash)
+        }.get()
+
+        // MARK: 4. Check if transaction is delivered
+        guard receipt.status == .ok else {
+            return details.transaction.asEthTransaction(
+                date: nil,
                 gasUsed: receipt.gasUsed,
                 gasPrice: receipt.effectiveGasPrice,
-                blockNumber: String(blockNumber),
-                confirmations: String(confirmations),
+                blockNumber: nil,
+                confirmations: nil,
                 receiptStatus: receipt.status,
-                isOutgoing: isOutgoing,
-                hash: details.transaction.txHash
+                isOutgoing: isOutgoing
             )
-            
-            return transaction
-        } catch let error as Web3Error {
-            switch error {
-                // Transaction not delivired yet
-            case .inputError, .nodeError:
-                let transaction = details.transaction.asEthTransaction(
-                    date: nil,
-                    gasUsed: nil,
-                    gasPrice: nil,
-                    blockNumber: nil,
-                    confirmations: nil,
-                    receiptStatus: TransactionReceipt.TXStatus.notYetProcessed,
-                    isOutgoing: isOutgoing
-                )
-                return transaction
-                
-            default:
-                throw error
-            }
-        } catch _ as URLError {
-            throw WalletServiceError.networkError
-        } catch {
-            throw error
         }
+
+        // MARK: 5. Block timestamp & confirmations
+        let currentBlock = try await ethApiService.requestWeb3(waitsForConnectivity: false) { web3 in
+            try await web3.eth.blockNumber()
+        }.get()
+
+        let blockHex = "0x" + String(receipt.blockNumber, radix: 16)
+        let timestamp = try? await ethApiService.fetchBlockTimestamp(blockNumberHex: blockHex)
+
+        // Another node may be a few blocks behind
+        let confirmations = currentBlock > blockNumber ? currentBlock - blockNumber : 0
+
+        return details.transaction.asEthTransaction(
+            date: timestamp,
+            gasUsed: receipt.gasUsed,
+            gasPrice: receipt.effectiveGasPrice,
+            blockNumber: String(blockNumber),
+            confirmations: String(confirmations),
+            receiptStatus: receipt.status,
+            isOutgoing: isOutgoing,
+            hash: details.transaction.txHash
+        )
     }
 
     func getTransactionsHistory(

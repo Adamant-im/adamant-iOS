@@ -8,7 +8,6 @@
 
 import AVFoundation
 import CommonKit
-import EFQRCode
 import Eureka
 import Photos
 @preconcurrency import QRCodeReader
@@ -313,7 +312,7 @@ final class NewChatViewController: FormViewController {
                 switch error {
                 case .dummy, .notFound, .notInitiated:
                     self.dialogService.dismissProgress()
-                        
+
                     dialogService.presentDummyChatAlert(
                         for: address,
                         from: nil,
@@ -321,7 +320,7 @@ final class NewChatViewController: FormViewController {
                         sendCompletion: nil
                     )
 
-                case .invalidAddress, .networkError:
+                case .invalidAddress, .invalidPublicKey, .networkError:
                     self.dialogService.showWarning(withMessage: error.localized)
 
                 case .serverError(let apiError):
@@ -490,7 +489,6 @@ extension NewChatViewController: UINavigationControllerDelegate, UIImagePickerCo
         }
     }
 
-    
     @MainActor
     func imagePickerController(
         _ picker: UIImagePickerController,
@@ -498,9 +496,9 @@ extension NewChatViewController: UINavigationControllerDelegate, UIImagePickerCo
     ) {
         Task { @MainActor in
             await dismissAsync(picker)
-            
+
             if let image = info[.originalImage] as? UIImage, let cg = image.cgImage {
-                let codes = EFQRCode.recognize(cg)
+                let codes = AdamantQRTools.recognize(cg)
                 if let c = codes.first, let adm = c.getAdamantAddress() {
                     startNewChat(with: adm.address, name: adm.name, message: adm.message)
                 } else if let c = codes.first, let adm = c.getLegacyAdamantAddress() {

@@ -18,7 +18,7 @@ struct PopupCoordinatorView: View {
                     BlockingView()
                 }
 
-                makeNotificationView(safeAreaInsets: geomerty.safeAreaInsets)
+                makeNotificationView(geometry: geomerty)
                 makeAlertView()
                 makeAdvancedAlertView()
                 makeToastView(safeAreaInsets: geomerty.safeAreaInsets)
@@ -30,12 +30,13 @@ struct PopupCoordinatorView: View {
 }
 
 extension PopupCoordinatorView {
-    fileprivate func makeNotificationView(safeAreaInsets: EdgeInsets) -> some View {
+    fileprivate func makeNotificationView(geometry: GeometryProxy) -> some View {
         VStack {
             if let notificationModel = model.notification {
                 NotificationPresenterView(
                     model: notificationModel,
-                    safeAreaInsets: safeAreaInsets,
+                    safeAreaInsets: geometry.safeAreaInsets,
+                    maxTextHeight: geometry.size.height * maxNotificationHeightRatio,
                     dismissAction: { [weak model] in
                         model?.notification = nil
                     }
@@ -84,3 +85,4 @@ extension PopupCoordinatorView {
 }
 
 private let animationDuration: TimeInterval = 0.2
+private let maxNotificationHeightRatio: CGFloat = 0.6

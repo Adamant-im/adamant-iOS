@@ -75,37 +75,41 @@ open class HealthCheckWrapper<Service: Sendable, Error: HealthCheckableError>: S
         _ requestAction: @Sendable (Service, NodeOrigin) async -> Result<Output, Error>
     ) async -> Result<Output, Error> {
         defer { updateSortedNodes() }
-        var usedNodesIds: Set<UUID> = .init()
-        var lastConnectionError: Error?
 
         while true {
-            let nodes = await nodesForRequest(waitsForConnectivity: waitsForConnectivity)
-            let node = nodes.first { !usedNodesIds.contains($0.id) }
+            var usedNodesIds: Set<UUID> = .init()
+            var lastConnectionError: Error?
 
-            guard let node else { break }
-            usedNodesIds.insert(node.id)
-            let response = await requestAction(service, node.preferredOrigin)
+            while let node = await nodesForRequest(waitsForConnectivity: waitsForConnectivity)
+                .first(where: { !usedNodesIds.contains($0.id) })
+            {
+                usedNodesIds.insert(node.id)
+                let response = await requestAction(service, node.preferredOrigin)
 
-            switch response {
-            case .success:
-                return response
-            case let .failure(error):
-                guard error.isNetworkError else { return response }
-                lastConnectionError = error
+                switch response {
+                case .success:
+                    return response
+                case .failure(let error):
+                    guard error.isNetworkError else { return response }
+                    lastConnectionError = error
+                }
             }
+
+            healthCheck()
+
+            // A cancelled task can't wait, so without this check it would repeat the request endlessly
+            guard waitsForConnectivity, !Task.isCancelled else {
+                return .failure(
+                    lastConnectionError
+                        ?? (nodes.contains { $0.isEnabled }
+                            ? .noNetworkError
+                            : .noEndpointsError(nodeGroupName: name))
+                )
+            }
+
+            // Nodes are considered available until the health check is finished
+            try? await Task.sleep(interval: retryInterval)
         }
-
-        healthCheck()
-
-        lastConnectionError =
-            lastConnectionError
-            ?? (nodes.contains { $0.isEnabled }
-                ? .noNetworkError
-                : .noEndpointsError(nodeGroupName: name))
-
-        return await waitsForConnectivity
-            ? request(waitsForConnectivity: waitsForConnectivity, requestAction)
-            : .failure(lastConnectionError ?? .noEndpointsError(nodeGroupName: name))
     }
 
     public func setFastestMode(_ isOn: Bool) {
@@ -175,12 +179,12 @@ extension HealthCheckWrapper {
 
         NotificationCenter.default
             .notifications(named: UIApplication.didBecomeActiveNotification, object: nil)
-            .sink { @HealthCheckActor [weak self] _ in self?.didBecomeActiveAction() }
+            .sink { [weak self] _ in await self?.didBecomeActiveAction() }
             .store(in: &subscriptions)
 
         NotificationCenter.default
             .notifications(named: UIApplication.willResignActiveNotification, object: nil)
-            .sink { @HealthCheckActor [weak self] _ in self?.willResignActiveAction() }
+            .sink { [weak self] _ in await self?.willResignActiveAction() }
             .store(in: &subscriptions)
     }
 
@@ -264,3 +268,5 @@ private struct NodeOriginComparisonInfo: Hashable {
         port = origin.port
     }
 }
+
+private let retryInterval: TimeInterval = 1

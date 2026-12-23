@@ -6,30 +6,13 @@
 //  Copyright © 2018 Adamant. All rights reserved.
 //
 
-import AdamantWalletsKit
 import CommonKit
 import CoreData
-import CryptoSwift
-import FilesStorageKit
 import Swinject
 import UIKit
 
 // MARK: - Constants
 extension String.adamant {
-    enum tabItems {
-        static var account: String {
-            String.localized("Tabs.Account", comment: "Main tab bar: Account page")
-        }
-
-        static var chats: String {
-            String.localized("Tabs.Chats", comment: "Main tab bar: Chats page")
-        }
-
-        static var settings: String {
-            String.localized("Tabs.Settings", comment: "Main tab bar: Settings page")
-        }
-    }
-
     struct application {
         static let deviceTokenSendFailed = String.localized(
             "Application.deviceTokenErrorFormat",
@@ -56,7 +39,7 @@ extension AppDelegate {
 // MARK: - Application
 @main
 class AppDelegate: UIResponder, UIApplicationDelegate {
-    var window: UIWindow?
+    weak var interface: MainInterface?
     var repeater: RepeaterService!
     var container: AppContainer!
     var screensFactory: ScreensFactory!
@@ -86,95 +69,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
             .resolve(CrashlyticsService.self)?
             .configureIfNeeded()
 
-        // MARK: 2. Init UI
-        let window = UIWindow(frame: UIScreen.main.bounds)
-        self.window = window
-
-        let rootTabBarController = UITabBarController()
-        if #available(iOS 18.0, *) {
-            rootTabBarController.mode = .tabSidebar
-            rootTabBarController.traitOverrides.horizontalSizeClass = .unspecified
-        }
-        window.rootViewController = rootTabBarController
-        rootTabBarController.view.backgroundColor = .adamant.backgroundColor
-        window.tintColor = UIColor.adamant.primary
-
-        // MARK: 3. Prepare pages
-        let chatList = UINavigationController(
-            rootViewController: screensFactory.makeChatList()
-        )
-
-        let account = UINavigationController(
-            rootViewController: screensFactory.makeAccount()
-        )
-
-        let tabScreens: TabScreens =
-            UIScreen.main.traitCollection.userInterfaceIdiom == .pad
-        ? .splitControllers(makeSplitController(storageKey: .leftSplitViewController), makeSplitController(storageKey: .rightSplitViewController))
-            : .navigationControllers(chatList, account)
-
-        tabScreens.viewControllers.0.tabBarItem.title = .adamant.tabItems.chats
-        tabScreens.viewControllers.0.tabBarItem.image = .asset(named: "chats_tab")
-        tabScreens.viewControllers.0.tabBarItem.badgeColor = .adamant.primary
-
-        tabScreens.viewControllers.1.tabBarItem.title = .adamant.tabItems.account
-        tabScreens.viewControllers.1.tabBarItem.image = .asset(named: "account-tab")
-        tabScreens.viewControllers.1.tabBarItem.badgeColor = .adamant.primary
-
-        let resetScreensAction: @MainActor () -> Void
-        switch tabScreens {
-        case let .splitControllers(leftController, rightController):
-            resetScreensAction = {
-                let chatDetails = WelcomeViewController()
-                let accountDetails = WelcomeViewController()
-                leftController.viewControllers = [chatList, chatDetails]
-                rightController.viewControllers = [account, accountDetails]
-            }
-        case let .navigationControllers(leftController, rightController):
-            resetScreensAction = {
-                leftController.popToRootViewController(animated: false)
-                rightController.popToRootViewController(animated: false)
-            }
-        }
-
-        resetScreensAction()
-
-        let tabBarAppearance: UITabBarAppearance = UITabBarAppearance()
-        tabBarAppearance.configureWithDefaultBackground()
-        UITabBar.appearance().standardAppearance = tabBarAppearance
-
-        let navigationBarAppearance = UINavigationBarAppearance()
-        navigationBarAppearance.configureWithDefaultBackground()
-        UINavigationBar.appearance().standardAppearance = navigationBarAppearance
-        UITabBar.appearance().scrollEdgeAppearance = tabBarAppearance
-        UINavigationBar.appearance().scrollEdgeAppearance = navigationBarAppearance
-
-        rootTabBarController.setViewControllers(
-            tabScreens.arrayOfViewControllers,
-            animated: false
-        )
-
-        window.makeKeyAndVisible()
-
-        // MARK: 4. Setup dialog service
-        dialogService.setup(window: window)
-
-        // MARK: 5. Show login
-        let login = screensFactory.makeLogin()
-        let welcomeIsShown = UserDefaults.standard.bool(forKey: StoreKey.application.welcomeScreensIsShown)
-
-        login.requestBiometryOnFirstTimeActive = welcomeIsShown
-        login.modalPresentationStyle = .overFullScreen
-        window.rootViewController?.present(login, animated: false, completion: nil)
-
-        if !welcomeIsShown {
-            let welcome = screensFactory.makeOnboard()
-            welcome.modalPresentationStyle = .overFullScreen
-            login.present(welcome, animated: true, completion: nil)
-            UserDefaults.standard.set(true, forKey: StoreKey.application.welcomeScreensIsShown)
-        }
-
-        // MARK: 6 Reachability & Autoupdate
+        // MARK: 2. Reachability & Autoupdate
         repeater = container.resolve(RepeaterService.self)
 
         // Configure reachability
@@ -257,10 +152,10 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         } else {
             dialogService.showError(withMessage: "Failed to register TransfersProvider autoupdate. Please, report a bug", supportEmail: true, error: nil)
         }
-        
+
         // Setup wallet auto update
         if let service = container.resolve(WalletAutoUpdateService.self) {
-            Task { await service.start()}
+            Task { await service.start() }
         }
 
         if let addressBookService = container.resolve(AddressBookService.self) {
@@ -293,18 +188,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
             dialogService.showError(withMessage: "Failed to register InfoServiceProtocol autoupdate. Please, report a bug", supportEmail: true, error: nil)
         }
 
-        // MARK: 7. Logout reset
-        NotificationCenter.default.addObserver(
-            forName: Notification.Name.AdamantAccountService.userLoggedOut,
-            object: nil,
-            queue: OperationQueue.main
-        ) { _ in
-            MainActor.assumeIsolatedSafe {
-                resetScreensAction()
-            }
-        }
-
-        // MARK: 8. Welcome messages
+        // MARK: 3. Welcome messages
         Task {
             for await notification in NotificationCenter.default.notifications(
                 named: .AdamantChatsProvider.initiallySyncedChanged
@@ -313,7 +197,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
             }
         }
 
-        // MARK: 9. Notifications
+        // MARK: 4. Notifications
         pushNotificationsTokenService.sendTokenDeletionTransactions()
         UNUserNotificationCenter.current().delegate = self
 
@@ -324,20 +208,11 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
 
     // MARK: Timers
 
-    func applicationWillResignActive(_ application: UIApplication) {
+    func pauseUpdates() {
         repeater.pauseAll()
     }
 
-    func applicationDidEnterBackground(_ application: UIApplication) {
-        repeater.pauseAll()
-        Task {
-            await addressBookService.saveIfNeeded()
-        }
-    }
-
-    // MARK: Notifications
-
-    func applicationDidBecomeActive(_ application: UIApplication) {
+    func resumeUpdates() {
         if accountService.account != nil {
             notificationService.removeAllDeliveredNotifications()
         }
@@ -346,6 +221,12 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         else { return }
 
         repeater.resumeAll()
+    }
+
+    func saveAddressBook() {
+        Task {
+            await addressBookService.saveIfNeeded()
+        }
     }
 
     func application(
@@ -379,54 +260,6 @@ extension AppDelegate {
             )
         }
     }
-
-    func openDialog(
-        chatListNav: UINavigationController,
-        tabbar: UITabBarController,
-        chatListVC: ChatListViewController,
-        transactionID: String,
-        senderAddress: String
-    ) {
-        if let chatVCNav = chatListNav.viewControllers.last as? UINavigationController,
-            let chatVC = chatVCNav.viewControllers.first as? ChatViewController,
-            chatVC.viewModel.chatroom?.partner?.address == senderAddress
-        {
-            chatVC.messagesCollectionView.scrollToBottom(animated: true)
-            return
-        }
-
-        if let chatVC = chatListNav.viewControllers.last as? ChatViewController,
-            chatVC.viewModel.chatroom?.partner?.address == senderAddress
-        {
-            chatVC.messagesCollectionView.scrollToBottom(animated: true)
-            return
-        }
-
-        let chatroom = chatListVC.chatsController?.fetchedObjects?.first(
-            where: {
-                $0.partner?.address == senderAddress
-            }
-        )
-
-        guard let chatroom = chatroom else { return }
-
-        chatListNav.popToRootViewController(animated: true)
-        chatListNav.dismiss(animated: true, completion: nil)
-        tabbar.selectedIndex = 0
-
-        let vc = chatListVC.chatViewController(for: chatroom, with: transactionID, enterFromNotification: true)
-
-        vc.hidesBottomBarWhenPushed = true
-
-        if let split = chatListVC.splitViewController {
-            let chat = UINavigationController(rootViewController: vc)
-            split.showDetailViewController(chat, sender: chatListVC)
-        } else {
-            chatListNav.pushViewController(vc, animated: true)
-        }
-
-        chatListVC.selectChatroomRow(chatroom: chatroom)
-    }
 }
 
 extension AppDelegate: UNUserNotificationCenterDelegate {
@@ -441,56 +274,18 @@ extension AppDelegate: UNUserNotificationCenterDelegate {
         }
 
         Task { @MainActor in
-            var chatListNav: UINavigationController?
-            var chatListVC: ChatListViewController?
-
             let userInfo = response.notification.request.content.userInfo
 
             guard let transactionID = userInfo[AdamantNotificationUserInfoKeys.transactionId] as? String,
                 let transactionRaw = userInfo[AdamantNotificationUserInfoKeys.transaction] as? String,
                 let data = transactionRaw.data(using: .utf8),
-                let trs = try? JSONDecoder().decode(Transaction.self, from: data),
-                let tabbar = window?.rootViewController as? UITabBarController
+                let trs = try? JSONDecoder().decode(Transaction.self, from: data)
             else {
                 completionHandler()
                 return
             }
 
-            if let split = tabbar.viewControllers?.first as? UISplitViewController,
-                let navigation = split.viewControllers.first as? UINavigationController,
-                let vc = navigation.viewControllers.first as? ChatListViewController
-            {
-                chatListNav = navigation
-                chatListVC = vc
-            }
-
-            if let navigation = tabbar.viewControllers?.first as? UINavigationController,
-                let vc = navigation.viewControllers.first as? ChatListViewController
-            {
-                chatListNav = navigation
-                chatListVC = vc
-            }
-
-            guard let chatListVC = chatListVC,
-                let chatListNav = chatListNav
-            else {
-                completionHandler()
-                return
-            }
-
-            chatListVC.performOnMessagesLoaded { [weak self] in
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
-                    self?.dialogService.dismissProgress()
-                    self?.openDialog(
-                        chatListNav: chatListNav,
-                        tabbar: tabbar,
-                        chatListVC: chatListVC,
-                        transactionID: transactionID,
-                        senderAddress: trs.senderId
-                    )
-                }
-            }
-
+            interface?.openChat(with: trs.senderId, messageId: transactionID)
             completionHandler()
         }
     }
@@ -499,8 +294,6 @@ extension AppDelegate: UNUserNotificationCenterDelegate {
 // MARK: - Background Fetch
 extension AppDelegate {
     func application(_ application: UIApplication, performFetchWithCompletionHandler completionHandler: @escaping (UIBackgroundFetchResult) -> Void) {
-        let container = AppContainer()
-
         guard let notificationsService = container.resolve(NotificationsService.self) else {
             UIApplication.shared.setMinimumBackgroundFetchInterval(UIApplication.backgroundFetchIntervalNever)
             completionHandler(.failed)
@@ -637,169 +430,8 @@ extension AppDelegate {
     }
 }
 
-// MARK: - Universal Links
 extension AppDelegate {
-    func application(
-        _ app: UIApplication,
-        open url: URL,
-        options: [UIApplication.OpenURLOptionsKey: Any]
-    ) -> Bool {
-        processDeepLink(url)
-        return true
-    }
-
-    func application(
-        _ application: UIApplication,
-        continue userActivity: NSUserActivity,
-        restorationHandler: @escaping ([UIUserActivityRestoring]?) -> Void
-    ) -> Bool {
-        guard userActivity.activityType == NSUserActivityTypeBrowsingWeb,
-            let url = userActivity.webpageURL
-        else {
-            return true
-        }
-
-        processDeepLink(url)
-        return true
-    }
-
-    func processDeepLink(_ url: URL) {
-        var adamantAdr: AdamantAddress? = url.absoluteString.getAdamantAddress()
-
-        if adamantAdr == nil {
-            adamantAdr = url.absoluteString.getLegacyAdamantAddress()
-        }
-
-        guard let adamantAdr = adamantAdr else {
-            return
-        }
-
-        var chatList: UINavigationController?
-        var chatDetail: ChatListViewController?
-
-        guard let tabbar = window?.rootViewController as? UITabBarController else { return }
-
-        if let split = tabbar.viewControllers?.first as? UISplitViewController,
-            let navigation = split.viewControllers.first as? UINavigationController,
-            let vc = navigation.viewControllers.first as? ChatListViewController
-        {
-            chatList = navigation
-            chatDetail = vc
-        }
-
-        if let navigation = tabbar.viewControllers?.first as? UINavigationController,
-            let vc = navigation.viewControllers.first as? ChatListViewController
-        {
-            chatList = navigation
-            chatDetail = vc
-        }
-
-        guard let chatList = chatList,
-            let chatDetail = chatDetail
-        else {
-            return
-        }
-
-        chatDetail.performOnMessagesLoaded { [weak self] in
-            DispatchQueue.main.asyncAfter(deadline: .now() + 1) {
-                self?.startNewDialog(
-                    with: adamantAdr,
-                    chatList: chatList,
-                    tabbar: tabbar,
-                    chatDetail: chatDetail
-                )
-            }
-        }
-    }
-
-    func startNewDialog(
-        with adamantAdr: AdamantAddress,
-        chatList: UINavigationController,
-        tabbar: UITabBarController,
-        chatDetail: ChatListViewController
-    ) {
-        chatList.popToRootViewController(animated: false)
-        chatList.dismiss(animated: false, completion: nil)
-        tabbar.selectedIndex = 0
-
-        let newChat = screensFactory.makeNewChat()
-        newChat.delegate = chatDetail.self
-
-        if let split = chatDetail.splitViewController {
-            split.showDetailViewController(newChat, sender: chatDetail.self)
-        } else if let nav = chatDetail.navigationController {
-            nav.pushViewController(newChat, animated: true)
-        } else {
-            newChat.modalPresentationStyle = .overFullScreen
-            chatDetail.present(newChat, animated: true)
-        }
-
-        DispatchQueue.main.asyncAfter(deadline: .now() + 1) {
-            newChat.startNewChat(with: adamantAdr.address, name: adamantAdr.name, message: adamantAdr.message)
-        }
-    }
-
-    func setupInitialUserDefaults() {
+    fileprivate func setupInitialUserDefaults() {
         UserDefaultsManager.setInitialUserDefaults()
-    }
-}
-
-private enum TabScreens {
-    case splitControllers(UISplitViewController, UISplitViewController)
-    case navigationControllers(UINavigationController, UINavigationController)
-
-    var viewControllers: (UIViewController, UIViewController) {
-        switch self {
-        case let .splitControllers(leftController, rightController):
-            return (leftController, rightController)
-        case let .navigationControllers(leftController, rightController):
-            return (leftController, rightController)
-        }
-    }
-
-    var arrayOfViewControllers: [UIViewController] {
-        switch self {
-        case let .splitControllers(leftController, rightController):
-            return [leftController, rightController]
-        case let .navigationControllers(leftController, rightController):
-            return [leftController, rightController]
-        }
-    }
-}
-
-@MainActor
-private func makeSplitController(storageKey: UserDefaultsKey) -> UISplitViewController {
-    let controller = AdamantSplitViewController()
-    controller.storageKey = storageKey
-    
-    controller.preferredDisplayMode = .oneBesideSecondary
-    
-    let minimumPrimaryColumnWidth: CGFloat = UIScreen.main.bounds.width * 0.1666
-    // Set the minimum ratio to 1:5, or to 300px if 1:5 results in a smaller value
-    controller.minimumPrimaryColumnWidth = minimumPrimaryColumnWidth > 400 ? minimumPrimaryColumnWidth : 400
-    
-    // Set the maximum ratio to 3:1
-    controller.maximumPrimaryColumnWidth = UIScreen.main.bounds.width * 0.75
-    
-    return controller
-}
-
-private final class AdamantSplitViewController: UISplitViewController {
-    var storageKey: UserDefaultsKey? = .none 
-    
-    override func viewDidLoad() {
-        super.viewDidLoad()
-        guard let key = storageKey?.rawValue, let stored = (UserDefaults.standard.object(forKey: key) as? Double), stored >= 0.1666, stored <= 0.75 else {
-            preferredPrimaryColumnWidthFraction = 0.3334
-            return
-        }
-        preferredPrimaryColumnWidthFraction = stored
-    }
-    
-    override func viewWillLayoutSubviews() {
-        super.viewWillLayoutSubviews()
-        guard let key = storageKey?.rawValue else { return }
-        let fraction = primaryColumnWidth / view.bounds.width
-        UserDefaults.standard.set(fraction, forKey: key)
     }
 }

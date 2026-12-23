@@ -6,23 +6,33 @@
 //  Copyright © 2019 Adamant. All rights reserved.
 //
 
-import CryptoSwift
+import CommonCrypto
 import Foundation
 
 public enum Mnemonic {
+    private static let iterations: UInt32 = 2048
+    private static let seedLength = 64
+
     // MARK: - Passphrase seeds
 
     public static func seed(passphrase: String, salt: String = "mnemonic") -> [UInt8]? {
         let password = passphrase.decomposedStringWithCompatibilityMapping
-        let salt = salt.decomposedStringWithCompatibilityMapping
+        let salt = Array(salt.decomposedStringWithCompatibilityMapping.utf8)
+        var seed = [UInt8](repeating: .zero, count: seedLength)
 
-        if let seed = try? PKCS5.PBKDF2(password: password.bytes, salt: salt.bytes, iterations: 2048, keyLength: 64, variant: HMAC.Variant.sha2(.sha512))
-            .calculate()
-        {
-            return seed
-        } else {
-            return nil
-        }
+        let status = CCKeyDerivationPBKDF(
+            CCPBKDFAlgorithm(kCCPBKDF2),
+            password,
+            password.utf8.count,
+            salt,
+            salt.count,
+            CCPseudoRandomAlgorithm(kCCPRFHmacAlgSHA512),
+            iterations,
+            &seed,
+            seedLength
+        )
+
+        return status == kCCSuccess ? seed : nil
     }
 
     public static func seed(mnemonic m: [String], passphrase: String = "") -> [UInt8]? {

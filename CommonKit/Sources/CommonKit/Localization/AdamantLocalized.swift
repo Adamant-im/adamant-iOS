@@ -22,27 +22,27 @@ extension String {
     public enum adamant {}
 
     public static func locale() -> Locale {
-        guard let languageRaw = UserDefaults.standard.string(forKey: StoreKey.language.language),
-            !languageRaw.isEmpty,
-            languageRaw != Language.auto.rawValue
-        else {
-            return .current
-        }
-
-        return Locale(identifier: languageRaw)
+        Language.current.locale
     }
 
     public static func localized(_ key: String, comment: String = .empty) -> String {
-        guard let languageRaw = UserDefaults.standard.string(forKey: StoreKey.language.language),
-            !languageRaw.isEmpty,
-            languageRaw != Language.auto.rawValue,
-            let path = Bundle.module.path(forResource: languageRaw, ofType: "lproj")
+        let language = Language.current
+
+        guard
+            language != .auto,
+            let path = Bundle.module.path(forResource: language.rawValue, ofType: "lproj"),
+            let bundle = Bundle(path: path)
         else {
             return NSLocalizedString(key, bundle: .module, comment: comment)
         }
 
-        let bundle: Bundle = Bundle(path: path) ?? .module
         return NSLocalizedString(key, bundle: bundle, comment: comment)
+    }
+
+    /// Uses the plural rules and the number format of the language chosen in the app,
+    /// `localizedStringWithFormat` always takes them from the system
+    public static func localizedPlural(_ key: String, comment: String = .empty, _ count: Int) -> String {
+        .init(format: .localized(key, comment: comment), locale: String.locale(), count)
     }
 }
 
@@ -80,6 +80,9 @@ extension String.adamant {
             )
         }
 
+        public static var invalidPublicKey: String {
+            String.localized("Error.InvalidPublicKey", comment: "Shared error: recipient's public key doesn't match the address")
+        }
         public static var accountNotInitiated: String {
             String.localized("Error.AccountNotInitiated", comment: "Shared error: Account not initiated")
         }

@@ -20,9 +20,9 @@ public enum AnyBlockchain: Hashable {
 
     public var rawValue: String {
         switch self {
-        case let .declared(chain):
+        case .declared(let chain):
             chain.rawValue
-        case let .undeclared(undeclared):
+        case .undeclared(let undeclared):
             undeclared
         }
     }
@@ -236,7 +236,8 @@ public final class TokensStorage: AnyTokensStorage {
 
         if coinsStorage[coinInfo.symbol] == nil {
             blockchaisTokensStorage[chain] = .init(chain: chain)
-            coinsStorage[coinInfo.symbol] = coinInfo
+            // The merged info has fees of tokens, they are higher than fees of the main coin
+            coinsStorage[coinInfo.symbol] = baseCoin
         }
         return coinInfo
     }

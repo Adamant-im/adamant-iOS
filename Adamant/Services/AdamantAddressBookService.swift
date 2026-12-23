@@ -6,7 +6,6 @@
 //  Copyright © 2018 Adamant. All rights reserved.
 //
 
-import Clibsodium
 import Combine
 import CommonKit
 import UIKit
@@ -15,6 +14,19 @@ import UIKit
 final class AdamantAddressBookService: AddressBookService {
     let addressBookKey = "contact_list"
     let waitTime: TimeInterval = 20.0  // in sec
+    private let confirmationInterval: TimeInterval = 3
+    private let maxConfirmationChecks = 20
+
+    private struct Owner {
+        let address: String
+        let balance: Decimal
+        let keypair: Keypair
+    }
+
+    private var currentOwner: Owner? {
+        guard let account = accountService.account, let keypair = accountService.keypair else { return nil }
+        return .init(address: account.address, balance: account.balance, keypair: keypair)
+    }
 
     // MARK: - Dependencies
 
@@ -30,6 +42,10 @@ final class AdamantAddressBookService: AddressBookService {
     private(set) var hasChanges = false
 
     private var removedNames = [String: String]()
+
+    /// Whose contacts are not saved yet. The account service forgets the account before it tells about the logout
+    private var unsavedOwner: Owner?
+    private var savingBook: [String: String]?
 
     private var savingBookTaskId = UIBackgroundTaskIdentifier.invalid
     private var savingBookOnLogoutTaskId = UIBackgroundTaskIdentifier.invalid
@@ -57,29 +73,18 @@ final class AdamantAddressBookService: AddressBookService {
 
         NotificationCenter.default
             .notifications(named: .AdamantAccountService.userLoggedIn)
-            .sink { _ in
+            .sink { [weak self] _ in
                 Task { [weak self] in
                     _ = await self?.update()
                 }
             }
             .store(in: &notificationsSet)
 
-        // Save on logout
-
-        NotificationCenter.default
-            .notifications(named: .AdamantAccountService.userWillLogOut)
-            .sink { _ in
-                Task { [weak self] in
-                    _ = await self?.userWillLogOut()
-                }
-            }
-            .store(in: &notificationsSet)
-
-        // Clean on logout
+        // Save and clean on logout
 
         NotificationCenter.default
             .notifications(named: .AdamantAccountService.userLoggedOut)
-            .sink { _ in
+            .sink { [weak self] _ in
                 Task { [weak self] in
                     _ = await self?.userLoggedOut()
                 }
@@ -89,26 +94,29 @@ final class AdamantAddressBookService: AddressBookService {
 
     // MARK: - Observer Actions
 
-    private func userWillLogOut() async {
-        guard hasChanges, let keypair = accountService.keypair else {
-            return
+    private func userLoggedOut() async {
+        let book = addressBook
+        let owner = hasChanges && savingBook != book ? unsavedOwner : nil
+
+        hasChanges = false
+        unsavedOwner = nil
+        addressBook.removeAll()
+        removedNames.removeAll()
+
+        guard let owner else { return }
+
+        savingBookOnLogoutTaskId = UIApplication.shared.beginBackgroundTask { [weak self] in
+            self?.endSavingOnLogout()
         }
 
-        savingBookOnLogoutTaskId = UIApplication.shared.beginBackgroundTask { [unowned self] in
-            UIApplication.shared.endBackgroundTask(self.savingBookOnLogoutTaskId)
-            self.savingBookOnLogoutTaskId = .invalid
-        }
-
-        _ = try? await saveAddressBook(self.addressBook, keypair: keypair)
-
-        UIApplication.shared.endBackgroundTask(savingBookOnLogoutTaskId)
-        savingBookOnLogoutTaskId = .invalid
+        _ = try? await saveAddressBook(book, owner: owner)
+        endSavingOnLogout()
     }
 
-    private func userLoggedOut() async {
-        hasChanges = false
-
-        addressBook.removeAll()
+    private func endSavingOnLogout() {
+        guard savingBookOnLogoutTaskId != .invalid else { return }
+        UIApplication.shared.endBackgroundTask(savingBookOnLogoutTaskId)
+        savingBookOnLogoutTaskId = .invalid
     }
 
     // MARK: - Setting
@@ -153,6 +161,7 @@ final class AdamantAddressBookService: AddressBookService {
         }
 
         hasChanges = true
+        unsavedOwner = currentOwner
 
         NotificationCenter.default.post(
             name: Notification.Name.AdamantAddressBookService.addressBookUpdated,
@@ -214,51 +223,52 @@ final class AdamantAddressBookService: AddressBookService {
     // MARK: - Saving
 
     func saveIfNeeded() async {
-        guard hasChanges, let keypair = accountService.keypair else {
-            return
+        guard savingBook == nil else { return }
+
+        savingBookTaskId = UIApplication.shared.beginBackgroundTask { [weak self] in
+            self?.endSaving()
         }
 
-        // Background task
-        savingBookTaskId = UIApplication.shared.beginBackgroundTask {
-            UIApplication.shared.endBackgroundTask(self.savingBookTaskId)
-            self.savingBookTaskId = .invalid
+        // Contacts can be changed while the previous version is being saved
+        while hasChanges, let owner = currentOwner {
+            let book = addressBook
+            let removedNames = removedNames
+            savingBook = book
+
+            guard
+                let id = try? await saveAddressBook(book, owner: owner),
+                await isConfirmed(transactionId: id),
+                currentOwner?.address == owner.address
+            else { break }
+
+            hasChanges = addressBook != book
+            self.removedNames = self.removedNames.filter { removedNames[$0.key] != $0.value }
         }
 
-        guard let id = try? await saveAddressBook(addressBook, keypair: keypair) else {
-            return
-        }
-
-        var done: Bool = false
-
-        // Hold updates until transaction passed on backend
-
-        while !done {
-            try? await Task.sleep(interval: 3.0)
-
-            if (try? await apiService.getTransaction(id: id)) != nil {
-                done = true
-            }
-        }
-
-        if done {
-            self.hasChanges = false
-            self.removedNames.removeAll()
-        }
-
-        UIApplication.shared.endBackgroundTask(self.savingBookTaskId)
-        self.savingBookTaskId = .invalid
+        savingBook = nil
+        endSaving()
     }
 
-    private func saveAddressBook(_ book: [String: String], keypair: Keypair) async throws -> UInt64 {
-        guard let loggedAccount = accountService.account else {
-            throw AddressBookServiceError.notLogged
+    private func endSaving() {
+        guard savingBookTaskId != .invalid else { return }
+        UIApplication.shared.endBackgroundTask(savingBookTaskId)
+        savingBookTaskId = .invalid
+    }
+
+    /// Holds updates until the transaction is on the backend
+    private func isConfirmed(transactionId: UInt64) async -> Bool {
+        for _ in 0..<maxConfirmationChecks {
+            try? await Task.sleep(interval: confirmationInterval)
+            if case .success = await apiService.getTransaction(id: transactionId) { return true }
         }
 
-        guard loggedAccount.balance >= AdamantApiService.KvsFee else {
+        return false
+    }
+
+    private func saveAddressBook(_ book: [String: String], owner: Owner) async throws -> UInt64 {
+        guard owner.balance >= AdamantApiService.KvsFee else {
             throw AddressBookServiceError.notEnoughMoney
         }
-
-        let address = loggedAccount.address
 
         // MARK: 1. Pack and ecode address book
 
@@ -267,7 +277,7 @@ final class AdamantAddressBookService: AddressBookService {
         guard
             let encodeResult = adamantCore.encodeValue(
                 packed,
-                privateKey: keypair.privateKey
+                privateKey: owner.keypair.privateKey
             )
         else {
             throw AddressBookServiceError.internalError(message: "Processing error", error: nil)
@@ -287,7 +297,7 @@ final class AdamantAddressBookService: AddressBookService {
                 .init(
                     key: addressBookKey,
                     value: value,
-                    keypair: keypair
+                    keypair: owner.keypair
                 ),
                 date: AdmWalletService.correctedDate
             ).get()

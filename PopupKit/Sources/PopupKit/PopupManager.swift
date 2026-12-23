@@ -3,19 +3,23 @@ import SwiftUI
 
 @MainActor
 public final class PopupManager {
-    private let window = TransparentWindow(frame: UIScreen.main.bounds)
+    private var window: TransparentWindow?
     private let coordinatorModel = PopupCoordinatorModel()
 
     private lazy var autoDismissManager = AutoDismissManager(
         popupCoordinatorModel: coordinatorModel
     )
 
-    public func setup() {
+    /// Call it again when the app gets a new scene
+    public func setup(windowScene: UIWindowScene) {
         let rootView = PopupCoordinatorView(model: coordinatorModel)
         let rootVC = UIHostingController(rootView: rootView)
         rootVC.view.backgroundColor = .clear
+
+        let window = TransparentWindow(windowScene: windowScene)
         window.rootViewController = rootVC
         window.isHidden = false
+        self.window = window
     }
 
     public init() {}
@@ -23,16 +27,16 @@ public final class PopupManager {
 
 // MARK: - Toast
 
-public extension PopupManager {
-    func showToastMessage(_ message: String) {
+extension PopupManager {
+    public func showToastMessage(_ message: String) {
         autoDismissManager.dismissPreviousToast()
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) { [weak self] in
             self?.coordinatorModel.toastMessage = message
             self?.autoDismissManager.dismissToast()
         }
     }
-    
-    func dismissToast() {
+
+    public func dismissToast() {
         coordinatorModel.toastMessage = nil
     }
 }
@@ -76,6 +80,7 @@ extension PopupManager {
 
 extension PopupManager {
     public func showNotification(
+        id: String = UUID().uuidString,
         icon: UIImage?,
         title: String?,
         description: String?,
@@ -83,6 +88,7 @@ extension PopupManager {
         tapHandler: (() -> Void)?
     ) {
         coordinatorModel.notification = .init(
+            id: id,
             icon: icon,
             title: title,
             description: description,
@@ -104,6 +110,12 @@ extension PopupManager {
 
     public func dismissNotification() {
         coordinatorModel.notification = nil
+    }
+
+    /// Doesn't touch other notifications
+    public func dismissNotification(id: String) {
+        guard coordinatorModel.notification?.id == id else { return }
+        dismissNotification()
     }
 }
 

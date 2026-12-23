@@ -325,7 +325,7 @@ extension NodesListViewController: NodeEditorDelegate {
             break
         }
 
-        if UIScreen.main.traitCollection.userInterfaceIdiom == .pad {
+        if UIDevice.current.userInterfaceIdiom == .pad {
             navigationController?.popToViewController(self, animated: true)
         } else {
             dismiss(animated: true, completion: nil)
@@ -354,7 +354,7 @@ extension NodesListViewController {
 
             let deleteAction = SwipeAction(
                 style: .destructive,
-                title: "Delete"
+                title: String.adamant.alert.delete
             ) { [weak self] _, row, completionHandler in
                 defer { completionHandler?(true) }
 
@@ -387,7 +387,7 @@ extension NodesListViewController {
 
         editor.delegate = self
         editor.node = node
-        if UIScreen.main.traitCollection.userInterfaceIdiom == .pad {
+        if UIDevice.current.userInterfaceIdiom == .pad {
             self.navigationController?.pushViewController(editor, animated: true)
         } else {
             let navigator = UINavigationController(rootViewController: editor)

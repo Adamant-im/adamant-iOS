@@ -11,13 +11,15 @@ Handles all messaging functionality:
 - Rich message types (text, transfers, reactions)
 - File attachments and media
 - Message encryption/decryption
-- Chat list and conversation views
+- The list of chats is in `Adamant/Modules/ChatsList/`
 
 **Key files:**
 
-- `ChatViewController.swift` — Main chat UI
-- `ChatRouter.swift` — Chat navigation
-- Message cell types for different message formats
+- `View/ChatViewController.swift` — Main chat UI, based on MessageKit
+- `ViewModel/ChatViewModel.swift` — State of the chat and actions of the user
+- `ViewModel/ChatMessageFactory.swift` — Converts transactions to models of messages
+- `ViewModel/ChatFileService.swift` — Sends and downloads files
+- `View/Subviews/` — Cells for different kinds of messages
 
 ## Wallets Module (`Adamant/Modules/Wallets/`)
 
@@ -61,7 +63,6 @@ App configuration:
 - General settings
 - Security options
 - Node management
-- Language selection
 - Notification preferences
 
 ## TransactionsStatusService Module
@@ -76,16 +77,18 @@ Transaction status tracking:
 
 Core Data integration:
 
-- `AccountsProvider.swift` — Account/contact management
-- `TransfersProvider.swift` — Transaction history
-- `ChatsProvider.swift` — Chat message persistence
+- `AdamantAccountsProvider.swift` — Account/contact management
+- `AdamantTransfersProvider.swift` — Transaction history
+- `AdamantChatsProvider.swift` — Chat messages
+- `InMemoryCoreDataStack.swift` — Core Data stack, nothing is written to disk
 - Background sync and updates
 
-## API Services (`Adamant/Services/`)
+## API Services
 
 Network layer:
 
-- `ApiServiceCompose.swift` — API service composition
-- `AdamantApiService.swift` — ADAMANT node communication
+- `Adamant/Services/ApiServiceCompose.swift` — API service composition
+- `CommonKit/Sources/CommonKit/Services/ApiService/AdamantApiService.swift` — ADAMANT node communication
+- `CommonKit/Sources/CommonKit/Services/HealthCheck/` — Health checks and choice of nodes
 - Node health checks and automatic failover
 - Request/response handling

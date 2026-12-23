@@ -1,0 +1,9 @@
+• New languages: Spanish, French, Japanese and Arabic. Texts in all other languages are reviewed
+• Ethereum and token transfers are ready for the upcoming Ethereum upgrade
+• A transfer is no longer shown as failed while nodes don't answer
+• Full transaction history for all coins
+• The app checks that keys received from nodes belong to your contacts
+• Long messages no longer slow down chats
+• New list of nodes, faster recovery after connection problems
+• iPad and Mac: the open chat is highlighted, menus and notifications work better
+• Requires iOS 16 or macOS 13

@@ -45,16 +45,15 @@ public final class FilesPickerKit: FilesPickerProtocol {
         return image.imageResized(to: newSize)
     }
 
-    public func getOriginalSize(for url: URL) -> CGSize? {
+    public func getOriginalSize(for url: URL) async -> CGSize? {
         guard
-            let track = AVURLAsset(url: url).tracks(
-                withMediaType: AVMediaType.video
-            ).first
+            let track = try? await AVURLAsset(url: url).loadTracks(withMediaType: .video).first,
+            let (naturalSize, transform) = try? await track.load(.naturalSize, .preferredTransform)
         else { return nil }
 
-        let naturalSize = track.naturalSize.applying(track.preferredTransform)
+        let size = naturalSize.applying(transform)
 
-        return .init(width: abs(naturalSize.width), height: abs(naturalSize.height))
+        return .init(width: abs(size.width), height: abs(size.height))
     }
 
     public func getThumbnailImage(
@@ -84,20 +83,20 @@ public final class FilesPickerKit: FilesPickerProtocol {
         return image
     }
 
-    public func getFileResult(for url: URL) throws -> FileResult {
-        try createFileResult(
+    public func getFileResult(for url: URL) async throws -> FileResult {
+        try await createFileResult(
             from: url,
             name: url.lastPathComponent.separateFileExtension().name,
             extension: url.pathExtension
         )
     }
 
-    public func getFileResult(for image: UIImage) throws -> FileResult {
+    public func getFileResult(for image: UIImage) async throws -> FileResult {
         let fileName = "\(imagePrefix)\(String.random(length: 4))"
 
         let newUrl = try storageKit.getTempUrl(for: image, name: fileName)
 
-        return try createFileResult(
+        return try await createFileResult(
             from: newUrl,
             name: fileName,
             extension: previewExtension
@@ -156,15 +155,14 @@ public final class FilesPickerKit: FilesPickerProtocol {
         }
     }
 
-    public func getVideoDuration(from url: URL) -> Float64? {
-        guard isFileType(format: .movie, atURL: url) else { return nil }
+    public func getVideoDuration(from url: URL) async -> Float64? {
+        guard
+            isFileType(format: .movie, atURL: url),
+            let duration = try? await AVURLAsset(url: url).load(.duration),
+            duration.isNumeric
+        else { return nil }
 
-        let asset = AVAsset(url: url)
-
-        let duration = asset.duration
-        let durationTime = CMTimeGetSeconds(duration)
-
-        return durationTime
+        return duration.seconds
     }
 
     public func getMimeType(for url: URL) -> String? {
@@ -184,11 +182,11 @@ extension FilesPickerKit {
         from url: URL,
         name: String,
         extension: String
-    ) throws -> FileResult {
+    ) async throws -> FileResult {
         let newUrl = try storageKit.copyFileToTempCache(from: url)
-        let preview = getPreview(for: newUrl)
+        let preview = await getPreview(for: newUrl)
         let fileSize = try storageKit.getFileSize(from: newUrl).get()
-        let duration = getVideoDuration(from: newUrl)
+        let duration = await getVideoDuration(from: newUrl)
         let mimeType = getMimeType(for: newUrl)
         let fileType = detectFileType(for: newUrl)
 
@@ -242,7 +240,7 @@ extension FilesPickerKit {
         return UTType(mimeType: mimeType)?.conforms(to: format) ?? false
     }
 
-    fileprivate func getPreview(for url: URL) -> (image: UIImage?, url: URL?, resolution: CGSize?) {
+    fileprivate func getPreview(for url: URL) async -> (image: UIImage?, url: URL?, resolution: CGSize?) {
         defer {
             url.stopAccessingSecurityScopedResource()
         }
@@ -256,7 +254,7 @@ extension FilesPickerKit {
         }
 
         if isFileType(format: .movie, atURL: url) {
-            image = getThumbnailImage(forUrl: url)
+            image = await getThumbnailImage(forUrl: url)
         }
 
         guard let image = image else {
@@ -275,18 +273,12 @@ extension FilesPickerKit {
         return (image: resizedImage, url: imageURL, resolution: image.size)
     }
 
-    fileprivate func getThumbnailImage(forUrl url: URL) -> UIImage? {
-        let asset: AVAsset = AVAsset(url: url)
-        let imageGenerator = AVAssetImageGenerator(asset: asset)
+    fileprivate func getThumbnailImage(forUrl url: URL) async -> UIImage? {
+        let imageGenerator = AVAssetImageGenerator(asset: AVURLAsset(url: url))
+        // Otherwise videos recorded in portrait are shown on their side
+        imageGenerator.appliesPreferredTrackTransform = true
 
-        do {
-            let thumbnailImage = try imageGenerator.copyCGImage(at: .zero, actualTime: nil)
-
-            let image = UIImage(cgImage: thumbnailImage)
-            return image
-        } catch {
-            return nil
-        }
+        return (try? await imageGenerator.image(at: .zero).image).map { UIImage(cgImage: $0) }
     }
 
     fileprivate func detectFileType(for url: URL) -> FileType {

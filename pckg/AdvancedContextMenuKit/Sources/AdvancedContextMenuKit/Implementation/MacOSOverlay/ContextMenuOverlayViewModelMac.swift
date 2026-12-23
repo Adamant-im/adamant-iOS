@@ -32,7 +32,7 @@ final class ContextMenuOverlayViewModelMac: ObservableObject {
 
     weak var delegate: OverlayViewDelegate?
 
-    private var screenSize: CGSize = UIScreen.main.bounds.size
+    private var screenSize = UIWindowScene.activeWindowSize
 
     // MARK: Init
 
@@ -61,7 +61,6 @@ final class ContextMenuOverlayViewModelMac: ObservableObject {
         upperContentViewLocation = calculateUpperContentViewLocation()
     }
 
-    
     @MainActor func dismiss() async {
         await animate(duration: animationDuration) {
             if self.additionalMenuVisible { self.additionalMenuVisible = false }

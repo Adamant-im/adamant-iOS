@@ -1,0 +1,1338 @@
+/* Notification content: error working with transaction */
+"content.error" = "問題が発生しました";
+
+/* Notification content: error format */
+"content.error.format" = "問題が発生しました: %@";
+
+/* New transfer notification title */
+"transfer.notificationTitle" = "新しい送金";
+
+/* Transfer notification body format */
+"transfer.notificationBody.format" = "ユーザーから %@ が送金されました";
+
+/* Transfer notification: 'Your address' */
+"transfer.notificationBody.yourAddress" = "自分";
+
+/* About page: scene title */
+"About.Title" = "このアプリについて";
+
+/* About scene: 'Read about' section title. */
+"About.Section.About" = "ADAMANTについて";
+
+/* About scene: 'Contact us' section title. */
+"About.Section.ContactUs" = "お問い合わせ";
+
+/* Commit Hash */
+"About.Version.Commit" = "コミット: %@";
+
+/* Contribute scene: 'Crashlytics' section title. */
+"Contribute.Section.Crashlytics" = "Crashlytics";
+
+/* Contribute scene: 'Crashlytics' section description. */
+"Contribute.Section.CrashlyticsDescription" = "匿名のクラッシュレポートを送信して、アプリの信頼性向上にご協力ください。利用統計は収集しません。";
+
+/* Contribute scene: 'Run nodes' section title. */
+"Contribute.Section.RunNodes" = "ADAMANTノードを運用する";
+
+/* Contribute scene: 'Run nodes' section description. */
+"Contribute.Section.RunNodesDescription" = "分散化を支え、プライバシーを高めます";
+
+/* Contribute scene: 'Network delegate' section title. */
+"Contribute.Section.NetworkDelegate" = "ネットワークのデリゲートになる";
+
+/* Contribute scene: 'Network delegate' section description. */
+"Contribute.Section.NetworkDelegateDescription" = "デリゲートになるには、登録手数料を支払い、投票者の支持を集めてください";
+
+/* Contribute scene: 'Code contribute' section title. */
+"Contribute.Section.CodeContribute" = "コードに貢献する";
+
+/* Contribute scene: 'Code contribute' section description. */
+"Contribute.Section.CodeContributeDescription" = "開発者の方は、GitHubリポジトリにご参加ください";
+
+/* Contribute scene: 'Donate' section title. */
+"Contribute.Section.Donate" = "寄付する";
+
+/* Contribute scene: 'Donate' section description. */
+"Contribute.Section.DonateDescription" = "皆さまの寄付がADAMANTを強くします";
+
+/* Contribute scene: 'Rate' section title. */
+"Contribute.Section.Rate" = "App Storeでアプリを評価";
+
+/* Contribute scene: 'Rate' section description. */
+"Contribute.Section.RateDescription" = "レビューが多いほど、アプリが見つけやすくなります。お気に入りの機能をぜひご紹介ください";
+
+/* About scene: Website row */
+"About.Row.Website" = "ウェブサイト";
+
+/* About scene: The Whitepaper row */
+"About.Row.Whitepaper" = "ホワイトペーパー";
+
+/* About scene: Project's GitHub page row */
+"About.Row.GitHub" = "GitHubのプロジェクトページ";
+
+/* About scene: Write us row */
+"About.Row.WriteUs" = "メール";
+
+/* About scene: Our blog row */
+"About.Row.Blog" = "公式ブログ";
+
+/* About scene: Twitter row */
+"About.Row.Twitter" = "X (Twitter)";
+
+/* "About scene: Website localized url" */
+"About.Row.Website.Url" = "https://adamant.im";
+
+/* "About scene: The Whitepaper localized url" */
+"About.Row.Whitepaper.Url" = "https://adamant.im/whitepaper/adamant-whitepaper-en.pdf";
+
+/* "About scene: Project's GitHub page localized url" */
+"About.Row.GitHub.Url" = "https://github.com/Adamant-im";
+
+/* "About scene: Our blog localized url" */
+"About.Row.Blog.Url" = "https://medium.com/adamant-im";
+
+/* "About scene: Twitter localized url" */
+"About.Row.Twitter.Url" = "https://x.com/adamant_im";
+
+/* About scene: Write to Adamant row */
+"About.Row.Adamant" = "ADAMANT";
+
+/* About scene: Show Welcome screens */
+"About.Row.Welcome" = "ようこそ画面";
+
+/* Account tab: 'Currency' row */
+"AccountTab.Row.Currency" = "通貨";
+
+/* Account tab: No enabled nodes */
+"AccountTab.Row.NoEnabledNodes" = "有効なノードがありません";
+
+/* Account tab: 'Language' row */
+"AccountTab.Row.Language" = "言語";
+
+/* Account tab: Language auto */
+"Language.Auto" = "自動";
+
+/* System accounts: ADAMANT Tokens */
+"Accounts.AdamantTokens" = "ADAMANTへようこそ";
+
+/* System accounts: PWA ADM Bounty bot */
+"Accounts.AdamantBountyBot" = "ADAMANT Bountyボット";
+
+/* System accounts: ADAMANT Bounty */
+"Accounts.AdamantBounty" = "ADAMANT Bountyウォレット";
+
+/* System accounts: ADAMANT Support */
+"Accounts.Support" = "ADAMANTサポート";
+
+/* System accounts: ADAMANT Exchange */
+"Accounts.AdamantExchange" = "ADAMANT取引所";
+
+/* System accounts: Bet on Bitcoin Price */
+"Accounts.BetOnBitcoin" = "ビットコイン価格予想ベット";
+
+/* System accounts: Adelina */
+"Accounts.Adelina" = "Adelina AI";
+
+/* System accounts: Donates ADAMANT Foundation */
+"Accounts.DonateADMFoundation" = "ADAMANT Foundationに寄付";
+
+/* AccountsProvider: Address not valid error, %@ for address */
+"AccountsProvider.Error.AddressNotValidFormat" = "無効なアドレス: %@";
+
+/* AccountService: Alert title. Changes in version 1.2 */
+"AccountService.update.v12.title" = "バージョン1.2: 暗号資産ウォレット";
+
+/* AccountService: Alert message. Changes in version 1.2, notify user that he needs to relogin to initiate eth wallets */
+"AccountService.update.v12.message" = "Ethereumウォレットを作成するには、もう一度ログインしてください";
+
+/* AccountService: User must relogin into app to initiate wallets */
+"AccountService.reloginToInitiateWallets" = "ウォレットを作成するには、もう一度ログインしてください";
+
+/* Login: user typed in invalid passphrase */
+"AccountServiceError.InvalidPassphrase" = "パスフレーズが正しくありません";
+
+/* Login: user typed in wrong passphrase */
+"AccountServiceError.WrongPassphrase" = "パスフレーズが正しくありません";
+
+/* Account tab: Confirm logout alert: Logout (Ok) button */
+"AccountTab.ConfirmLogout.Logout" = "ログアウト";
+
+/* Account tab: Confirm logout alert */
+"AccountTab.ConfirmLogout.MessageFormat" = "%@ からログアウトしますか？";
+
+/* Account tab: A full 'Get free tokens' link, with %@ as address */
+"AccountTab.FreeTokens.UrlFormat" = "https://adamant.im/free-adm-tokens/?wallet=%@";
+
+/* Account tab: A full 'Buy tokens' link, with %@ as address */
+"AccountTab.BuyTokens.UrlFormat" = "https://adamant.im/buy-tokens/?wallet=%@";
+
+/* Account tab: Balance row title */
+"AccountTab.Row.Balance" = "残高";
+
+/* Account tab: 'Buy tokens' button */
+"AccountTab.Row.BuyTokens" = "通貨を交換";
+
+/* Account tab: 'Stake ADM' button */
+"AccountTab.Row.StakeAdm" = "ステーキングして獲得";
+
+/* Account tab: 'Logout' button */
+"AccountTab.Row.Logout" = "ログアウト";
+
+/* Account tab: 'Security' row */
+"AccountTab.Row.Security" = "セキュリティ";
+
+/* Account tab: 'Send tokens' button */
+"AccountTab.Row.SendTokens" = "トークンを送金";
+
+/* Account tab: 'Send ADM tokens' button */
+"AccountTab.Row.SendAdm" = "ADMを送金";
+
+/* Account tab: 'Send ETH tokens' button */
+"AccountTab.Row.SendEth" = "ETHを送金";
+
+/* Account tab: 'Send BTC tokens' button */
+"AccountTab.Row.SendBtc" = "BTCを送金";
+
+/* Account tab: 'Send DOGE tokens' button */
+"AccountTab.Row.SendDoge" = "DOGEを送金";
+
+/* Account tab: 'Send DASH tokens' button */
+"AccountTab.Row.SendDash" = "DASHを送金";
+
+/* Account tab: 'Send ERC20 tokens' button */
+"AccountTab.Row.SendToken" = "%@を送金";
+
+/* Account tab: Anonymously buy ADM tokens */
+"AccountTab.Row.AnonymouslyBuyADM" = "ADMを匿名で交換";
+
+/* Account tab: Exchange ADM tokens in chat */
+"AccountTab.Row.ExchangeADMInChat" = "チャット内で交換";
+
+/* Account tab: Exchanges on CMC */
+"AccountTab.Row.ExchangesOnCoinMarketCap" = "CoinMarketCapの取引所一覧";
+
+/* Account tab: Exchanges on CoinGecko */
+"AccountTab.Row.ExchangesOnCoinGecko" = "CoinGeckoの取引所一覧";
+
+/* Account tab: 'Address' row */
+"AccountTab.Row.Address" = "アドレス";
+
+/* Account tab: 'Get free tokens' button */
+"AccountTab.Row.FreeTokens" = "無料のADMトークン";
+
+/* Account tab: 'Theme' row */
+"AccountTab.Row.Theme" = "テーマ";
+
+/* Account tab: 'About' row */
+"AccountTab.Row.About" = "このアプリについて";
+
+/* Account tab: 'Contribute' row */
+"AccountTab.Row.Contribute" = "貢献する";
+
+/* Account tab: 'Vote for delegates' button */
+"AccountTab.Row.VoteForDelegates" = "デリゲートに投票";
+
+/* Account tab: Actions section title */
+"AccountTab.Section.Actions" = "操作";
+
+/* Account tab: Application section title */
+"AccountTab.Section.Application" = "アプリ";
+
+/* Account tab: Adamant wallet */
+"AccountTab.Wallets.adamant_wallet" = "ADAMANTウォレット";
+
+/* Account tab: Ethereum wallet */
+"AccountTab.Wallets.ethereum_wallet" = "Ethereumウォレット";
+
+/* Account tab: Bitcoin wallet */
+"AccountTab.Wallets.bitcoin_wallet" = "Bitcoinウォレット";
+
+/* Account tab: Doge wallet */
+"AccountTab.Wallets.doge_wallet" = "Dogeウォレット";
+
+/* Account tab: Dash wallet */
+"AccountTab.Wallets.dash_wallet" = "Dashウォレット";
+
+/* Account tab: ERC20 wallet */
+"AccountTab.Wallets.erc20_wallet" = "%@ウォレット";
+
+/* Account page: scene title */
+"AccountTab.Title" = "アカウント";
+
+/* Account tab: Delegates section title */
+"AccountTab.Section.Delegates" = "デリゲート";
+
+/* Product name */
+"ADAMANT" = "ADAMANT";
+
+/* AddressBookService: Not enought money to save address into blockchain */
+"AddressBookService.Error.notEnoughMoney" = "ブロックチェーンにデータを保存するためのトークンが不足しています";
+
+/* Application: Failed to send deviceToken to ANS error format. %@ for error description */
+"Application.deviceTokenErrorFormat" = "ANSへの登録に失敗しました: %@";
+
+/* Serious internal error: Failed to build endpoint url */
+"ApiService.InternalError.EndpointBuildFailed" = "ノードへの接続に失敗しました。不具合をご報告ください";
+
+/* Serious internal error: Failed to sign transaction */
+"ApiService.InternalError.FailedTransactionSigning" = "取引を作成できませんでした";
+
+/* Serious internal error: Error parsing response */
+"ApiService.InternalError.ParsingFailed" = "応答を解析できませんでした。不具合をご報告ください";
+
+/* Serious internal error: No nodes available */
+"ApiService.InternalError.NoNodesAvailable" = "ユーザーの%@ウォレットアドレスを取得できませんでした\n\n接続を確認してください";
+
+"ApiService.InternalError.NoEndpointsAvailable" = "アクティブな%@ノードがありません。ノード一覧を確認してください";
+
+/* Serious internal error: No ADM nodes available */
+"ApiService.InternalError.NoAdmNodesAvailable" = "相手の%@アドレスを取得するためのアクティブなADMノードがありません";
+
+/* ChatList: outgoing message prefix */
+"ChatListPage.SentMessagePrefix" = "自分: ";
+
+/* ChatList: SearchBar placeholder text */
+"ChatListPage.SearchBar.Placeholder" = "連絡先やメッセージを検索";
+
+/* SearchPage: Contacts header */
+"SearchPage.Contacts" = "連絡先";
+
+/* SearchPage: Contacts header */
+"SearchPage.Contact.New" = "新しい連絡先";
+
+/* SearchPage: Contact new header */
+"SearchPage.Contact.Add.New" = "[新しい連絡先を追加]";
+
+/* SearchPage: Messages header */
+"SearchPage.Messages" = "メッセージ";
+
+/* ChatList: First syncronization is in progress */
+"ChatListPage.SyncingChats" = "チャットを同期中…";
+
+/* ChatList: Reacted */
+"ChatListPage.Reacted" = "リアクション";
+
+/* ChatList: Removed Reaction */
+"ChatListPage.RemovedReaction" = "リアクションを削除しました";
+
+/* ChatList: scene title */
+"ChatListPage.Title" = "チャット";
+
+/* ChatsProvider: Notify user that he doesn't have money to pay a message fee */
+"ChatsProvider.Error.notEnoughMoney" = "メッセージのブロックチェーン手数料に必要なADMが不足しています";
+
+/* ChatsProvider: Transaction not found error. %@ for transaction's ID */
+"ChatsProvider.Error.TransactionNotFoundFormat" = "ID %@ のメッセージが見つかりません";
+
+/* ChatsProvider: Validation error: Message is empty */
+"ChatsProvider.Validation.MessageIsEmpty" = "メッセージが空です";
+
+/* ChatsProvider: Validation error: Message is too long */
+"ChatsProvider.Validation.MessageTooLong" = "メッセージが長すぎます";
+
+/* Known contacts: Adamant ICO message. Markdown supported. */
+"Chats.IcoMessage" = "Null";
+
+/* Known contacts: Adamant pre ICO message */
+"Chats.PreIcoMessage" = "Null";
+
+/* Known contacts: Adamant welcome message. Markdown supported. */
+"Chats.WelcomeMessage" = "**ADAMANT** は、国家、企業、さらには開発者からも**完全に独立**したブロックチェーンメッセンジャーです。**分散型ネットワーク**、**オープンソースコード**、そして**コミュニティ**によって支えられ、完全な自律性が保証されています。メッセージ送信や連絡先保存などのすべての操作には、ネットワークを維持するために **0.001 ADMの手数料**がかかります。\n\n中央集権型や一般的なP2Pメッセンジャーとは異なり、\n# ADAMANT の特徴：\n🕵️‍♂️ **真の匿名性**：電話番号もメールアドレスも不要。あなたのIPアドレスは相手にも知られません。さらなるプライバシーをお求めの場合は、**Torアプリ**経由で接続してください。\n🛡️ **検閲耐性と不変性**：誰もアカウントを凍結、制限、削除することはできません。ユーザーが自身のコンテンツを完全に管理し、すべての責任を負います。\n🛰️ **分散型ファイル共有**：IPFSにより、ファイルは分散管理され検閲不可能です\n🔐 **設計段階からのセキュリティ**：エンドツーエンド暗号化を維持したまま、複数のデバイスからシームレスにアクセスできます\n🌐 **コミュニティ主導**：ベンチャーキャピタルや巨大企業は介入しません。サイファーパンクとコードのみです\n👛 **暗号資産ウォレットとチャット内送金**：秘密鍵を自身で完全に管理しながら暗号資産を送受信できます\n⚒️ **ADMのフォージング**：独自のデリゲートを運用するか、フォージングプールに投票してネットワークを支え、ADM報酬を獲得できます\n# ご注意ください：\nプライバシーは**あなた自身の手**に委ねられています。見知らぬリンクは開かない、デバイスにパスワードを設定する、ADMアドレスは直接共有するなど、安全対策を行ってください。詳細：https://adamant.im/staysecured\n\n**パスフレーズの管理はあなたの責任です**。紙に物理的に書き留めて保管してください。**再発行や復元は不可能です**。紛失または盗難に遭った場合、トークンとチャット履歴は永久に失われます。**10億ドル相当の金庫**と同様に大切に扱ってください。\n# 今すぐ始めましょう：\n1️⃣ 無料のウェルカムADMを受け取る\n2️⃣ 友達にADMアドレスを共有する\n3️⃣ GitHubとXをフォローする\n4️⃣ ADMを取引する\n5️⃣ プロジェクトに貢献する";
+
+/* Known contacts: Adamant Exchenge message. Markdown supported. */
+"Chats.Exchange.WelcomeMessage" = "こんにちは！暗号資産両替ボット ₿ です。即座に匿名で両替します。**/help** と送信すると機能を確認できます。ℹ️ 詳細はADAMANTブログをご覧ください。";
+
+/* Known contacts: Adamant Bet On Bitcoin message. Markdown supported. */
+"Chats.BetOnBitcoin.WelcomeMessage" = "(このボットは廃止されました)";
+
+/* Known contacts: Adamant Adelina message. Markdown supported. */
+"Chats.Adelina.WelcomeMessage" = "こんにちは、アデリーナです。楽しくお話ししましょう！私には以下のようなさまざまなことができます：\n- メールや文章の作成\n- Pythonコードの記述\n- 資料やドキュメントに関する質問への回答\n- 日常会話の相手\n- さまざまなテーマの学習サポート\n- 言語の翻訳\n- 詩の創作\n- ゲームキャラクターのシミュレーションなど多数";
+
+/* Known contacts: Adamant donate welcome message. Markdown supported. */
+"Chats.Donate.WelcomeMessage" = "ADAMANTメッセンジャーは皆様のご支援により成長しています。このチャットでADM、ビットコイン、イーサリアムなどのトークンを直接寄付できます。ありがとうございます！その他の寄付先ウォレット：https://adamant.im/donate";
+
+/* Alert 'Retry Or Delete' title. Used in caht for sending failed messages again or delete them */
+"Chats.RetryOrDelete.Title" = "再試行または削除しますか？";
+
+/* Alert 'Retry Or Delete' body message. Used in chat for sending failed messages again or delete them */
+"Chats.RetryOrDelete.Body" = "メッセージを再送信しますか、それとも削除しますか？";
+
+/* Button "Block" */
+"Chats.Block" = "ブロック";
+
+/* Alert "Block this user?" */
+"Chats.BlockUser" = "このユーザーをブロックしますか？";
+
+/* Button "Remove" */
+"Chats.Remove" = "削除";
+
+/* Alert "Delete this message?" */
+"Chats.RemoveMessage" = "このメッセージを削除しますか？";
+
+/* Button "Report" */
+"Chats.Report" = "報告";
+
+/* Button "Select Text" */
+"Chats.SelectText" = "テキストを選択";
+
+/* Button "Reply" */
+"Chats.Reply" = "返信";
+
+/* Button "Copy" */
+"Chats.Copy" = "コピー";
+
+/* Alert "Report as inappropriate?" */
+"Chats.ReportMessage" = "不適切な内容として報告しますか？";
+
+/* Alert "Report has been sent" */
+"Chats.ReportSent" = "報告を送信しました";
+
+/* Date "Today" */
+"Chats.Date.Today" = "今日";
+
+/* Date "Just now" */
+"Chats.Date.JustNow" = "たった今";
+
+/* Date "A minute ago" */
+"Chats.Date.MinAgo" = "1分前";
+
+/* Date "Yesterday" */
+"Chats.Date.Yesterday" = "昨日";
+
+/* Chat: inform user that he can't cancel transaction, that was sent */
+"ChatScene.Error.cancelError" = "メッセージは送信済みです";
+
+/* Chat: message input placeholder */
+"ChatScene.NewMessage.Placeholder" = "新しいメッセージ";
+
+/* Chat: Send message button */
+"ChatScene.Send" = "送信";
+
+/* Chat: 'Sent funds' bubble title */
+"ChatScene.Sent" = "送金済み";
+
+/* Chat: 'Received funds' bubble title */
+"ChatScene.Received" = "受取済み";
+
+/* Chat: status message for failed to send chat transaction */
+"ChatScene.MessageStatus.FailToSend" = "送信できませんでした";
+
+/* Chat: status message for pending chat transaction */
+"ChatScene.MessageStatus.Pending" = "保留中";
+
+/* Chat: Body for actions menu */
+"ChatScene.Actions.Body" = "%@ の新しい名前";
+
+/* Chat: 'Rename' action in actions menu */
+"ChatScene.Actions.Rename" = "名前を変更";
+
+/* Chat: 'Name' field in actions menu */
+"ChatScene.Actions.NamePlaceholder" = "名前";
+
+/* Chat: 'Free Tokens' button */
+"ChatScene.FreeTokensAlert.FreeTokens" = "🎁 ウェルカムコイン";
+
+"ChatScene.FreeTokensAlert.Title.Chat" = "今すぐメッセージを始めるには、無料のウェルカムコインを受け取るか、別の方法でADM残高を補充してください";
+
+"ChatScene.FreeTokensAlert.Title.Book" = "連絡先を保存するには、無料のウェルカムコインを受け取るか、別の方法でADM残高を補充してください";
+
+"ChatScene.FreeTokensAlert.Title.Notification" = "プッシュ通知を有効にするには、無料のウェルカムコインを受け取るか、別の方法でADM残高を補充してください";
+
+"ChatScene.FreeTokensAlert.BuyADM" = "ADMを購入";
+
+/* Chat: 'Free Tokens' message */
+"ChatScene.FreeTokensAlert.Message" = "ADAMANTは分散型のブロックチェーンメッセンジャーです。そのため、メッセージの送信や新しい連絡先の保存など、すべての操作に0.001 ADMのネットワーク手数料がかかります。";
+
+/* Chat: warning message for opening email link without mail app configurated on device */
+"ChatScene.Warning.NoMailApp" = "メールを送信できません。メールアプリの設定を確認してください";
+
+/* Chat: warning message for opening unsupported url schemes */
+"ChatScene.Warning.UnsupportedUrl" = "サポートされていないURLプロトコルです";
+
+/* Chat: Error scrolling to message, this message has been deleted and is no longer accessible */
+"ChatScene.Error.messageWasDeleted" = "このメッセージは削除されたため、表示できません";
+
+/* Chat: Error message is too big */
+"ChatScene.Error.messageIsTooBig" = "メッセージが大きすぎます。分割して送信してください。";
+
+/* Delegates page: scene title */
+"Delegates.Title" = "デリゲート";
+
+/* Delegates page: header text */
+"Delegates.HeaderText" = "ADMをステーキングして報酬を得るには、信頼できるアクティブなフォージングプールに投票してください。詳しくは[ADAMANTブログ](https://news.adamant.im/hodl-list-of-adamant-pools-join-in-and-get-rewards-491a98610f4b)をご覧ください。";
+
+/* Visible Wallets page: scene title */
+"VisibleWallets.Title" = "ウォレット一覧";
+
+/* VisibleWallets: Reset wallets alert title */
+"VisibleWallets.ResetListAlert" = "ウォレット一覧を初期設定に戻しますか？";
+
+/* Delegates tab: Message about 50 ADM fee for vote */
+"Delegates.NotEnoughtTokensForVote" = "投票のブロックチェーン手数料に必要なADMが不足しています";
+
+/* Delegates tab: Message about time out for new vote */
+"Delegates.timeOutBeforeNewVote" = "前回の投票が処理されるまでお待ちください";
+
+/* Delegate details: scene title */
+"DelegateDetails.Title" = "詳細";
+
+/* Delegate Details Screen: Rows title for 'Username'" */
+"DelegateDetails.Row.Username" = "ユーザー名";
+
+/* Delegate Details Screen: Rows title for 'Address'" */
+"DelegateDetails.Row.Address" = "アドレス";
+
+/* Delegate Details Screen: Rows title for 'Public Key'" */
+"DelegateDetails.Row.PublicKey" = "公開鍵";
+
+/* Delegate Details Screen: Rows title for 'Vote weight'" */
+"DelegateDetails.Row.VoteWeight" = "投票の重み";
+
+/* Delegate Details Screen: Rows title for 'Produced blocks'" */
+"DelegateDetails.Row.ProducedBlocks" = "生成ブロック数";
+
+/* Delegate Details Screen: Rows title for 'Missed blocks'" */
+"DelegateDetails.Row.MissedBlocks" = "失敗ブロック数";
+
+/* Delegate Details Screen: Rows title for 'Rate'" */
+"DelegateDetails.Row.Rate" = "順位";
+
+/* Delegate Details Screen: Rows title for 'Rank'" */
+"DelegateDetails.Row.Rank" = "ランク";
+
+/* Delegate Details Screen: Rows title for 'Approval'" */
+"DelegateDetails.Row.Approval" = "支持率";
+
+/* Delegate Details Screen: Rows title for 'Productivity'" */
+"DelegateDetails.Row.Productivity" = "生産性";
+
+/* Delegate Details Screen: Rows title for 'Forging time'" */
+"DelegateDetails.Row.ForgingTime" = "フォージング時間";
+
+/* Delegate Details Screen: Rows title for 'Forged'" */
+"DelegateDetails.Row.Forged" = "フォージング量";
+
+/* Delegates: Message for Successfull voting */
+"Delegates.Vote.Success" = "投票を送信しました";
+
+/* Storybard - Delegate vote panel: 'Upvotes' label */
+"Delegates.VotePanel.Upvotes" = "賛成:";
+
+/* Storybard - Delegate vote panel: 'Downvotes' label */
+"Delegates.VotePanel.Downvotes" = "反対:";
+
+/* Storybard - Delegate vote panel: 'New' label */
+"Delegates.VotePanel.New" = "新規:";
+
+/* Storybard - Delegate vote panel: 'Total' label */
+"Delegates.VotePanel.Total" = "合計:";
+
+/* Shared error: Account not found error. Using %@ for address. */
+"Error.AccountNotFoundFormat" = "アカウントが見つかりません: %@";
+
+/* Shared error: Account not initiated */
+"Error.AccountNotInitiated" = "アカウントが初期化されていません";
+
+/* Shared error: recipient's public key doesn't match the address */
+"Error.InvalidPublicKey" = "受信者の暗号化キーを検証できません。何も送信されていません。後でもう一度試すか、別のノードを選択してください";
+
+/* Shared error: Internal error format, %@ for message */
+"Error.InternalErrorFormat" = "内部エラー: %@";
+
+/* Shared error: Base format, %@ for message */
+"Error.BaseErrorFormat" = "エラー: %@";
+
+/* Error messge title for support email */
+"Error.Mail.Title" = "iOSアプリのエラー";
+
+/* Error messge body for support email */
+"Error.Mail.Body" = "こんにちは。\n\n次のエラーが発生しました:\n\n%@\n\n端末情報:\n\n%@";
+
+/* Error messge body for support email, with detailed error description. Where first %@ - error's short message, second %@ - detailed description, third %@ - deviceInfo */
+"Error.Mail.Body.Detailed" = "こんにちは。\n\n次のエラーが発生しました:\n\n%@\n\n%@\n\n端末:\n\n%@";
+
+/* Shared error: Network problems. In most cases - no connection */
+"Error.NoNetwork" = "接続がありません";
+
+/* Shared error: Request cancelled */
+"Error.RequestCancelled" = "リクエストがキャンセルされました";
+
+/* Shared error: Remote error format, %@ for message */
+"Error.RemoteServerErrorFormat" = "%@";
+
+/* Shared error: User not logged */
+"Error.UserNotLogged" = "ログインしていません";
+
+/* Shared unknown error */
+"Error.UnknownError" = "不明なエラーです。不具合をご報告ください";
+
+/* Login: Notify user, that he disabled camera in settings, and need to authorize application. */
+"LoginScene.Error.AuthorizeCamera" = "ADAMANTにカメラの使用を許可してください";
+
+/* Login: User disabled access to photolibrary, he can authorize application in settings */
+"LoginScene.Error.AuthorizePhotolibrary" = "ADAMANTに写真ライブラリへのアクセスを許可してください";
+
+/* Login: No network error. */
+"LoginScene.Error.NoInternet" = "インターネットに接続されていません";
+
+/* Login: notify user that he is trying to login without a passphrase */
+"LoginScene.Error.NoPassphrase" = "パスフレーズを入力してください";
+
+/* Login: Notify user that picked photo doesn't contains a valid qr code with passphrase */
+"LoginScene.Error.NoQrOnPhoto" = "選択した画像に有効なQRコードが含まれていません";
+
+/* Login: Notify user that device not supported by QR reader */
+"LoginScene.Error.QrNotSupported" = "この端末ではQRコードを読み取れません";
+
+/* Login: Notify user that scanned QR doesn't contains a passphrase. */
+"LoginScene.Error.WrongQr" = "QRコードに有効なパスフレーズが含まれていません";
+
+/* Login: notify user that we are trying to log in */
+"LoginScene.LoggingInProgress" = "ログイン中…";
+
+/* Login: Login into previous account with biometry or pincode */
+"LoginScene.LoginIntoAdamant" = "ADAMANTにログイン";
+
+/* Login: generate new passphrase button */
+"LoginScene.Row.Generate" = "新しいパスフレーズを生成";
+
+/* Login: Login button */
+"LoginScene.Row.Login" = "ログイン";
+
+/* Login: Passphrase placeholder */
+"LoginScene.Row.Passphrase.Placeholder" = "パスフレーズ";
+
+/* Login: Login with pincode button */
+"LoginScene.Row.Pincode" = "PINコードでログイン";
+
+/* Login: Login with QR button. */
+"LoginScene.Row.Qr" = "QRコードでログイン";
+
+/* Login: security alert, notify user that he must save his new passphrase. Markdown supported, center aligned. */
+"LoginScene.Row.SavePassphraseAlert" = "新しいウォレットとメッセンジャーのアカウントの**パスフレーズを保存してください**。ユーザー名はなく、ログインに必要なのはパスフレーズだけです。**紛失した場合、復元する方法はありません**。";
+
+/* Login: a small hint for a user, that he can tap on passphrase to save it */
+"LoginScene.Row.TapToSave" = "タップして保存";
+
+/* Login: login with existing passphrase section */
+"LoginScene.Section.Login" = "ログイン";
+
+/* Login: Create new account section */
+"LoginScene.Section.NewAccount" = "新しいアカウント";
+
+/* New chat: Recipient address placeholder. Note that address text field always shows U letter, so you can left this line blank. */
+"NewChatScene.Address.Placeholder" = "";
+
+/* New chat: Notify user that he did enter invalid address */
+"NewChatScene.Error.InvalidAddress" = "有効なアドレスを入力してください";
+
+/* New chat: Notify user that he can't start chat with himself */
+"NewChatScene.Error.OwnAddress" = "自分自身と話すのに、暗号化された匿名チャットは必要ありません";
+
+/* New Chat: Notify user that scanned QR doesn't contains an address */
+"NewChatScene.Error.WrongQr" = "QRコードに有効なアドレスが含まれていません";
+
+/* New chat: Scan QR with address button */
+"NewChatScene.ScanQr" = "QRコードをスキャン";
+
+/* New chat: scene title */
+"NewChatScene.Title" = "新しいチャット";
+
+/* New chat: Show QR for my address button */
+"NewChatScene.MyQr" = "自分のQRを表示";
+
+/* New Chat: 'What does it mean?', a help button for info about uninitialized accounts. */
+"NewChatScene.NotInitialized.HelpButton" = "これはどういう意味ですか？";
+
+/* Info Service: Info Service */
+"InfoService.InfoService" = "情報サービス";
+
+/* Info Service: inconsistent data */
+"InfoService.InconsistentData" = "データの不整合";
+
+/* NodesList: Button label */
+"NodesList.NodesList" = "ADMノード一覧";
+
+/* NodesList: scene title */
+"NodesList.Title" = "ADMノード一覧";
+
+/* NodesList: 'Add new node' button lable */
+"NodesList.AddNewNode" = "新しいノードを追加";
+
+/* NodesList: Reset nodes alert title */
+"NodesList.ResetNodeListAlert" = "ノード一覧を初期設定に戻しますか？";
+
+/* NodesList: 'Reset' button */
+"NodesList.ResetButton" = "リセット";
+
+/* NodesList: 'Prefer the fastest node' switch */
+"NodesList.PreferTheFastestNode" = "最速のノードを優先";
+
+/* NodesList: 'Prefer the fastest node' switch */
+"NodesList.PreferTheFastestNode.Footer" = "リクエストの処理は速くなりますが、プライバシーが低下する可能性があります";
+
+/* NodesList.NodeCell: Node ping */
+"NodesList.NodeCell.Ping" = "Ping";
+
+/* NodesList.NodeCell: Milliseconds */
+"NodesList.NodeCell.Milliseconds" = "ミリ秒";
+
+/* NodesList.NodeCell: Node is synchronizing */
+"NodesList.NodeCell.Synchronizing" = "同期中";
+
+/* NodesList.NodeCell: Node is updating */
+"NodesList.NodeCell.Updating" = "更新中";
+
+/* NodesList.NodeCell: Node is offline */
+"NodesList.NodeCell.Offline" = "オフライン";
+
+/* NodesList.NodeCell: Node is disabled */
+"NodesList.NodeCell.Disabled" = "無効";
+
+/* NodesList.NodeCell: Node is outdated */
+"NodesList.NodeCell.Outdated" = "古いAPIバージョン:";
+
+/* NodesList.NodeCell: Node version */
+"NodesList.NodeCell.Version" = "バージョン";
+
+/* NodeList: Inform that default nodes was loaded, if user deleted all nodes */
+"NodeList.DefaultNodesLoaded" = "初期設定のノード一覧を読み込みました";
+
+/* CoinsNodesList: Title */
+"CoinsNodesList.Title" = "通貨とサービスのノード一覧";
+
+/* CoinsNodesList: ServiceNode */
+"CoinsNodesList.ServiceNode" = "サービス";
+
+/* NodesEditor: New node scene title */
+"NodesEditor.NewNodeTitle" = "新しいノード";
+
+/* NodesEditor: Delete node confirmation message */
+"NodesEditor.DeleteNodeAlert" = "このノードを削除しますか？";
+
+/* NodesEditor: Scheme row */
+"NodesEditor.SchemeRow" = "スキーム";
+
+/* NodesEditor: Port row */
+"NodesEditor.PortRow" = "ポート";
+
+/* NodesEditor: Host row */
+"NodesEditor.HostRow" = "ホスト";
+
+/* NodesEditor: Web sockets */
+"NodesEditor.WebSockets" = "WebSocket";
+
+/* NodesEditor: Web sockets are supported */
+"NodesEditor.WebSocketsSupported" = "対応";
+
+/* NodesEditor: Web sockets aren't supported */
+"NodesEditor.WebSocketsNotSupported" = "非対応";
+
+/* NodesEditor: Delete node button */
+"NodesEditor.DeleteNodeButton" = "削除";
+
+/* NodesEditor: Host row placeholder */
+"NodesEditor.HostRow.Placeholder" = "IPまたはホスト名";
+
+/* NodesEditor: Failed to build URL alert */
+"NodesEditor.FailedToBuildURL" = "無効なホスト";
+
+"chat.NewMessages" = "新しいメッセージ";
+
+/* Storage: Save Encrypted */
+"Storage.SaveEncrypted.Title" = "ファイルを暗号化して保存";
+
+/* Storage: Save Encrypted */
+"Storage.SaveEncrypted.Description" = "ローカルストレージのファイルを暗号化して保存します（パフォーマンスに影響する場合があります）";
+
+/* Storage: Auto download preview */
+"Storage.AutoDownloadPreview.Title" = "プレビュー";
+
+/* Storage: Auto download full media */
+"Storage.AutoDownloadFullMedia.Title" = "元のメディア";
+
+/* Storage: Download policy */
+"Storage.DownloadPolicy.Everybody.Title" = "全員";
+
+/* Storage: Download policy */
+"Storage.DownloadPolicy.Nobody.Title" = "なし";
+
+/* Storage: Download policy */
+"Storage.DownloadPolicy.Contacts.Title" = "自分の連絡先";
+
+/* Storage: Auto download preview */
+"Storage.AutoDownloadPreview.Header" = "メディアの自動ダウンロード";
+
+/* Storage: Auto download preview */
+"Storage.AutoDownloadPreview.Description" = "連絡先を作成するには、ADMアドレスに名前を付けてください";
+
+/* Storage usage: Clear Title */
+"StorageUsage.Clear.Title" = "ストレージを消去";
+
+/* Storage usage: Clear Popup Title */
+"StorageUsage.Clear.Popup.Title" = "ファイルと画像を再度ダウンロードする必要があります。続けますか？";
+
+/* Storage usage: Title */
+"StorageUsage.Title" = "ストレージとデータ";
+
+/* Storage used: Title */
+"StorageUsed.Title" = "ストレージ";
+
+/* Storage usage: Description */
+"StorageUsage.Description" = "アプリの安全なストレージにあるファイルと画像の合計サイズ";
+
+/* Chats: Auto preview download is disabled */
+"Chats.AutoDownloadPreview.Disabled" = "自動ダウンロードは無効です";
+
+/* Security: Notification modes description. Markdown supported. */
+"SecurityPage.Row.Notifications.ModesDescription" = "#### 通知モード\n\n#### 無効\n通知はありません。\n\n#### バックグラウンド更新\n外部サービスを使わず、端末自身が新しいメッセージを確認します。確認のタイミングは、バッテリー残量、ネットワーク、アプリの使用状況に応じてiOSが決めるため、予測できません。20分後のことも、6時間後や1日後のこともあります。アプリを開けば、いつでも新しいメッセージを確認できます。\n\n#### プッシュ\nADAMANT Notification Serviceが端末に通知を送信します。メッセージが送信され、ブロックチェーンで承認されてから数秒で通知が届きます。このモードでは、サービスのデータベースにデバイストークンを登録する必要があります。デバイストークンは安全であり、ほとんどの場合、この設定をおすすめします。\n\n端末の登録について詳しくは、ADAMANTのGitHubページをご覧ください。\n\n";
+
+/* Security: Selected notifications types */
+"SecurityPage.Section.NotificationsType" = "通知";
+
+/* Security: About Notification types */
+"SecurityPage.Section.AboutNotificationTypes" = "通知モードについて";
+
+/* Security: Messages Notification sound */
+"SecurityPage.Section.Messages" = "メッセージ";
+
+/* Notifications: Disable notifications */
+"Notifications.Mode.NotificationsDisabled" = "無効";
+
+/* Notifications: Use Background fetch notifications */
+"Notifications.Mode.BackgroundFetch" = "バックグラウンド更新";
+
+/* Notifications: Use Apple Push notifications */
+"Notifications.Mode.ApplePush" = "プッシュ";
+
+/* Security: Visit Github */
+"SecurityPage.Row.VisitGithub" = "GitHubを開く";
+
+/* Notifications: Open system Settings */
+"Notifications.Settings.System" = "システム設定";
+
+/* Notifications: Select Sound */
+"Notifications.Sound.Name" = "サウンド";
+
+/* Notifications: Select Sounds */
+"Notifications.Sounds.Name" = "サウンド";
+
+/* Notifications: Vibrate title */
+"Notifications.Vibrate.Title" = "バイブレーション";
+
+/* Notifications: Toasts title */
+"Notifications.Toasts.Title" = "バナー";
+
+/* Notifications: Reactions header */
+"Notifications.Reactions.Header" = "リアクション";
+
+/* Notifications: In-App notifications header */
+"Notifications.InAppNotifications.Header" = "アプリ内通知";
+
+/* Notifications: Select Alert Tones */
+"Notifications.Alert.Tones" = "通知音";
+
+/* Notifications: Select Alert Save */
+"Notifications.Alert.Save" = "保存";
+
+/* Notifications: Alerts Cancel */
+"Notifications.Alert.Cancel" = "キャンセル";
+
+/* Pinpad: Ask user to create new pin */
+"Pinpad.EnterNewPin" = "新しいPINコードを入力";
+
+/* Pinpad: Ask user to repeat new pin */
+"Pinpad.ReenterPin" = "PINコードを再入力";
+
+/* QRGenerator: Bad Internal generator error message format. Using %@ for error description */
+"QrGeneratorScene.Error.InternalErrorFormat" = "内部エラー: %@。不具合をご報告ください";
+
+/* QRGenerator: user typed in invalid passphrase */
+"QrGeneratorScene.Error.InvalidPassphrase" = "有効なパスフレーズを入力してください";
+
+/* QRGenerator: Passphrase textview placeholder */
+"QrGeneratorScene.Passphrase.Placeholder" = "パスフレーズ";
+
+/* QRGenerator: small 'Tap to save' tooltip under generated QR */
+"QrGeneratorScene.TapToSave" = "タップして保存";
+
+/* QRGenerator: scene title */
+"QrGeneratorScene.Title" = "QR生成";
+
+/* PrivateKeyGenerator: scene title */
+"PkGeneratorScene.Title" = "秘密鍵の生成";
+
+/* PrivateKeyGenerator: key format */
+"PkGeneratorScene.KeyFormat" = "形式: %@";
+
+/* PrivateKeyGenerator: Security alert. Keep your passphrase safe */
+"PkGeneratorScene.Alert" = "ADAMANTアカウントには暗号資産ウォレットが含まれています。すべてのウォレットはパスフレーズに紐づいており、アクセスできるのはあなただけです。秘密鍵をエクスポートすると、これらのウォレットを他のアプリで使用できます。鍵は安全な場所に保管してください。";
+
+/* PrivateKeyGenerator: Generate button */
+"PkGeneratorScene.GenerateButton" = "鍵を生成";
+
+/* Security: scene title */
+"SecurityPage.Title" = "セキュリティ";
+
+/* Security: turn off 'Stay Logged In' confirmation */
+"SecurityPage.DoNotStayLoggedIn" = "ログイン状態を保持しない";
+
+/* Config: Authorization reason for turning biometry off */
+"SecurityPage.DoNotUseBiometry" = "ログインに生体認証を使用しない";
+
+/* Security: Generate QR with passphrase row */
+"SecurityPage.Row.GenerateQr" = "パスフレーズのQRを生成";
+
+/* Security: Generate PrivateKey with passphrase row */
+"SecurityPage.Row.GeneratePk" = "秘密鍵をエクスポート";
+
+/* Security: Show notifications */
+"SecurityPage.Row.Notifications" = "通知";
+
+/* Security: Stay logged row */
+"SecurityPage.Row.StayLoggedIn" = "ログイン状態を保持";
+
+/* Security: Security section */
+"SecurityPage.Section.Security" = "セキュリティ";
+
+/* Security: Authorization reason for turning biometry on */
+"SecurityPage.UseBiometry" = "生体認証を使用";
+
+/* Shared alert 'Cancel' button. Used anywhere */
+"Shared.Cancel" = "キャンセル";
+
+/* Shared alert notification: message about item copied to pasteboard. */
+"Shared.CopiedToPasteboard" = "クリップボードにコピーしました";
+
+/* Shared alert 'Copy' button. Used anywhere. Used for copy-paste info. */
+"Shared.CopyToPasteboard" = "クリップボードにコピー";
+
+/* Shared alert 'Chat With' button. Used to chat with recipient */
+"Shared.ChatWith" = "チャット相手: ";
+
+/* Shared alert 'Send ADM To' button. Used to send ADM to recipient */
+"Shared.SendAdmTo" = "ADMの送金先: ";
+
+/* Shared alert Done message. Used anywhere */
+"Shared.Done" = "完了";
+
+/* Shared alert 'Error' title. Used anywhere */
+"Shared.Error" = "エラー";
+
+/* Shared alert 'Generate QR' button. Used to generate QR codes with addresses and passphrases. Used with sharing and saving, anywhere. */
+"Shared.GenerateQRCode" = "QRコードを生成";
+
+/* Shared alert notification: title for no internet connection message. */
+"Shared.NoInternet.Title" = "インターネット接続がありません";
+
+/* Shared alert notification: body message for no internet connection. */
+"Shared.NoInternet.Body" = "インターネット接続を確認して、もう一度お試しください";
+
+/* Shared alert notification: body message for no internet connection. */
+"Shared.Transfer.NoInternet.Body" = "インターネットに接続されていないようです。接続を確認して、もう一度お試しください";
+
+/* Shared alert 'Ok' button. Used anywhere */
+"Shared.Ok" = "OK";
+
+/* Shared alert 'Save' button. Used anywhere */
+"Shared.Save" = "保存";
+
+/* Shared alert 'Save to Photos'. Used with saving images to photolibrary */
+"Shared.SaveToPhotolibrary" = "写真に保存";
+
+/* Partner screen 'Give contact a name' at first */
+"Shared.RenameContactInitial" = "連絡先に名前を付ける";
+
+/* Partner screen 'Rename contact'. */
+"Shared.RenameContact" = "連絡先の名前を変更";
+
+/* Shared alert 'Send tokens' */
+"Shared.SendTokens" = "💸 暗号資産を送金";
+
+/* Shared alert 'Upload file' */
+"Shared.UploadFile" = "📄 ファイルを送信";
+
+/* Shared alert 'Upload Media' */
+"Shared.UploadMedia" = "📸 メディアを送信";
+
+/* Shared alert 'Settings' button. Used to go to system Settings app, on application settings page. Should be same as Settings application title. */
+"Shared.Settings" = "設定";
+
+/* Shared alert 'Share' button. Used anywhere for presenting standart iOS 'Share' menu. */
+"Shared.Share" = "共有";
+
+/* Shared alert 'Retry' button. Used anywhere. */
+"Shared.Retry" = "再試行";
+
+/* Shared alert 'Delete' button. Used anywhere. */
+"Shared.Delete" = "削除";
+
+/* ShareQR scene: User had not authorized access to write images to photolibrary */
+"ShareQR.photolibraryNotAuthorized" = "ADAMANTに写真ライブラリへのアクセスを許可してください";
+
+/* Main tab bar: Account page */
+"Tabs.Account" = "アカウント";
+
+/* Main tab bar: Chats page */
+"Tabs.Chats" = "チャット";
+
+/* TransactionList: scene title */
+"TransactionListScene.Title" = "取引";
+
+/* TransactionList: To Chat button */
+"TransactionListScene.ToChat" = "チャットへ";
+
+/* TransactionList: Start Chat button */
+"TransactionListScene.StartChat" = "チャットを開始";
+
+/* TransactionList: 'Transactions not found' message. */
+"TransactionListScene.Error.NotFound" = "取引が見つかりません";
+
+/* TransactionList: 'No transactions yet' message. */
+"TransactionListScene.NoTransactionYet" = "取引はまだありません";
+
+/* Transaction status: transaction is pending */
+"TransactionStatus.Pending" = "保留中";
+
+/* Transaction status: success */
+"TransactionStatus.Success" = "成功";
+
+/* Transaction status: transaction failed */
+"TransactionStatus.Failed" = "失敗";
+
+/* Transaction status: inconsistent */
+"TransactionStatus.Inconsistent" = "不整合";
+
+/* Transaction status: inconsistent wrong timestamp */
+"TransactionStatus.Inconsistent.WrongTimestamp" = "メッセージと取引の日時が異なります。あり得ることですが、よく確認してください";
+
+/* Transaction status: inconsistent wrong unknown */
+"TransactionStatus.Inconsistent.Unknown" = "取引を確認できませんでした。問題が発生しました";
+
+/* Transaction status: inconsistent wrong hash */
+"TransactionStatus.Inconsistent.WrongTxHash" = "取引ハッシュが正しくありません。詐欺にご注意ください";
+
+/* Transaction status: inconsistent wrong amount */
+"TransactionStatus.Inconsistent.WrongAmount" = "金額が正しくありません。詐欺にご注意ください";
+
+/* Transaction status: inconsistent wrong mismatch */
+"TransactionStatus.Inconsistent.SenderCryptoAddressMismatch" = "送金者の%@アドレスが異なります。詐欺にご注意ください";
+
+/* Transaction status: inconsistent wrong mismatch */
+"TransactionStatus.Inconsistent.RecipientCryptoAddressMismatch" = "受取人の%@アドレスが異なります。詐欺にご注意ください";
+
+/* Transaction status: inconsistent unable to retrieve */
+"TransactionStatus.Inconsistent.SenderCryptoAddressUnavailable" = "送金者の%@アドレスを取得できません";
+
+/* Transaction status: inconsistent unable to retrieve */
+"TransactionStatus.Inconsistent.RecipientCryptoAddressUnavailable" = "受取人の%@アドレスを取得できません";
+
+/* Transaction status: inconsistent duplicate */
+"TransactionStatus.Inconsistent.Duplicate" = "この送金は以前チャットに表示されています。詐欺にご注意ください";
+
+/* Transaction status: inconsistent reason title */
+"TransactionStatus.Inconsistent.Reason.Title" = "不整合の理由";
+
+/* Transaction status: inconsistent data title */
+"TransactionStatus.Inconsistent.RecordData.Title" = "取引データの記録";
+
+/* Transaction details: scene title */
+"TransactionDetailsScene.Title" = "詳細";
+
+/* Transaction details: amount row. */
+"TransactionDetailsScene.Row.Amount" = "金額";
+
+/* Transaction details: Block id row. */
+"TransactionDetailsScene.Row.Block" = "ブロック";
+
+/* Transaction details: Transaction delivery status. */
+"TransactionDetailsScene.Row.Status" = "取引の状態";
+
+/* Transaction details: confirmations row. */
+"TransactionDetailsScene.Row.Confirmations" = "承認数";
+
+/* Transaction details: date row. */
+"TransactionDetailsScene.Row.Date" = "日付";
+
+/* Transaction details: 'Open transaction in explorer' row. */
+"TransactionDetailsScene.Row.Explorer" = "エクスプローラーで開く";
+
+/* Transaction details: fee row. */
+"TransactionDetailsScene.Row.Fee" = "手数料";
+
+/* Transaction details: sender row. */
+"TransactionDetailsScene.Row.From" = "送金元";
+
+/* Transaction details: fiat value at the time */
+"TransactionDetailsScene.Row.HistoryFiat" = "取引時の価値";
+
+/* Transaction details: fiat value at the time */
+"TransactionDetailsScene.Row.CurrentFiat" = "現在の価値";
+
+/* Transaction details: Id row. */
+"TransactionDetailsScene.Row.Id" = "ID";
+
+/* Transaction details: recipient row. */
+"TransactionDetailsScene.Row.To" = "送金先";
+
+/* Export transaction: 'Share transaction summary' button */
+"TransactionDetailsScene.Share.Summary" = "概要";
+
+/* Export transaction: 'Share transaction URL' button */
+"TransactionDetailsScene.Share.URL" = "URL";
+
+/* "Transaction details: 'Comments' section" */
+"TransactionDetailsScene.Section.Comment" = "コメント";
+
+/* "Transaction details: 'Actions' section" */
+"TransactionDetailsScene.Section.Actions" = "操作";
+
+/* Transaction details: 'Requesting Data' progress message. */
+"TransactionDetailsScene.RequestingData" = "データを取得中…";
+
+/* TransfersProvider: Transaction not found error. %@ for transaction's ID */
+"TransfersProvider.Error.TransactionNotFoundFormat" = "ID %@ の取引が見つかりません";
+
+/* Transfer: Minimal transaction amount is 0.00001 */
+"TransferScene.Error.MinAmount" = "最低取引金額は0.00001です";
+
+/* Transfer: Have a pending coin tx */
+"TransferScene.Error.Pending.Tx" = "保留中の%@取引があるようです。ブロックチェーンで承認されるまで待ってから、もう一度お試しください";
+
+/* Transfer: transfer amount placeholder */
+"TransferScene.Amount.Placeholder" = "送金額";
+
+/* Transfer: Address not found error */
+"TransferScene.Error.AddressNotFound" = "アドレスが見つかりません";
+
+/* Transfer: Not enough ADM to send in-chat transfer error */
+"TransferScene.Error.notEnoughAdmToSendTransfer" = "チャット内送金に必要なADMが不足しています";
+
+/* Transfer: Address validation error */
+"TransferScene.Error.InvalidAddress" = "有効なアドレスを入力してください";
+
+/* Transfer: Amount is hiegher that user's total money notification */
+"TransferScene.Error.notEnoughMoney" = "残高不足です";
+
+/* Transfer: Amount is zero, or even negative notification */
+"TransferScene.Error.TooLittleMoney" = "より大きい金額を入力してください";
+
+/* Transfer: Not enough fee for send a transaction */
+"TransferScene.Error.TooLittleFee" = "手数料に必要なトークンが不足しています";
+
+/* Transfer: Fee is higher than usual */
+"TransferScene.Error.FeeIsTooHigh" = "注意: 取引手数料が通常より高くなっています";
+
+/* Transfer: Alert title: Account not found or not initiated. Alert user that he still can send money, but need to double ckeck address */
+"TransferScene.unsafeTransferAlert.title" = "%@ を検証できません";
+
+/* Transfer: Alert body: Account not found or not initiated. Alert user that he still can send money, but need to double ckeck address */
+"TransferScene.unsafeTransferAlert.body" = "アカウントが見つからないか、初期化されていません。受取人のアドレスをよく確認してから取引を確定してください";
+
+/* Transfer: Alert body: Account is not initiated. It's not possible to start a chat, as the Blockchain doesn't store the account's public key to encrypt messages. */
+"TransferScene.unsafeChatAlert.body" = "アカウントが初期化されていません。メッセージの暗号化に必要なアカウントの公開鍵がブロックチェーンに保存されていないため、チャットを開始できません。";
+
+/* Transfer: recipient address placeholder */
+"TransferScene.Recipient.Placeholder" = "受取人";
+
+/* Transfer: amount of adamant to transfer. */
+"TransferScene.Row.Amount" = "金額";
+
+/* Transfer: fiat value of crypto-amout */
+"TransferScene.Row.Fiat" = "価値";
+
+/* Transfer: logged user balance. */
+"TransferScene.Row.Balance" = "残高";
+
+/* Transfer: maximum amount to transfer: available account money substracting transfer fee */
+"TransferScene.Row.MaxToTransfer" = "送金可能な最大額";
+
+/* Transfer: recipient address */
+"TransferScene.Row.RecipientAddress" = "アドレス";
+
+/* Transfer: recipient name */
+"TransferScene.Row.RecipientName" = "名前";
+
+/* Transfer: total amount of transaction: money to transfer adding fee */
+"TransferScene.Row.Total" = "合計";
+
+/* Transfer: transfer fee */
+"TransferScene.Row.TransactionFee" = "手数料";
+
+/* Transfer: comment for transfer in chat */
+"TransferScene.Row.Comments" = "コメント";
+
+/* Transfer: Blockchain comment for transfer in chat */
+"TransferScene.Row.Blockchain.Comments" = "%@ブロックチェーン上の公開メッセージ";
+
+/* Transfer: transfer increase fee */
+"TransferScene.Row.IncreaseFee" = "手数料を引き上げる";
+
+/* Transfer: 'Transfer info' section */
+"TransferScene.Section.TransferInfo" = "送金情報";
+
+/* Transfer: 'Your wallet' section */
+"TransferScene.Section.YourWallet" = "自分のウォレット";
+
+/* Transfer: 'Recipient info' section */
+"TransferScene.Section.Recipient" = "受取人";
+
+/* Transfer: Confirm transfer alert: Send tokens button */
+"TransferScene.Send" = "送金";
+
+/* Transfer: Ttitle for done button */
+"TransferScene.Done" = "完了";
+
+/* Transfer: Confirm transfer alert: 'Can't Undo' message */
+"TransferScene.CantUndo" = "この操作は取り消せません";
+
+/* Tranfser: Confirm using maximum available for transfer tokens as amount to transfer. */
+"TransferScene.UseMaxToTransfer" = "利用可能なトークンをすべて送金しますか？";
+
+/* Tranfser: Dust error. */
+"TransferScene.Dust.Error" = "金額が少なすぎます（ダスト）。送金額を増やしてください";
+
+/* Transfer: Confirm transfer %1$@ tokens to %2$@ message. Note two variables: at runtime %1$@ will be amount (with ADM suffix), and %2$@ will be recipient address. You can use address before amount with this so called 'position tokens'. */
+"TransferScene.SendConfirmFormat" = "%1$@ を %2$@ に送金しますか？";
+
+/* Transfer: Processing message */
+"TransferScene.SendingFundsProgress" = "トークンを送金中…";
+
+/* Transfer: Title text when it is no available messaging (ADM) nodes */
+"TransferScene.NoActiveMessagingNodes" = "アクティブなメッセージノードがありません。ADMノード一覧を確認してください";
+
+/* Transfer: Tokens transfered successfully message */
+"TransferScene.TransferSuccessMessage" = "完了しました！";
+
+/* Wallet Services: Shared error, user do not have enought money. */
+"WalletServices.SharedErrors.notEnoughMoney" = "残高不足です";
+
+/* Wallet Services: Shared error, user has not yet initiated a specific wallet. */
+"WalletServices.SharedErrors.WalletNotInitiated" = "受取人にはまだ公開%@ウォレットがありません";
+
+/* Wallet Services: Shared error, invalid amount format. %@ for amount */
+"WalletServices.SharedErrors.InvalidAmountFormat" = "送金額が無効です: %@";
+
+/* Wallet Services: Shared error, transaction not found */
+"WalletServices.SharedErrors.TransactionNotFound" = "取引が見つかりません";
+
+/* Wallet Services: Shared error, BTC Taproot doesn't work */
+"WalletServices.SharedErrors.BtcTaproot" = "ADAMANTはTaprootのビットコインアドレスに対応していません";
+
+/* Wallet Services: Wait until other transactions approved */
+"WalletServices.SharedErrors.walletFrezzed" = "他の取引が承認されるまでお待ちください";
+
+/* Wallet Services: Transaction unavailable */
+"WalletServices.SharedErrors.transactionUnavailable" = "取引を利用できません";
+
+/* Wallet Services: Cannot verify transaction */
+"WalletServices.SharedErrors.inconsistentTransaction" = "取引を検証できません";
+
+/* Welcome: Slide 1 Description */
+"WelcomeScene.Description.Slide1" = "本物の**ブロックチェーン**メッセンジャー、ADAMANTへようこそ。";
+
+/* Welcome: Slide 2 Description */
+"WelcomeScene.Description.Slide2" = "ADAMANTは、メッセージの**匿名性**と**安全性**を守り、チャット内で暗号資産を送金できます。\n\n[他のメッセンジャーが安全でない理由](https://medium.com/adamant-im/adamant-security-features-e7cc836ff52c)";
+
+/* Welcome: Slide 3 Description */
+"WelcomeScene.Description.Slide3" = "ADAMANTのインフラは誰のものでもなく、**分散化**されています。\n\nADMトークンで支払われるメッセージの手数料によって維持されています。新しいアカウントは、お試し用の無料トークンを受け取れます。";
+
+/* Welcome: Slide 4 Description */
+"WelcomeScene.Description.Slide4" = "ワンタップでアカウントを作成できます。**必要な情報はありません**（メールも電話番号も不要）。友だちを招待しましょう。\n\n本当の安全のために、ADAMANTアドレスは**直接会って**共有してください。";
+
+/* Welcome: Slide 5 Description */
+"WelcomeScene.Description.Slide5" = "プロジェクトのソースコードは[完全に公開](https://github.com/Adamant-im/)されています。アプリは開発が続いており、新機能を絶えず追加しています。\n\n開発者の方は、ぜひチームにご参加ください。";
+
+/* WelcomeScene.Description.BeginButton */
+"WelcomeScene.Description.BeginButton" = "安全なメッセージを始める";
+
+/* Welcome: Next screen button */
+"WelcomeScene.Description.ContinueButton" = "続ける";
+
+/* Welcome: Skip button */
+"WelcomeScene.Description.SkipButton" = "スキップ";
+
+/* Welcome: Description accept */
+"WelcomeScene.Description.Accept" = "同意します:";
+
+/* EULA */
+"EULA.Title" = "利用規約";
+
+"EULA.Accept" = "同意する";
+
+"EULA.Decline" = "同意しない";
+
+"EULA.Text" = "ADAMANT Messengerは分散型ブロックチェーン技術に基づいているため、以下のとおりとします。\n\n✓ ADAMANT Messengerは、不快なコンテンツや迷惑行為を行うユーザーを一切容認しません。\n✓ ADAMANT Messengerは、当初から通信の安全性とユーザーのプライバシーを重視しています。\n✓ ADAMANT Messengerのコードは常に完全に公開されており、ライセンスはGPL-3.0です。ソースコードはGitHubで入手できます: github.com/adamant-im\n✓ ADAMANT Messengerは「現状のまま」提供され、いかなる保証もありません。\n✓ 開発者は、ADAMANT Messengerの貢献者およびユーザーにすぎません。\n✓ 開発者は、ユーザーの行為を一切管理しません。\n✓ 開発者は、ADAMANT Messengerにおいて特権を持ちません。\n✓ 開発者は、ADAMANT Messengerのアカウントを無効化またはブロックすることができません。\n✓ 開発者は、ADAMANT Messengerのユーザーの暗号化キーを取得したり、通信内容やその他の情報を読んだりすることができません。\n✓ 開発者は、ユーザーがアカウントへのアクセスを失った場合、それを復元することができません。アカウントの安全と保護はユーザー自身の責任です。\n✓ 開発者は、ユーザーのコンテンツ、メッセージ、メディア、およびADAMANT Messengerの利用目的や意図について責任を負いません。\n✓ 開発者は、ユーザー間で送信される情報（メッセージ、マルチメディア）を保存せず、ブロックチェーン上での保存についても責任を負いません。\n✓ 開発者は、ADAMANT Messengerに関連する、またはそれを通じて送信される資産（暗号資産を含みますが、これに限りません）にアクセスすることができず、それらについて責任を負いません。\n✓ ADAMANT Messengerは、アカウント間の通信の事実をメタデータとして利用し、それらはブロックチェーン上で公開されています。\n✓ 開発者は、利用データの提供に関して、いかなる第三者や外部サービスとも協力しません。\n✓ ADAMANT Messengerのインフラ（ブロックチェーンノード）はユーザーのものであり、ユーザーによって運用されています。\n✓ 開発者は、ADAMANT Messengerを無効化、停止、または一時停止することができません。開発者は、ADAMANT Messengerの動作について一切保証しません。\n✓ 開発者は、ADAMANT Messengerに関連して生じうるリスク、費用、不具合について責任を負いません。\n✓ ADAMANT Messengerのユーザーは、今後その利用に関するすべての責任を負います。これには、ブロックチェーンおよびメッセンジャーで使用されるその他の技術の合法性、匿名メッセージサービスの利用、その他の法域の法律が含まれますが、これらに限りません。\n\nADAMANT Messengerを利用することにより、あなたは今後、本利用規約に同意したものとみなされます。";
+
+/* Reply: Short unknown message error */
+"Reply.ShortUnknownMessageError" = "不明なメッセージ";
+
+/* Reply: Long unknown message error */
+"Reply.LongUnknownMessageError" = "このメッセージは見つかりませんでした";
+
+/* Reply: Failed message reply error */
+"Reply.failedMessageError" = "送信に失敗したメッセージには返信できません";
+
+/* Pending message reply error */
+"Reply.pendingMessageError" = "保留中のメッセージには返信できません。承認をお待ちください（約1〜2秒）";
+
+/* Include partner name */
+"PartnerQR.includePartnerName" = "連絡先の名前を含める";
+
+/* Include partner url */
+"PartnerQR.includePartnerURL" = "ウェブアプリのリンクを含める";
+
+/* Transaction: Unknown token */
+"Transaction.UnknownTokenTitle" = "不明";
+
+/* FileManager error 'Can't download file' */
+"FileManagerError.CantDownloadFile" = "ファイルをダウンロードできません";
+
+/* FileManager error 'Can't upload file' */
+"FileManagerError.CantUploadFile" = "ファイルを送信できません";
+
+/* FileManager error 'Can't encrypt file' */
+"FileManagerError.CantEncryptFile" = "ファイルを暗号化できません";
+
+/* FileManager error 'Can't decrypt file' */
+"FileManagerError.CantDecryptFile" = "ファイルを復号できません";
+
+/* FileManager error 'Unable to download corrupted file' */
+"FileManagerError.FilesUnaccessible" = "現在、ファイルにアクセスできません";
+
+/* File validation error 'Too many files' */
+"FileValidationError.TooManyFiles" = "ファイルが多すぎます。最大数: %lld";
+
+/* File validation error 'File size exceeds limit' */
+"FileValidationError.FileSizeExceedsLimit" = "%lld MBまでのファイルを送信してください";
+
+/* File validation error 'File not found' */
+"FileValidationError.FileNotFound" = "ファイルが見つかりません";
+
+/* File picker error 'Cant select file' */
+"FileValidationError.CantSelectFile" = "ファイルを選択できません: %@";
+
+/* Chat drop view title */
+"Chat.Drop.Title" = "ここにファイルをドロップ";
+
+/* Chat unknown */
+"Chat.unknown.title" = "不明";
+
+/* No active nodes */
+"Chat.Alert.Title.NoActiveNodes" = "アクティブなADMノードがありません";
+
+"Chat.Alert.NoActiveNodes" = "新しいメッセージを取得できません。アクティブなADMブロックチェーンノードがありません。一部のノードを無効にしているため、ノード一覧を確認してください";
+
+/* Timestamp in the future */
+"Chat.Alert.Title.TimestampIsInTheFuture" = "端末の時刻を確認してください";
+
+"Chat.Alert.TimestampIsInTheFuture" = "端末の時刻が進んでいるため、ネットワークノードがメッセージを拒否しました。端末の時刻を確認するか、メッセージをもう一度送信してください";
+
+"Chat.Alert.TimeSettings" = "時刻の設定";
+
+/* Review Nodes List */
+"Chat.Alert.ReviewNodesList" = "ADMノード一覧を確認";
+
+"Chat.Timestamp.InFuture.Error" = "端末の時刻が進んでいるため、ネットワークノードがメッセージを拒否しました。\n端末の時刻を確認するか、メッセージをもう一度送信してください";
+
+"LearnMore" = "詳しく見る";

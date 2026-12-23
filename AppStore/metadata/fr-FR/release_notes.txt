@@ -1,0 +1,9 @@
+• Nouvelles langues : espagnol, français, japonais et arabe. Les textes des autres langues ont été relus
+• Les transferts d’Ethereum et de jetons sont prêts pour la prochaine mise à niveau d’Ethereum
+• Un transfert n’est plus affiché comme échoué tant que les nœuds ne répondent pas
+• Historique complet des transactions pour toutes les cryptomonnaies
+• L’app vérifie que les clés reçues des nœuds appartiennent bien à vos contacts
+• Les longs messages ne ralentissent plus les chats
+• Nouvelle liste de nœuds, reprise plus rapide après un problème de connexion
+• iPad et Mac : le chat ouvert est mis en évidence, les menus et les notifications fonctionnent mieux
+• Nécessite iOS 16 ou macOS 13

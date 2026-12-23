@@ -31,7 +31,8 @@ extension TransferViewControllerBase {
             $0.directionalEdges.equalToSuperview()
         }
 
-        let indicator = UIActivityIndicatorView(style: .whiteLarge)
+        let indicator = UIActivityIndicatorView(style: .large)
+        indicator.color = .white
         view.addSubview(indicator)
         indicator.snp.makeConstraints {
             $0.center.equalToSuperview()

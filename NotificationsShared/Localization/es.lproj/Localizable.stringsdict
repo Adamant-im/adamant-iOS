@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>NotificationsService.NewTransfer.BodyFormat</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>Tiene %#@transfers@</string>
+		<key>transfers</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d transferencia nueva</string>
+			<key>many</key>
+			<string>%d transferencias nuevas</string>
+			<key>other</key>
+			<string>%d transferencias nuevas</string>
+		</dict>
+	</dict>
+	<key>NotificationsService.NewMessage.BodyFormat</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>Tiene %#@messages@</string>
+		<key>messages</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d mensaje nuevo</string>
+			<key>many</key>
+			<string>%d mensajes nuevos</string>
+			<key>other</key>
+			<string>%d mensajes nuevos</string>
+		</dict>
+	</dict>
+</dict>
+</plist>

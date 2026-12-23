@@ -23,7 +23,7 @@ public protocol APICoreProtocol: Actor {
         path: String,
         models: [MultipartFormDataModel],
         timeout: TimeoutSize,
-        uploadProgress: @escaping ((Progress) -> Void)
+        uploadProgress: @escaping @Sendable (Progress) -> Void
     ) async -> APIResponseModel
 
     func sendRequestBasic<Parameters: Encodable>(
@@ -33,7 +33,7 @@ public protocol APICoreProtocol: Actor {
         parameters: Parameters,
         encoding: APIParametersEncoding,
         timeout: TimeoutSize,
-        downloadProgress: @escaping ((Progress) -> Void)
+        downloadProgress: @escaping @Sendable (Progress) -> Void
     ) async -> APIResponseModel
 
     /// jsonParameters - arrays and dictionaries are allowed only
@@ -74,7 +74,7 @@ extension APICoreProtocol {
         parameters: Parameters,
         encoding: APIParametersEncoding,
         timeout: TimeoutSize,
-        downloadProgress: @escaping ((Progress) -> Void)
+        downloadProgress: @escaping @Sendable (Progress) -> Void
     ) async -> APIResponseModel {
         await sendRequestBasic(
             origin: origin,
@@ -133,7 +133,7 @@ extension APICoreProtocol {
         origin: NodeOrigin,
         path: String,
         timeout: TimeoutSize,
-        downloadProgress: @escaping ((Progress) -> Void)
+        downloadProgress: @escaping @Sendable (Progress) -> Void
     ) async -> ApiServiceResult<Data> {
         await sendRequest(
             origin: origin,
@@ -183,7 +183,7 @@ extension APICoreProtocol {
         path: String,
         models: [MultipartFormDataModel],
         timeout: TimeoutSize,
-        uploadProgress: @escaping ((Progress) -> Void)
+        uploadProgress: @escaping @Sendable (Progress) -> Void
     ) async -> ApiServiceResult<JSONOutput> {
         await sendRequestMultipartFormData(
             origin: origin,

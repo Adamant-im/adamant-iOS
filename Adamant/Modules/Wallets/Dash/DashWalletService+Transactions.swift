@@ -10,30 +10,7 @@ import BitcoinKit
 import CommonKit
 import Foundation
 
-struct DashTransactionsPointer {
-    let total: Int
-    let transactions: [DashTransaction]
-    let hasMore: Bool
-}
-
 extension DashWalletService {
-
-    func getNextTransaction(completion: @escaping @Sendable (ApiServiceResult<DashTransactionsPointer>) -> Void) {
-        guard let id = transatrionsIds.last else {
-            completion(.success(.init(total: transatrionsIds.count, transactions: [], hasMore: false)))
-            return
-        }
-        Task { @Sendable in
-            do {
-                let transaction = try await getTransaction(by: id, waitsForConnectivity: false)
-                handleTransactionResponse(id: id, .success(transaction), completion)
-            } catch {
-                let error = error as? WalletServiceError
-                let errorApi = ApiServiceError.serverError(error: error?.message ?? .empty)
-                handleTransactionResponse(id: id, .failure(errorApi), completion)
-            }
-        }
-    }
 
     func getTransaction(by hash: String, waitsForConnectivity: Bool) async throws -> BTCRawTransaction {
         let result: BTCRawTransaction? = try await dashApiService.request(
@@ -48,7 +25,7 @@ extension DashWalletService {
                 )
             )
 
-            guard case let .success(data) = response else {
+            guard case .success(let data) = response else {
                 return .failure(.accountNotFound)
             }
 
@@ -82,7 +59,7 @@ extension DashWalletService {
                 requests: params
             )
 
-            guard case let .success(data) = response else {
+            guard case .success(let data) = response else {
                 return .failure(.accountNotFound)
             }
 
@@ -150,47 +127,6 @@ extension DashWalletService {
             message: "DASH Wallet: not a valid response",
             error: nil
         )
-    }
-
-}
-
-// MARK: - Handlers
-
-extension DashWalletService {
-
-    fileprivate func handleTransactionsResponse(
-        _ response: ApiServiceResult<[String]>,
-        _ completion: @escaping @Sendable (ApiServiceResult<DashTransactionsPointer>) -> Void
-    ) {
-        switch response {
-        case .success(let ids):
-            transatrionsIds = ids
-            getNextTransaction(completion: completion)
-        case .failure(let error):
-            completion(.failure(error))
-        }
-    }
-
-    fileprivate func handleTransactionResponse(
-        id: String,
-        _ response: ApiServiceResult<BTCRawTransaction>,
-        _ completion: @escaping (ApiServiceResult<DashTransactionsPointer>) -> Void
-    ) {
-        guard let address = wallet?.address else {
-            completion(.failure(.notLogged))
-            return
-        }
-
-        switch response {
-        case .success(let rawTransaction):
-            if let idx = self.transatrionsIds.firstIndex(of: id) {
-                self.transatrionsIds.remove(at: idx)
-            }
-            let transaction = rawTransaction.asBtcTransaction(DashTransaction.self, for: address)
-            completion(.success(.init(total: transatrionsIds.count, transactions: [transaction], hasMore: !transatrionsIds.isEmpty)))
-        case .failure(let error):
-            completion(.failure(error))
-        }
     }
 
 }

@@ -52,13 +52,13 @@ final class PKGeneratorViewModel: ObservableObject {
     private let dialogService: DialogService
     private let walletServiceCompose: WalletServiceCompose
 
-    nonisolated init(
+    init(
         dialogService: DialogService,
         walletServiceCompose: WalletServiceCompose
     ) {
         self.dialogService = dialogService
         self.walletServiceCompose = walletServiceCompose
-        Task { @MainActor in configure() }
+        configure()
     }
 
     func onTap(key: String) {

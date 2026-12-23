@@ -51,7 +51,7 @@ final class ChatFileService: ChatFileProtocol, Sendable {
     private var previewDownloadsAttemps: [String: Int] = [:]
     private let synchronizer = AsyncStreamSender<@MainActor () -> Void>()
     private let _updateFileFields = ObservableSender<FileUpdateProperties>()
-    
+
     // [messageId: [fileID: Task]] we can cancel all tasks for one message by messageId, uploading is managing by fileID
     private var uploadTasks: [String: [String: Task<UploadFileResult, Error>]] = [:]
 
@@ -213,7 +213,7 @@ final class ChatFileService: ChatFileProtocol, Sendable {
         uploadingFilesDictionary[messageId] = nil
 
         var fileIdsToRemove: [String] = []
-        
+
         for (fileId, task) in tasks {
             task.cancel()
             uploadingFiles.removeAll { $0 == fileId }
@@ -541,8 +541,8 @@ extension ChatFileService {
                 fileType: file.fileType,
                 fileExtension: file.file.extension ?? .empty,
                 isPreview: false,
-                downloadProgress: { [synchronizer] value in
-                    synchronizer.send { [weak self] in
+                downloadProgress: { [weak self, synchronizer] value in
+                    synchronizer.send {
                         fileProgress.completedUnitCount = Int64(value.fractionCompleted * Double(fileWeight))
 
                         self?.sendProgress(
@@ -934,7 +934,7 @@ extension ChatFileService {
         storageProtocol: NetworkFileProtocolType,
         saveEncrypted: Bool
     ) -> Task<UploadFileResult, Error> {
-        return Task {
+        return Task { [self] in
             let uploadProgress: @Sendable (Int) -> Void = { [synchronizer, file] value in
                 synchronizer.send { [weak self] in
                     self?.sendProgress(
@@ -944,9 +944,15 @@ extension ChatFileService {
                 }
             }
 
+            guard let partner = chatroom?.partner,
+                let address = partner.address,
+                let publicKey = partner.publicKey,
+                AdamantUtilities.isPublicKey(publicKey, ownedBy: address)
+            else { throw FileManagerError.cantEncryptFile }
+
             let result = try await uploadFileToServer(
                 file: file,
-                recipientPublicKey: chatroom?.partner?.publicKey ?? .empty,
+                recipientPublicKey: publicKey,
                 senderPrivateKey: keyPair.privateKey,
                 storageProtocol: storageProtocol,
                 progress: uploadProgress
@@ -1018,7 +1024,7 @@ extension ChatFileService {
                 )
             } catch is CancellationError {
                 guard let (fileMessage, _) = uploadingFilesDictionary[richMessageId: txId],
-                      fileMessage.files.contains(where: { $0.file.url.absoluteString == file.url.absoluteString })
+                    fileMessage.files.contains(where: { $0.file.url.absoluteString == file.url.absoluteString })
                 else {
                     return
                 }
@@ -1104,9 +1110,9 @@ extension ChatFileService {
             )
         }
 
-        guard var (fileMessage, richMessage) =
-            uploadingFilesDictionary[richMessageId: txId] ??
-            uploadingFilesDictionary[replyRichMessageId: txId].map({ ($0.0, $0.1.reply_message) })
+        guard
+            var (fileMessage, richMessage) =
+                uploadingFilesDictionary[richMessageId: txId] ?? uploadingFilesDictionary[replyRichMessageId: txId].map({ ($0.0, $0.1.reply_message) })
         else { return }
 
         var richFiles = richMessage.files
@@ -1129,12 +1135,15 @@ extension ChatFileService {
 
         richMessage.files = richFiles
         fileMessage.adamantMessage = {
-            if case let .richMessage(payload) = fileMessage.adamantMessage,
-               let reply = payload as? RichFileReply {
-                return .richMessage(payload: RichFileReply(
-                    replyto_id: reply.replyto_id,
-                    reply_message: richMessage
-                ))
+            if case .richMessage(let payload) = fileMessage.adamantMessage,
+                let reply = payload as? RichFileReply
+            {
+                return .richMessage(
+                    payload: RichFileReply(
+                        replyto_id: reply.replyto_id,
+                        reply_message: richMessage
+                    )
+                )
             } else {
                 return .richMessage(payload: richMessage)
             }
@@ -1165,16 +1174,16 @@ extension ChatFileService {
         uploadingFilesDictionary[txId] = fileMessage
 
         if !updatedFiles.isEmpty {
-//             skip double update which causes bugs
-//             first update: here
-//             second update: if fileMessages is empty in sendFile method
+            //             skip double update which causes bugs
+            //             first update: here
+            //             second update: if fileMessages is empty in sendFile method
             try? await chatsProvider.updateTxMessageContent(
                 txId: txId,
                 richMessage: richMessage
             )
         }
     }
-    
+
     fileprivate func removeFilesFromRichFile(
         oldIds: [String],
         txId: String
@@ -1305,9 +1314,9 @@ extension ChatFileService {
         )
 
         switch result {
-        case let .success(cid):
+        case .success(let cid):
             return (data, encodedData, nonce, cid)
-        case let .failure(error):
+        case .failure(let error):
             if case .apiError(let apiError) = error,
                 apiError == .requestCancelled
             {
@@ -1322,17 +1331,17 @@ extension ChatFileService {
 extension Dictionary where Key == String, Value == FileMessage {
     fileprivate subscript(richMessageId txId: String) -> (FileMessage, RichMessageFile)? {
         guard let fileMessage = self[txId],
-            case let .richMessage(payload) = fileMessage.adamantMessage,
+            case .richMessage(let payload) = fileMessage.adamantMessage,
             let richMessage = payload as? RichMessageFile
         else { return nil }
 
         return (fileMessage, richMessage)
     }
-    
+
     fileprivate subscript(replyRichMessageId txId: String) -> (FileMessage, RichFileReply)? {
         guard let fileMessage = self[txId],
-              case let .richMessage(payload) = fileMessage.adamantMessage,
-              let reply = payload as? RichFileReply
+            case .richMessage(let payload) = fileMessage.adamantMessage,
+            let reply = payload as? RichFileReply
         else { return nil }
 
         return (fileMessage, reply)

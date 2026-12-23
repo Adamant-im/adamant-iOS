@@ -9,7 +9,7 @@
 import BitcoinKit
 import Foundation
 
-final class DashTransaction: BaseBtcTransaction {
+final class DashTransaction: BaseBtcTransaction, @unchecked Sendable {
     override var defaultCurrencySymbol: String? { DashWalletService.currencySymbol }
 }
 

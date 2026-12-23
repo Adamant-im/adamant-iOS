@@ -38,6 +38,32 @@ final class NativeAdamantCoreTests: XCTestCase {
 
         XCTAssertEqual(signature, Constants.expectedSignature)
     }
+
+    // The same values are in the core of the web app
+
+    func test_createKeypair() {
+        let keypair = NativeAdamantCore().createKeypairFor(passphrase: WebVectors.passphrase, password: .empty)
+
+        XCTAssertEqual(keypair?.publicKey, WebVectors.publicKey)
+        XCTAssertEqual(keypair?.privateKey, WebVectors.privateKey)
+    }
+
+    func test_decodeMessage_encodedByWebApp() {
+        let message = NativeAdamantCore().decodeMessage(
+            rawMessage: "09af1ce7e5ed484ddca3c6d1410cbf4f793ea19210e7",
+            rawNonce: "31caaee2d35dcbd8b614e9d6bf6095393cb5baed259e7e37",
+            senderPublicKey: "9f895a201fd92cc60ef02d2117d53f00dc2981903cb64b2f214777269b882209",
+            privateKey: WebVectors.privateKey
+        )
+
+        XCTAssertEqual(message, "common")
+    }
+}
+
+private enum WebVectors {
+    static let passphrase = "process gospel angry height between flat always clock suit refuse shove verb"
+    static let publicKey = "8007a01493bb4b21ec67265769898eb19514d9427bd7b701f96bc9880a6e209f"
+    static let privateKey = "9001490b166816af75a15a3e2b0174bfe3be3dfaa63147b4f780ed3ab90ffeab" + publicKey
 }
 
 private enum Constants {

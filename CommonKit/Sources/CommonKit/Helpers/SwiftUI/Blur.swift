@@ -91,8 +91,8 @@ final class BlurEffectView: UIVisualEffectView {
     func addObservers() {
         NotificationCenter.default
             .notifications(named: UIApplication.willEnterForegroundNotification, object: nil)
-            .sink { @MainActor [weak self] _ in
-                self?.setupBlur()
+            .sink { [weak self] _ in
+                await self?.setupBlur()
             }
             .store(in: &subscriptions)
     }

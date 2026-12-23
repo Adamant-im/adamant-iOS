@@ -22,7 +22,7 @@ public actor APICore: APICoreProtocol {
         path: String,
         models: [MultipartFormDataModel],
         timeout: TimeoutSize,
-        uploadProgress: @escaping ((Progress) -> Void)
+        uploadProgress: @escaping @Sendable (Progress) -> Void
     ) async -> APIResponseModel {
         do {
             let request = getSession(timeout).upload(
@@ -55,7 +55,7 @@ public actor APICore: APICoreProtocol {
         parameters: Parameters,
         encoding: APIParametersEncoding,
         timeout: TimeoutSize,
-        downloadProgress: @escaping ((Progress) -> Void)
+        downloadProgress: @escaping @Sendable (Progress) -> Void
     ) async -> APIResponseModel {
         do {
             let request = getSession(timeout).request(

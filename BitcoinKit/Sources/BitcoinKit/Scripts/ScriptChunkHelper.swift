@@ -83,33 +83,19 @@ public struct ScriptChunkHelper {
             let dataLength = opcode
             chunkLength = MemoryLayout.size(ofValue: opcode) + Int(dataLength)
         case OpCode.OP_PUSHDATA1.value:
-            var dataLength = UInt8()
-            guard offset + MemoryLayout.size(ofValue: dataLength) <= count else {
+            guard let dataLength = readLength(from: scriptData, offset: offset, as: UInt8.self) else {
                 throw ScriptChunkError.error("Parse DataChunk failed. OP_PUSHDATA1 error")
-            }
-            _ = scriptData.withUnsafeBytes {
-                memcpy(&dataLength, $0 + offset + MemoryLayout.size(ofValue: opcode), MemoryLayout.size(ofValue: dataLength))
             }
             chunkLength = MemoryLayout.size(ofValue: opcode) + MemoryLayout.size(ofValue: dataLength) + Int(dataLength)
         case OpCode.OP_PUSHDATA2.value:
-            var dataLength = UInt16()
-            guard offset + MemoryLayout.size(ofValue: dataLength) <= count else {
+            guard let dataLength = readLength(from: scriptData, offset: offset, as: UInt16.self) else {
                 throw ScriptChunkError.error("Parse DataChunk failed.  OP_PUSHDATA2 error")
             }
-            _ = scriptData.withUnsafeBytes {
-                memcpy(&dataLength, $0 + offset + MemoryLayout.size(ofValue: opcode), MemoryLayout.size(ofValue: dataLength))
-            }
-            dataLength = CFSwapInt16LittleToHost(dataLength)
             chunkLength = MemoryLayout.size(ofValue: opcode) + MemoryLayout.size(ofValue: dataLength) + Int(dataLength)
         case OpCode.OP_PUSHDATA4.value:
-            var dataLength = UInt32()
-            guard offset + MemoryLayout.size(ofValue: dataLength) <= count else {
+            guard let dataLength = readLength(from: scriptData, offset: offset, as: UInt32.self) else {
                 throw ScriptChunkError.error("Parse DataChunk failed.  OP_PUSHDATA4 error")
             }
-            _ = scriptData.withUnsafeBytes {
-                memcpy(&dataLength, $0 + offset + MemoryLayout.size(ofValue: opcode), MemoryLayout.size(ofValue: dataLength))
-            }
-            dataLength = CFSwapInt32LittleToHost(dataLength)  // CoreBitcoin uses CFSwapInt16LittleToHost(dataLength)
             chunkLength = MemoryLayout.size(ofValue: opcode) + MemoryLayout.size(ofValue: dataLength) + Int(dataLength)
         default:
             // cannot happen because it's opcode
@@ -121,5 +107,12 @@ public struct ScriptChunkHelper {
         }
         let range: Range<Int> = offset..<offset + chunkLength
         return DataChunk(scriptData: scriptData, range: range)
+    }
+
+    /// - Parameter offset: position of the opcode, the length follows it
+    private static func readLength<T: FixedWidthInteger>(from scriptData: Data, offset: Int, as type: T.Type) -> T? {
+        let start = offset + MemoryLayout<UInt8>.size
+        guard start + MemoryLayout<T>.size <= scriptData.count else { return nil }
+        return T(littleEndian: scriptData.withUnsafeBytes { $0.loadUnaligned(fromByteOffset: start, as: type) })
     }
 }

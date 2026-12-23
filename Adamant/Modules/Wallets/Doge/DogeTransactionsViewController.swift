@@ -7,7 +7,6 @@
 //
 
 import CommonKit
-import ProcedureKit
 import UIKit
 
 final class DogeTransactionsViewController: TransactionsListViewControllerBase {
@@ -31,33 +30,5 @@ final class DogeTransactionsViewController: TransactionsListViewControllerBase {
         }
 
         navigationController?.pushViewController(controller, animated: true)
-    }
-}
-
-private class LoadMoreDogeTransactionsProcedure: Procedure {
-    let from: Int
-    let service: DogeWalletService
-
-    private(set) var result: (transactions: [DogeTransaction], hasMore: Bool)?
-
-    init(service: DogeWalletService, from: Int) {
-        self.from = from
-        self.service = service
-
-        super.init()
-        log.severity = .warning
-    }
-
-    override func execute() {
-        Task {
-            do {
-                let result = try await service.getTransactions(from: from)
-                self.result = result
-                self.finish()
-            } catch {
-                self.result = nil
-                self.finish(with: error)
-            }
-        }
     }
 }

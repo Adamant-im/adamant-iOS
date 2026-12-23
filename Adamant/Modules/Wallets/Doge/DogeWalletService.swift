@@ -106,11 +106,11 @@ final class DogeWalletService: WalletCoreProtocol, WalletStaticCoreProtocol, @un
     var qqPrefix: String {
         return Self.qqPrefix
     }
-    
+
     var balanceCheckInterval: Int? {
         Self.balanceCheckInterval
     }
-    
+
     var balanceValidInterval: Int? {
         Self.balanceValidInterval
     }
@@ -174,7 +174,7 @@ final class DogeWalletService: WalletCoreProtocol, WalletStaticCoreProtocol, @un
     var hasEnabledNodePublisher: AnyObservable<Bool> {
         dogeApiService.hasEnabledNodePublisher
     }
-    
+
     @MainActor
     var hasAllowedNodePublisher: AnyObservable<Bool> {
         dogeApiService.hasAllowedNodePublisher
@@ -250,7 +250,7 @@ final class DogeWalletService: WalletCoreProtocol, WalletStaticCoreProtocol, @un
             await update()
         }
     }
-    
+
     func resetBalanceAndUpdate() {
         Task {
             if let wallet = dogeWallet {
@@ -260,13 +260,13 @@ final class DogeWalletService: WalletCoreProtocol, WalletStaticCoreProtocol, @un
             }
         }
     }
-    
+
     @MainActor
     func update() async {
         guard let wallet = dogeWallet else {
             return
         }
-        
+
         switch state {
         case .notInitiated, .updating, .initiationFailed:
             return
@@ -283,7 +283,7 @@ final class DogeWalletService: WalletCoreProtocol, WalletStaticCoreProtocol, @un
             wallet.balance = balance
             markBalanceAsFresh(wallet)
         }
-        
+
         walletUpdateSender.send()
 
         setState(.upToDate)
@@ -456,15 +456,15 @@ extension DogeWalletService {
         if let address = cachedWalletAddress[address], !address.isEmpty {
             return address
         }
-        
+
         let result = try await apiService.get(key: DogeWalletService.kvsAddress, sender: address).get()
-        
+
         guard let result = result else {
             throw WalletServiceError.walletNotInitiated(tokenName: self.tokenSymbol)
         }
-        
+
         cachedWalletAddress[address] = result
-        
+
         return result
     }
 }
@@ -714,7 +714,7 @@ extension DogeWalletService {
 
 #if DEBUG
     extension DogeWalletService {
-        @available(*, deprecated, message: "For testing purposes only")
+        /// For tests only
         func setWalletForTests(_ wallet: DogeWallet?) {
             self.dogeWallet = wallet
         }

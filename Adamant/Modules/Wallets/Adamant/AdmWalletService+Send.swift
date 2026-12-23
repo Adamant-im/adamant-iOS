@@ -44,7 +44,7 @@ extension TransfersProviderError {
         switch self {
         case .notLogged:
             return .notLogged
-        case .serverError:
+        case .serverError, .invalidPublicKey:
             return .remoteServiceError(message: self.message)
         case .accountNotFound:
             return .accountNotFound

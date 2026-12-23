@@ -100,7 +100,7 @@ extension BlockchainHealthCheckWrapper {
         }
 
         switch await service.getStatusInfo(origin: node.mainOrigin) {
-        case let .success(info):
+        case .success(let info):
             return .init(
                 id: node.id,
                 info: info,
@@ -108,7 +108,7 @@ extension BlockchainHealthCheckWrapper {
             )
         case .failure:
             switch await service.getStatusInfo(origin: altOrigin) {
-            case let .success(info):
+            case .success(let info):
                 return .init(
                     id: node.id,
                     info: info,
@@ -199,7 +199,7 @@ extension BlockchainHealthCheckWrapper {
     fileprivate func healthCheckPostProcessing() {
         nodes.forEach { node in
             guard
-                case let .synchronizing(isFinal) = node.connectionStatus,
+                case .synchronizing(let isFinal) = node.connectionStatus,
                 !isFinal
             else { return }
 
@@ -230,11 +230,14 @@ private func getActualNodeHeightsRange(
     nodeHeightEpsilon: Int
 ) -> ClosedRange<Int>? {
     let heights = heights.sorted()
+    let maxDifference = max(nodeHeightEpsilon - 1, .zero)
     var bestInterval: NodeHeightsInterval?
 
     for i in heights.indices {
+        // A height comes from a node and may be any number
+        let (upperBound, isOverflow) = heights[i].addingReportingOverflow(maxDifference)
         var currentInterval = NodeHeightsInterval(
-            range: heights[i]...heights[i] + nodeHeightEpsilon - 1,
+            range: heights[i]...(isOverflow ? .max : upperBound),
             count: 1
         )
 
@@ -256,7 +259,7 @@ extension Optional where Wrapped == NodeConnectionStatus {
         switch self {
         case .offline, .notAllowed, .none:
             false
-        case let .synchronizing(isFinal):
+        case .synchronizing(let isFinal):
             !isFinal
         case .allowed:
             true

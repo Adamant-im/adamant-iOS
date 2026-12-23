@@ -8,22 +8,22 @@
 
 @testable import Adamant
 
-extension WalletServiceError: Equatable {
+extension WalletServiceError: @retroactive Equatable {
     public static func == (lhs: Adamant.WalletServiceError, rhs: Adamant.WalletServiceError) -> Bool {
         switch (lhs, rhs) {
         case (.notLogged, .notLogged), (.notEnoughMoney, .notEnoughMoney), (.networkError, .networkError),
             (.accountNotFound, .accountNotFound), (.walletNotInitiated, .walletNotInitiated),
             (.requestCancelled, .requestCancelled), (.dustAmountError, .dustAmountError):
             return true
-        case let (.invalidAmount(lhsValue), invalidAmount(rhsValue)):
+        case (.invalidAmount(let lhsValue), invalidAmount(let rhsValue)):
             return lhsValue == rhsValue
-        case let (.transactionNotFound(lhsValue), transactionNotFound(rhsValue)):
+        case (.transactionNotFound(let lhsValue), transactionNotFound(let rhsValue)):
             return lhsValue == rhsValue
         case (.apiError, .apiError):
             return true
-        case let (.remoteServiceError(lhsValue, _), .remoteServiceError(rhsValue, _)):
+        case (.remoteServiceError(let lhsValue, _), .remoteServiceError(let rhsValue, _)):
             return lhsValue == rhsValue
-        case let (.internalError(lhsValue, _), .internalError(rhsValue, _)):
+        case (.internalError(let lhsValue, _), .internalError(let rhsValue, _)):
             return lhsValue == rhsValue
         case (.notLogged, _), (.notEnoughMoney, _), (.networkError, _), (.accountNotFound, _), (.walletNotInitiated, _),
             (.requestCancelled, _), (.dustAmountError, _), (.invalidAmount, _), (.transactionNotFound, _),

@@ -14,6 +14,7 @@ enum TransfersProviderError: Error {
     case notLogged
     case serverError(Error)
     case accountNotFound(address: String)
+    case invalidPublicKey(address: String)
     case transactionNotFound(id: String)
     case internalError(message: String, error: Error?)
     case dependencyError(message: String)
@@ -44,6 +45,9 @@ extension TransfersProviderError: RichError {
 
         case .accountNotFound(let address):
             return AccountsProviderError.notFound(address: address).localized
+
+        case .invalidPublicKey:
+            return String.adamant.sharedErrors.invalidPublicKey
 
         case .internalError(let message, _):
             return String.adamant.sharedErrors.internalError(message: message)
@@ -83,7 +87,7 @@ extension TransfersProviderError: RichError {
 
     var level: ErrorLevel {
         switch self {
-        case .notLogged, .accountNotFound, .transactionNotFound, .networkError, .notEnoughMoney, .requestCancelled:
+        case .notLogged, .accountNotFound, .invalidPublicKey, .transactionNotFound, .networkError, .notEnoughMoney, .requestCancelled:
             return .warning
 
         case .serverError:

@@ -79,7 +79,7 @@ final class AdmTransactionsViewController: TransactionsListViewControllerBase {
     }
 
     override func viewDidDisappear(_ animated: Bool) {
-        super.viewWillDisappear(animated)
+        super.viewDidDisappear(animated)
         isOnTop = false
     }
 
@@ -87,15 +87,6 @@ final class AdmTransactionsViewController: TransactionsListViewControllerBase {
 
     @MainActor
     override func reloadData() {
-        guard reachabilityMonitor.connection else {
-            dialogService.showError(
-                withMessage: .adamant.sharedErrors.networkError,
-                supportEmail: false,
-                error: nil
-            )
-            return
-        }
-
         Task {
             controller = await transfersProvider.transfersController()
 
@@ -111,14 +102,13 @@ final class AdmTransactionsViewController: TransactionsListViewControllerBase {
                 dialogService.showError(withMessage: "Failed to get transactions. Please, report a bug", supportEmail: true, error: error)
                 controller = nil
             }
-
-            isBusy = false
         }
     }
 
     @MainActor
     override func handleRefresh() {
         guard reachabilityMonitor.connection else {
+            finishLoading()
             dialogService.showError(
                 withMessage: .adamant.sharedErrors.networkError,
                 supportEmail: false,
@@ -131,35 +121,29 @@ final class AdmTransactionsViewController: TransactionsListViewControllerBase {
             self.emptyLabel.isHidden = true
 
             let result = await self.transfersProvider.update()
-
-            guard let result = result else {
-                refreshControl.endRefreshing()
-                return
-            }
+            finishLoading()
 
             switch result {
             case .success:
-                refreshControl.endRefreshing()
                 tableView.reloadData()
                 emptyLabel.isHidden = transactions.count > .zero
 
             case .failure(let error):
-                refreshControl.endRefreshing()
-
                 dialogService.showRichError(error: error)
-            }
 
-            self.isBusy = false
+            case nil:
+                break
+            }
         }.stored(in: taskManager)
     }
 
     override func loadData(silent: Bool) {
-        isBusy = true
-        emptyLabel.isHidden = true
-
-        guard let address = accountService.account?.address else {
+        guard !isBusy, let address = accountService.account?.address else {
             return
         }
+
+        isBusy = true
+        emptyLabel.isHidden = true
 
         Task { @MainActor in
             do {
@@ -180,7 +164,6 @@ final class AdmTransactionsViewController: TransactionsListViewControllerBase {
                 isNeedToLoadMoore = count >= transactionsPerRequest
                 emptyLabel.isHidden = transactions.count > .zero
             } catch {
-                isNeedToLoadMoore = false
                 emptyLabel.isHidden = transactions.count > .zero
 
                 if !silent {
@@ -189,9 +172,8 @@ final class AdmTransactionsViewController: TransactionsListViewControllerBase {
                 }
             }
 
-            isBusy = false
             emptyLabel.isHidden = !transactions.isEmpty
-            refreshControl.endRefreshing()
+            finishLoading()
         }.stored(in: taskManager)
     }
 
@@ -303,14 +285,6 @@ final class AdmTransactionsViewController: TransactionsListViewControllerBase {
         toChat.image = .asset(named: "chats_tab")
         toChat.backgroundColor = UIColor.adamant.primary
         return UISwipeActionsConfiguration(actions: [toChat])
-    }
-
-    private func toShowChat(for transaction: TransferTransaction) -> Bool {
-        guard let partner = transaction.partner as? CoreDataAccount, let chatroom = partner.chatroom, !chatroom.isReadonly else {
-            return false
-        }
-
-        return true
     }
 }
 

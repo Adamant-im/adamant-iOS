@@ -58,7 +58,6 @@ extension StoreKey {
 
     public enum language {
         public static let language = "language"
-        public static let languageLocale = "language.locale"
     }
 
     public enum storage {

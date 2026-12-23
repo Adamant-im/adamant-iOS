@@ -15,6 +15,7 @@ enum AccountsProviderError: Error {
     case notFound(address: String)
     case invalidAddress(address: String)
     case notInitiated(address: String)
+    case invalidPublicKey(address: String)
     case serverError(Error)
     case networkError(Error)
 
@@ -34,6 +35,9 @@ enum AccountsProviderError: Error {
 
         case .notInitiated:
             return String.adamant.sharedErrors.accountNotInitiated
+
+        case .invalidPublicKey:
+            return String.adamant.sharedErrors.invalidPublicKey
 
         case .serverError(let error):
             return ApiServiceError.serverError(error: error.localizedDescription)
@@ -105,7 +109,7 @@ extension AdamantContacts {
     }
 
     var welcomeMessage: SystemMessage? {
-        if let regionCode = Locale.current.regionCode,
+        if let regionCode = Locale.current.region?.identifier,
             prohibitedRegions.contains(regionCode)
         {
             return nil

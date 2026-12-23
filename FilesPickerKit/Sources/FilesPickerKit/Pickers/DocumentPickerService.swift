@@ -10,6 +10,7 @@ import CommonKit
 import MobileCoreServices
 import UIKit
 
+@MainActor
 public final class DocumentPickerService: NSObject, FilePickerServiceProtocol {
     private var helper: FilesPickerProtocol
 
@@ -27,8 +28,18 @@ extension DocumentPickerService: UIDocumentPickerDelegate {
         _ controller: UIDocumentPickerViewController,
         didPickDocumentsAt urls: [URL]
     ) {
-        let files = urls.compactMap {
-            try? helper.getFileResult(for: $0)
+        onPreparingDataCallback?()
+        Task { await process(urls: urls) }
+    }
+}
+
+extension DocumentPickerService {
+    fileprivate func process(urls: [URL]) async {
+        var files: [FileResult] = []
+
+        for url in urls {
+            guard let file = try? await helper.getFileResult(for: url) else { continue }
+            files.append(file)
         }
 
         do {

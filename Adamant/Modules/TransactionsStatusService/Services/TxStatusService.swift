@@ -21,6 +21,7 @@ final class TxStatusService: TxStatusServiceProtocol {
     private var richTransactions: [String: RichMessageTransaction] = .init()
     private var status: TransactionStatus = .notInitiated
     private var oldPendingAttempts: Int = .zero
+    private var isLastAttemptChecked = true
     private var txSentDate: Date?
     private var subscription: AnyCancellable?
 
@@ -50,7 +51,7 @@ final class TxStatusService: TxStatusServiceProtocol {
         if let transaction = transaction as? RichMessageTransaction {
             richTransactions.removeValue(forKey: transaction.transactionId)
         } else if transaction.transactionId == originalTransaction?.transactionId {
-            originalTransaction = transaction
+            originalTransaction = nil
         }
 
         if isEmpty {
@@ -62,12 +63,13 @@ final class TxStatusService: TxStatusServiceProtocol {
 
     func forceUpdate(transaction: CoinTransaction) async {
         subscription?.cancel()
-        
+
+        oldPendingAttempts = .zero
         status = .notInitiated
         saveStatuses()
-        
+
         await updateStatus()
-        
+
         subscription = Task { [weak self] in
             while await self?.observationIteration() == true {
                 try Task.checkCancellation()
@@ -154,12 +156,15 @@ extension TxStatusService {
     fileprivate func updateStatus() async {
         guard let transaction = originalTransaction ?? validRichTransaction else { return }
         let info = await walletService.core.statusInfoFor(transaction: transaction)
+        // The result of a cancelled request says nothing about the transaction
+        guard !Task.isCancelled else { return }
         txSentDate = info.sentDate
+        isLastAttemptChecked = info.isChecked
 
         switch info.status {
         case .pending:
             status =
-                oldPendingAttempts < walletService.core.oldPendingAttempts
+                oldPendingAttempts < walletService.core.oldPendingAttempts || !info.isChecked
                 ? info.status
                 : .failed
         case .success, .failed, .inconsistent, .registered, .notInitiated:
@@ -201,6 +206,8 @@ extension TxStatusService {
         case .new, .registered:
             break
         case .old:
+            // The transaction can't be called failed only because nodes don't answer
+            guard isLastAttemptChecked else { break }
             oldPendingAttempts += 1
         case .final:
             return false

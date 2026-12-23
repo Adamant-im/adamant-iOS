@@ -8,108 +8,111 @@
 import CommonKit
 import SwiftUI
 
+/// - Tap opens the notification
+/// - Swipe down shows the whole text if it's truncated
+/// - Swipe up or to the side hides the notification
 struct NotificationPresenterView: View {
-    enum DragDirection {
-        case vertical
-        case horizontal
-    }
-    @State private var isTextLimited: Bool = true
+    @Environment(\.layoutDirection) private var layoutDirection
+
+    @State private var isExpanded = false
+    @State private var isTruncated = false
     @State private var dismissEdge: Edge = .top
-    @State private var dragDirection: DragDirection?
-    @State private var dynamicHeight: CGFloat = 0
-    @State private var notificationHeight: CGFloat = 0
+    @State private var dragAxis: Axis?
     @State private var offset: CGSize = .zero
 
     let model: NotificationModel
     let safeAreaInsets: EdgeInsets
+    let maxTextHeight: CGFloat
     let dismissAction: () -> Void
 
     var body: some View {
-        VStack {
-            NotificationView(
-                isTextLimited: $isTextLimited,
-                model: model
-            )
-            .padding(10)
-            .padding([.top, .bottom], 10)
-            .background(
-                GeometryReader { geometry in
-                    Color.clear
-                        .onAppear {
-                            notificationHeight = geometry.size.height
-                        }
-                        .onChange(of: geometry.size.height) { newValue in
-                            notificationHeight = newValue
-                        }
-                }
-            )
-        }
-        .frame(minHeight: notificationHeight + dynamicHeight)
-        .overlay(
-            RoundedRectangle(cornerRadius: 10)
-                .stroke(Color.init(uiColor: .adamant.chatInputBarBorderColor), lineWidth: 1)
+        NotificationView(
+            model: model,
+            maxTextHeight: maxTextHeight,
+            isExpanded: isExpanded,
+            isTruncated: $isTruncated
         )
-        .background(GeometryReader(content: processGeometry))
+        .padding(.horizontal, 10)
+        .padding(.vertical, 15)
+        .background(InteractiveBackgroundView(color: .adamant.swipeBlockColor))
+        .clipShape(shape)
+        .overlay(shape.stroke(Color(uiColor: .adamant.chatInputBarBorderColor), lineWidth: 1))
+        .contentShape(shape)
         .onTapGesture(perform: onTap)
         .gesture(dragGesture)
-        .cornerRadius(10)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(model.tapHandler == nil ? [] : .isButton)
         .padding(.horizontal, 15)
         .padding(.top, safeAreaInsets.top)
         .offset(offset)
         .animation(.interactiveSpring(), value: offset)
-        .transition(.move(edge: dismissEdge))
+        .animation(.easeInOut(duration: 0.2), value: isExpanded)
+        .transition(.move(edge: dismissEdge).combined(with: .opacity))
     }
 }
+
 extension NotificationPresenterView {
-    fileprivate func processGeometry(_ geometry: GeometryProxy) -> some View {
-        return InteractiveBackgroundView(color: .adamant.swipeBlockColor)
-            .cornerRadius(10)
+    private var shape: RoundedRectangle {
+        RoundedRectangle(cornerRadius: 10)
     }
-    fileprivate func onTap() {
-        model.tapHandler?.value()
-        dismissAction()
-        dismissEdge = .top
-    }
-}
-extension NotificationPresenterView {
-    fileprivate var dragGesture: some Gesture {
+
+    private var dragGesture: some Gesture {
         DragGesture()
             .onChanged { value in
-                if dragDirection == nil || (abs(value.translation.width) <= 5 && abs(value.translation.height) <= 5) {
-                    detectDragDirection(value: value)
-                }
-                if dragDirection == .vertical && isTextLimited {
-                    dynamicHeight = max(0, min(value.translation.height, 30))
-                }
-                if dragDirection == .vertical, value.translation.height < 0 {
-                    offset = CGSize(width: 0, height: value.translation.height)
-                } else if dragDirection == .horizontal, value.translation.width < 0 {
-                    offset = CGSize(width: value.translation.width, height: 0)
-                }
+                let axis = dragAxis ?? value.translation.mainAxis
+                dragAxis = axis
+
+                offset =
+                    switch axis {
+                    case .horizontal:
+                        CGSize(width: value.translation.width, height: .zero)
+                    case .vertical:
+                        CGSize(width: .zero, height: min(value.translation.height, maxPullDistance))
+                    }
             }
             .onEnded { value in
-                if dragDirection == .vertical {
-                    if value.translation.height > 25 {
-                        model.cancelAutoDismiss?.value()
-                        isTextLimited = false
-                    } else if value.translation.height < -30 {
-                        Task { dismissAction() }
-                    }
-                } else if dragDirection == .horizontal {
-                    if value.translation.width < -100 {
-                        dismissEdge = .leading
-                        Task { dismissAction() }
-                    }
+                let axis = dragAxis ?? value.translation.mainAxis
+                dragAxis = nil
+
+                switch axis {
+                case .horizontal where abs(value.translation.width) > horizontalDismissDistance:
+                    let isLeading = (value.translation.width < .zero) == (layoutDirection == .leftToRight)
+                    dismiss(to: isLeading ? .leading : .trailing)
+                case .vertical where value.translation.height < -verticalSwipeDistance:
+                    dismiss(to: .top)
+                case .vertical where value.translation.height > verticalSwipeDistance:
+                    expandIfNeeded()
+                    offset = .zero
+                case .horizontal, .vertical:
+                    offset = .zero
                 }
-                dragDirection = nil
-                dynamicHeight = 0
-                offset = .zero
             }
     }
 
-    fileprivate func detectDragDirection(value: DragGesture.Value) {
-        let horizontalDistance = abs(value.translation.width)
-        let verticalDistance = abs(value.translation.height)
-        dragDirection = verticalDistance > horizontalDistance ? .vertical : .horizontal
+    private func onTap() {
+        model.tapHandler?.value()
+        dismiss(to: .top)
+    }
+
+    private func expandIfNeeded() {
+        guard isTruncated else { return }
+        model.cancelAutoDismiss?.value()
+        isExpanded = true
+    }
+
+    private func dismiss(to edge: Edge) {
+        dismissEdge = edge
+        // The transition must get the new edge before the view is removed
+        Task { dismissAction() }
     }
 }
+
+extension CGSize {
+    fileprivate var mainAxis: Axis {
+        abs(width) > abs(height) ? .horizontal : .vertical
+    }
+}
+
+private let maxPullDistance: CGFloat = 30
+private let verticalSwipeDistance: CGFloat = 20
+private let horizontalDismissDistance: CGFloat = 100

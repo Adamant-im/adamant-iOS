@@ -86,6 +86,7 @@ class NotificationViewController: UIViewController, UNNotificationContentExtensi
         } else {
             guard let passphrase: String = keychainStore.get(passphraseStoreKey),
                 let keys = nativeCore.createKeypairFor(passphrase: passphrase, password: .empty),
+                transaction.hasValidSenderKey,
                 let chat = transaction.asset.chat,
                 let raw = nativeCore.decodeMessage(
                     rawMessage: chat.message,

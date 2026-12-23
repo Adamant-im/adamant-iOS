@@ -9,7 +9,6 @@
 import CommonKit
 import Foundation
 import Network
-import Reachability
 
 // MARK: - AdamantReachability wrapper
 final class AdamantReachability: ReachabilityMonitor, @unchecked Sendable {

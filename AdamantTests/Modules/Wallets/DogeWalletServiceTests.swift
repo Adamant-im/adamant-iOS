@@ -32,12 +32,11 @@ final class DogeWalletServiceTests: XCTestCase {
         sut.dogeApiService = dogeApiServiceProtocolMock
         transactionFactoryMock = BitcoinKitTransactionFactoryProtocolMock()
         sut.btcTransactionFactory = transactionFactoryMock
-        Matcher.default.register((AddressProtocol & QRCodeConvertible).self) {
+        Matcher.default.register(AddressProtocol.self) {
             $0.lockingScript == $1.lockingScript
                 && $0.lockingScriptPayload == $1.lockingScriptPayload
                 && $0.scriptType == $1.scriptType
                 && $0.stringValue == $1.stringValue
-                && $0.qrcodeString == $1.qrcodeString
         }
     }
 
@@ -71,7 +70,7 @@ final class DogeWalletServiceTests: XCTestCase {
     func test_createTransaction_accountNotFoundThrowsError() async throws {
         // GIVEN
         sut.setWalletForTests(try makeWallet())
-        addressConverterMock.given(.convert(address: .any, willThrow: NSError()))
+        addressConverterMock.given(.convert(address: .any, willThrow: URLError(.badURL)))
 
         // WHEN
         let result = await Result(catchingAsync: {

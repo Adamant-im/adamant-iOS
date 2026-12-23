@@ -57,30 +57,30 @@ extension WalletServiceError: RichError {
             return String.adamant.transfer.accountNotFound
 
         case .walletNotInitiated(let tokenName):
-                return String.localizedStringWithFormat(
-            .localized(
-                "WalletServices.SharedErrors.WalletNotInitiated",
-                comment: "Wallet Services: Shared error, user has not yet initiated a specific wallet."
-            ),
-            tokenName
+            return String.localizedStringWithFormat(
+                .localized(
+                    "WalletServices.SharedErrors.WalletNotInitiated",
+                    comment: "Wallet Services: Shared error, user has not yet initiated a specific wallet."
+                ),
+                tokenName
             )
 
-        case .remoteServiceError(let message, let error):
+        case .remoteServiceError(let message, _):
             return String.adamant.sharedErrors.remoteServerError(message: message)
 
         case .apiError(let error):
-                switch error {
-                    case .noEndpointsAvailable(let nodeGroupName):
-                        return String.localizedStringWithFormat(
-                            .localized(
-                                "ApiService.InternalError.NoNodesAvailable",
-                                comment: "Wallet Services: Shared error, user has not yet initiated a specific wallet."
-                            ),
-                            nodeGroupName
-                        )
-                    default:
-                        return error.localizedDescription
-                }
+            switch error {
+            case .noEndpointsAvailable(let nodeGroupName):
+                return String.localizedStringWithFormat(
+                    .localized(
+                        "ApiService.InternalError.NoNodesAvailable",
+                        comment: "Wallet Services: Shared error, user has not yet initiated a specific wallet."
+                    ),
+                    nodeGroupName
+                )
+            default:
+                return error.localizedDescription
+            }
 
         case .internalError(let message, _):
             return String.adamant.sharedErrors.internalError(message: message)
@@ -191,7 +191,7 @@ extension ChatsProviderError {
         case .networkError:
             return .networkError
 
-        case .serverError(let e as ApiServiceError):
+        case .serverError(.unknown(let e as ApiServiceError)):
             return .apiError(e)
 
         case .serverError(let e):
@@ -211,6 +211,9 @@ extension ChatsProviderError {
 
         case .accountNotInitiated:
             return .internalError(message: self.message, error: nil)
+
+        case .invalidPublicKey:
+            return .remoteServiceError(message: self.message)
 
         case .requestCancelled:
             return .requestCancelled
@@ -306,7 +309,7 @@ protocol WalletCoreProtocol: AnyObject, Sendable {
 
     @MainActor
     var hasEnabledNodePublisher: AnyObservable<Bool> { get }
-    
+
     // It is used to update the balance after the node is turned on
     @MainActor
     var hasAllowedNodePublisher: AnyObservable<Bool> { get }
@@ -332,6 +335,9 @@ protocol WalletCoreProtocol: AnyObject, Sendable {
     func shortDescription(for transaction: RichMessageTransaction) -> NSAttributedString
     func getFee(comment: String) -> Decimal
 
+    /// Recalculates the fee for a transfer to `recipient`. Pass `nil` when the transfer is no longer being prepared.
+    func updateFee(recipient: String?) async
+
     // MARK: Send
 
     var transactionFeeUpdated: Notification.Name { get }
@@ -355,6 +361,7 @@ protocol WalletCoreProtocol: AnyObject, Sendable {
 extension WalletCoreProtocol {
     func isExist(address: String) async throws -> Bool { return true }
     func getFee(comment: String) -> Decimal { transactionFee }
+    func updateFee(recipient: String?) async {}
 }
 
 extension WalletCoreProtocol {
@@ -421,5 +428,5 @@ protocol RawTransaction {
 }
 
 extension WalletCoreProtocol {
-    static var balanceCheckIntervalDefault: Int { 300000 } // 5 minutes
+    static var balanceCheckIntervalDefault: Int { 300000 }  // 5 minutes
 }

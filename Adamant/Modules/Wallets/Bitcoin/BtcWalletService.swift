@@ -101,11 +101,11 @@ final class BtcWalletService: WalletCoreProtocol, WalletStaticCoreProtocol, @unc
     var qqPrefix: String {
         return Self.qqPrefix
     }
-    
+
     var balanceCheckInterval: Int? {
         Self.balanceCheckInterval
     }
-    
+
     var balanceValidInterval: Int? {
         Self.balanceValidInterval
     }
@@ -188,6 +188,7 @@ final class BtcWalletService: WalletCoreProtocol, WalletStaticCoreProtocol, @unc
 
     @ObservableValue private(set) var transactions: [TransactionDetails] = []
     @ObservableValue private(set) var hasMoreOldTransactions: Bool = true
+    @Atomic private var lastLoadedTxId: String?
 
     var transactionsPublisher: AnyObservable<[TransactionDetails]> {
         $transactions.eraseToAnyPublisher()
@@ -206,7 +207,7 @@ final class BtcWalletService: WalletCoreProtocol, WalletStaticCoreProtocol, @unc
     var hasEnabledNodePublisher: AnyObservable<Bool> {
         btcApiService.hasEnabledNodePublisher
     }
-    
+
     @MainActor
     var hasAllowedNodePublisher: AnyObservable<Bool> {
         btcApiService.hasAllowedNodePublisher
@@ -263,6 +264,7 @@ final class BtcWalletService: WalletCoreProtocol, WalletStaticCoreProtocol, @unc
                 }
                 self?.coinStorage.clear()
                 self?.hasMoreOldTransactions = true
+                self?.lastLoadedTxId = nil
                 self?.transactions = []
                 self?.balanceInvalidationSubscription = nil
             }
@@ -276,7 +278,7 @@ final class BtcWalletService: WalletCoreProtocol, WalletStaticCoreProtocol, @unc
             }
             .store(in: &subscriptions)
     }
-    
+
     func update() {
         Task {
             await update()
@@ -292,7 +294,7 @@ final class BtcWalletService: WalletCoreProtocol, WalletStaticCoreProtocol, @unc
             }
         }
     }
-    
+
     @MainActor
     func update() async {
         guard let wallet = btcWallet else {
@@ -315,9 +317,9 @@ final class BtcWalletService: WalletCoreProtocol, WalletStaticCoreProtocol, @unc
             wallet.balance = balance
             markBalanceAsFresh(wallet)
         }
-        
+
         walletUpdateSender.send()
-        
+
         setState(.upToDate)
 
         if let rate = try? await getFeeRate() {
@@ -405,18 +407,18 @@ final class BtcWalletService: WalletCoreProtocol, WalletStaticCoreProtocol, @unc
         if let address = cachedWalletAddress[address], !address.isEmpty {
             return address
         }
-        
+
         let result = try await apiService.get(key: BtcWalletService.kvsAddress, sender: address).get()
-        
+
         guard let result = result else {
             throw WalletServiceError.walletNotInitiated(tokenName: self.tokenSymbol)
         }
-        
+
         cachedWalletAddress[address] = result
-        
+
         return result
     }
-    
+
     private func isValid(bech32 address: String) -> Bool {
         guard let decoded = try? SegwitAddrCoder().decode(hrp: "bc", addr: address) else {
             return false
@@ -762,12 +764,11 @@ extension BtcWalletService {
     }
 
     func getTransactionsHistory(offset: Int, limit: Int) async throws -> [TransactionDetails] {
-        let txId =
-            offset == .zero
-            ? nil
-            : transactions.last?.txId
+        let page = try await getTransactions(fromTx: offset == .zero ? nil : lastLoadedTxId)
 
-        return try await getTransactions(fromTx: txId)
+        // Pages go from the newest transaction to the oldest one
+        if let txId = page.last?.txId { lastLoadedTxId = txId }
+        return page
     }
 
     func getLocalTransactionHistory() -> [TransactionDetails] {
@@ -812,13 +813,13 @@ extension BtcWalletService: PrivateKeyGenerator {
 
 #if DEBUG
     extension BtcWalletService {
-        @available(*, deprecated, message: "For testing purposes only")
+        /// For tests only
         func setWalletForTests(_ wallet: BtcWallet?) {
             self.btcWallet = wallet
         }
     }
 #endif
 
-final class BtcTransaction: BaseBtcTransaction {
+final class BtcTransaction: BaseBtcTransaction, @unchecked Sendable {
     override var defaultCurrencySymbol: String? { BtcWalletService.currencySymbol }
 }

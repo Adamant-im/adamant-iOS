@@ -20,7 +20,7 @@ final class AutoDismissManager {
     }
 
     func dismissNotification() {
-        notificationDismissSubscription = setTimer { [weak self] in
+        notificationDismissSubscription = setTimer(notificationTimeInterval) { [weak self] in
             self?.notificationDismissSubscription = nil
             self?.popupCoordinatorModel.notification = nil
         }
@@ -39,7 +39,7 @@ final class AutoDismissManager {
             self?.popupCoordinatorModel.toastMessage = nil
         }
     }
-    
+
     func dismissPreviousToast() {
         self.toastDismissSubscription = nil
         self.popupCoordinatorModel.toastMessage = nil
@@ -47,11 +47,15 @@ final class AutoDismissManager {
 }
 
 extension AutoDismissManager {
-    fileprivate func setTimer(handler: @escaping () -> Void) -> AnyCancellable {
+    fileprivate func setTimer(
+        _ interval: TimeInterval = defaultTimeInterval,
+        handler: @escaping () -> Void
+    ) -> AnyCancellable {
         Just(())
-            .delay(for: .seconds(autoDismissTimeInterval), scheduler: DispatchQueue.main)
+            .delay(for: .seconds(interval), scheduler: DispatchQueue.main)
             .sink { _ in handler() }
     }
 }
 
-private let autoDismissTimeInterval: TimeInterval = 3
+private let defaultTimeInterval: TimeInterval = 3
+private let notificationTimeInterval: TimeInterval = 4

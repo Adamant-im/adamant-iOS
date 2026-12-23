@@ -46,37 +46,29 @@ extension AdamantDialogService {
         }
 
         alert.addAction(renameAction)
-        alert.addAction(UIAlertAction(title: "Cancel", style: .cancel))
+        alert.addAction(UIAlertAction(title: .adamant.alert.cancel, style: .cancel))
         alert.modalPresentationStyle = .overFullScreen
         return alert
     }
 
     @MainActor
     func showFreeTokenAlert(url: String?, type: FreeTokensAlertType, showVC: @escaping () -> Void) {
-        let window = UIWindow(frame: UIScreen.main.bounds)
-        window.windowLevel = .alert + 1
-        let rootViewController = UIViewController()
-        rootViewController.view.backgroundColor = .clear
-        window.rootViewController = rootViewController
-        window.makeKeyAndVisible()
-
         let alert = UIAlertController(
             title: type.alertTitle,
             message: .adamant.chat.freeTokensMessage,
             preferredStyle: .alert
         )
 
-        alert.addAction(makeFreeTokensAlertAction(url: url, window: window))
+        alert.addAction(makeFreeTokensAlertAction(url: url))
         alert.addAction(makeBuyTokensAction(action: showVC))
-        alert.addAction(makeCancelAction(window: window))
-        alert.modalPresentationStyle = .overFullScreen
+        alert.addAction(makeCancelAction())
 
-        rootViewController.present(alert, animated: true, completion: nil)
+        present(alert, animated: true, completion: nil)
     }
 
 }
 extension AdamantDialogService {
-    fileprivate func makeFreeTokensAlertAction(url: String?, window: UIWindow) -> UIAlertAction {
+    fileprivate func makeFreeTokensAlertAction(url: String?) -> UIAlertAction {
         let action = UIAlertAction(
             title: .adamant.chat.freeTokens,
             style: .destructive
@@ -84,9 +76,8 @@ extension AdamantDialogService {
             guard let url = self.freeTokensURL(url: url) else { return }
             let safari = SFSafariViewController(url: url)
             safari.preferredControlTintColor = UIColor.adamant.primary
-            safari.modalPresentationStyle = .overFullScreen
 
-            window.rootViewController?.present(safari, animated: true)
+            self.present(safari, animated: true, completion: nil)
         }
         return action
     }
@@ -98,13 +89,8 @@ extension AdamantDialogService {
             action()
         }
     }
-    fileprivate func makeCancelAction(window: UIWindow) -> UIAlertAction {
-        .init(
-            title: .adamant.alert.cancel,
-            style: .default
-        ) { _ in
-            window.isHidden = true
-        }
+    fileprivate func makeCancelAction() -> UIAlertAction {
+        .init(title: .adamant.alert.cancel, style: .cancel)
     }
     fileprivate func freeTokensURL(url: String?) -> URL? {
         guard let url = url else {

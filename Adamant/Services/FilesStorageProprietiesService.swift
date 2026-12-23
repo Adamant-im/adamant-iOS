@@ -41,16 +41,12 @@ final class FilesStorageProprietiesService: FilesStorageProprietiesProtocol, Sen
 
         NotificationCenter.default
             .notifications(named: .AdamantAccountService.userLoggedIn)
-            .sink { @MainActor [weak self] _ in
-                self?.userLoggedIn()
-            }
+            .sink { [weak self] _ in await self?.userLoggedIn() }
             .store(in: &notificationsSet)
 
         NotificationCenter.default
             .notifications(named: .AdamantAccountService.userLoggedOut)
-            .sink { @MainActor [weak self] _ in
-                self?.userLoggedOut()
-            }
+            .sink { [weak self] _ in await self?.userLoggedOut() }
             .store(in: &notificationsSet)
     }
 

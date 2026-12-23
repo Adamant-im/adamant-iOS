@@ -67,11 +67,11 @@ final class ERC20WalletService: WalletCoreProtocol, ERC20GasAlgorithmComputable,
     var qqPrefix: String {
         EthWalletService.qqPrefix
     }
-    
+
     var balanceCheckInterval: Int? {
         EthWalletService.balanceCheckInterval
     }
-    
+
     var balanceValidInterval: Int? {
         EthWalletService.balanceValidInterval
     }
@@ -160,6 +160,7 @@ final class ERC20WalletService: WalletCoreProtocol, ERC20GasAlgorithmComputable,
     @Atomic private var subscriptions = Set<AnyCancellable>()
     @Atomic private var cachedWalletAddress: [String: String] = [:]
     @Atomic private var balanceInvalidationSubscription: AnyCancellable?
+    @Atomic private var feeRecipient: EthereumAddress?
 
     // MARK: - State
     @Atomic private(set) var state: WalletServiceState = .notInitiated
@@ -204,7 +205,7 @@ final class ERC20WalletService: WalletCoreProtocol, ERC20GasAlgorithmComputable,
     var hasEnabledNodePublisher: AnyObservable<Bool> {
         erc20ApiService.hasEnabledNodePublisher
     }
-    
+
     @MainActor
     var hasAllowedNodePublisher: AnyObservable<Bool> {
         erc20ApiService.hasAllowedNodePublisher
@@ -223,7 +224,7 @@ final class ERC20WalletService: WalletCoreProtocol, ERC20GasAlgorithmComputable,
         serviceStateChanged = Notification.Name("adamant.erc20Wallet.\(token.symbol).stateChanged")
 
         self.setState(.notInitiated)
-        
+
         // Notifications
         addObservers()
     }
@@ -265,7 +266,7 @@ final class ERC20WalletService: WalletCoreProtocol, ERC20GasAlgorithmComputable,
             await update()
         }
     }
-    
+
     func resetBalanceAndUpdate() {
         Task {
             if let wallet = ethWallet {
@@ -275,13 +276,13 @@ final class ERC20WalletService: WalletCoreProtocol, ERC20GasAlgorithmComputable,
             }
         }
     }
-    
+
     @MainActor
     func update() async {
         guard let wallet = ethWallet else {
             return
-        }     
-        
+        }
+
         switch state {
         case .notInitiated, .updating, .initiationFailed:
             return
@@ -298,7 +299,7 @@ final class ERC20WalletService: WalletCoreProtocol, ERC20GasAlgorithmComputable,
             wallet.balance = balance
             markBalanceAsFresh(wallet)
         }
-        
+
         walletUpdateSender.send()
 
         setState(.upToDate)
@@ -306,43 +307,49 @@ final class ERC20WalletService: WalletCoreProtocol, ERC20GasAlgorithmComputable,
         await calculateFee()
     }
 
-    func calculateFee(for address: EthereumAddress? = nil) async {
-        // Setting initial
-        var gasPriceCoeficient: Decimal = 1
-        if isIncreaseFeeEnabled {
-            gasPriceCoeficient += token.increasedGasPricePercent / 100
-        }
+    func updateFee(recipient: String?) async {
+        feeRecipient = recipient.flatMap { EthereumAddress($0) }
+        await calculateFee()
+    }
 
-        let gasPrice: BigUInt
-        let gasLimit: BigUInt
+    /// Updates the displayed fee. Default gas values are fine here, but never for sending: see `requestGasParameters`
+    func calculateFee() async {
+        let recipient = feeRecipient
+        async let price = try? getGasPrices()
+        async let limit = try? getGasLimit(to: recipient)
 
-        // Getting gas data
-        do {
-            let gasPriceFromChain = try await getGasPrices()
-            let gasLimitFromChain = try await getGasLimit(to: address)
-            try Task.checkCancellation()
-            
-            gasPrice = gasPriceFromChain
-            gasLimit = gasLimitFromChain
-        } catch {
-            gasPrice = BigUInt(token.defaultGasPriceGwei).toWei()
-            gasLimit = BigUInt(token.defaultGasLimit)
-        }
+        let parameters = makeGasParameters(
+            estimatedPrice: await price ?? BigUInt(token.defaultGasPriceGwei).toWei(),
+            estimatedLimit: await limit ?? BigUInt(token.defaultGasLimit)
+        )
 
-        // Updating localy
-        updateGasAndFee(
-            gasPrice: gasPrice,
-            gasLimit: gasLimit,
-            gasPriceCoeficient: gasPriceCoeficient
-        ) { [weak self] gasPrice, gasLimit, newFee in
-            guard let self else { return }
-            self.gasPrice = gasPrice
-            self.gasLimit = gasLimit
-            guard transactionFee != newFee else { return }
-            transactionFee = newFee
-            isWarningGasPrice = gasPrice >= BigUInt(token.warningGasPriceGwei).toWei()
-            NotificationCenter.default.post(name: transactionFeeUpdated, object: self, userInfo: nil)
-        }
+        guard !Task.isCancelled, recipient == feeRecipient else { return }
+        setGasParameters(parameters)
+    }
+
+    /// Gas for a real transfer. Throws when a node can't estimate it: with a guessed limit
+    /// the transfer may run out of gas, and its fee is spent anyway.
+    func requestGasParameters(for recipient: EthereumAddress) async throws -> GasParameters {
+        async let price = getGasPrices()
+        async let limit = getGasLimit(to: recipient)
+
+        let parameters = makeGasParameters(
+            estimatedPrice: try await price,
+            estimatedLimit: try await limit
+        )
+
+        setGasParameters(parameters)
+        return parameters
+    }
+
+    private func setGasParameters(_ parameters: GasParameters) {
+        gasPrice = parameters.price
+        gasLimit = parameters.limit
+        isWarningGasPrice = parameters.price >= BigUInt(token.warningGasPriceGwei).toWei()
+
+        guard transactionFee != parameters.fee else { return }
+        transactionFee = parameters.fee
+        NotificationCenter.default.post(name: transactionFeeUpdated, object: self, userInfo: nil)
     }
 
     func validate(address: String) -> AddressValidationResult {
@@ -454,23 +461,20 @@ extension ERC20WalletService: SwinjectDependentService {
 extension ERC20WalletService {
     func getTransaction(by hash: String, waitsForConnectivity: Bool) async throws -> EthTransaction {
         let sender = wallet?.address
-        let details: Web3Core.TransactionDetails? = try? await erc20ApiService.requestWeb3(waitsForConnectivity: waitsForConnectivity) { web3 in
+        let details = try await erc20ApiService.requestWeb3(waitsForConnectivity: waitsForConnectivity) { web3 in
             try await web3.eth.transactionDetails(hash)
         }.get()
-        
+
         let receipt: TransactionReceipt? = try? await erc20ApiService.requestWeb3(waitsForConnectivity: waitsForConnectivity) { web3 in
             try await web3.eth.transactionReceipt(hash)
         }.get()
-        
-        guard let tx = details?.transaction else {
-            throw WalletServiceError.remoteServiceError(message: "Transaction details are required to construct transaction.")
-        }
-        
+
+        let tx = details.transaction
         let isOutgoing: Bool = {
             guard let sender = sender else { return false }
-            return details?.transaction.sender?.address == sender
+            return tx.sender?.address == sender
         }()
-        
+
         let timestamp: Date? = await {
             guard let blockNumber = receipt?.blockNumber else { return nil }
             let blockHex = "0x" + String(blockNumber, radix: 16)
@@ -480,24 +484,25 @@ extension ERC20WalletService {
                 return nil
             }
         }()
-        
+
         let confirmations: String? = await {
-            guard let blockNumber = details?.blockNumber else { return nil }
+            guard let blockNumber = details.blockNumber else { return nil }
             do {
                 let currentBlock = try await erc20ApiService.requestWeb3(waitsForConnectivity: waitsForConnectivity) { web3 in
                     try await web3.eth.blockNumber()
                 }.get()
-                return String(currentBlock - blockNumber)
+                // Another node may be a few blocks behind
+                return String(currentBlock > blockNumber ? currentBlock - blockNumber : 0)
             } catch {
                 return nil
             }
         }()
-        
+
         return tx.asEthTransaction(
             date: timestamp,
             gasUsed: receipt?.gasUsed,
             gasPrice: receipt?.effectiveGasPrice,
-            blockNumber: details?.blockNumber.map { String($0) },
+            blockNumber: details.blockNumber.map { String($0) },
             confirmations: confirmations,
             receiptStatus: receipt?.status ?? .notYetProcessed,
             isOutgoing: isOutgoing,
@@ -544,7 +549,7 @@ extension ERC20WalletService {
 
 #if DEBUG
     extension ERC20WalletService {
-        @available(*, deprecated, message: "For testing purposes only")
+        /// For tests only
         func setWalletForTests(_ wallet: EthWallet?) {
             self.ethWallet = wallet
         }

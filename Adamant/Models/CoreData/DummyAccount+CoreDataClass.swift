@@ -11,6 +11,6 @@ import CoreData
 import Foundation
 
 @objc(DummyAccount)
-public class DummyAccount: BaseAccount {
+public class DummyAccount: BaseAccount, @unchecked Sendable {
     static let entityName = "DummyAccount"
 }

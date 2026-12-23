@@ -76,14 +76,14 @@ extension EthApiCore: BlockchainHealthCheckableService {
         let blockNumber = String(decoding: blockNumberData.result, as: UTF8.self)
         let clientVersion = String(decoding: clientVersionData.result, as: UTF8.self)
 
-        guard let height = hexStringToDouble(blockNumber) else {
+        guard let height = parseHeight(blockNumber) else {
             return .failure(.internalError(.parsingFailed))
         }
 
         return .success(
             .init(
                 ping: Date.now.timeIntervalSince1970 - startTimestamp,
-                height: Int(height),
+                height: height,
                 wsEnabled: false,
                 wsPort: nil,
                 version: extractVersion(from: clientVersion).flatMap { .init($0) }
@@ -137,14 +137,8 @@ private struct EthApiComand {
     static let clientVersionMethod: String = "web3_clientVersion"
 }
 
-private func hexStringToDouble(_ hexString: String) -> UInt64? {
-    let cleanString = hexString.replacingOccurrences(of: "0x", with: "")
-
-    if let hexValue = UInt64(cleanString, radix: 16) {
-        return hexValue
-    }
-
-    return nil
+private func parseHeight(_ hexString: String) -> Int? {
+    Int(hexString.replacingOccurrences(of: "0x", with: ""), radix: 16)
 }
 
 private func extractVersion(from input: String) -> String? {

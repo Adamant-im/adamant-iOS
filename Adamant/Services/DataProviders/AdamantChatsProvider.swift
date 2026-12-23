@@ -54,7 +54,7 @@ actor AdamantChatsProvider: ChatsProvider {
     private let preLoadChatsCount = 5
     private var isConnectedToTheInternet = true
     private var onConnectionToTheInternetRestoredTasks = [() -> Void]()
-    
+
     private let chatUpdatingNotificator: AnyChatUpdatingNotificator
     var isUpdatingOvertiming: AnyObservable<Bool> { chatUpdatingNotificator.needToShowChatUpdateSpinnerObserver }
 
@@ -67,8 +67,6 @@ actor AdamantChatsProvider: ChatsProvider {
             )
         }
     }
-
-    private let markdownParser = MarkdownParser(font: UIFont.systemFont(ofSize: UIFont.systemFontSize))
 
     private var previousAppState: UIApplication.State?
 
@@ -165,8 +163,8 @@ actor AdamantChatsProvider: ChatsProvider {
 
         if let savedAddress: String = store.get(StoreKey.chatProvider.address), savedAddress == loggedAddress {
             if let raw: String = store.get(StoreKey.chatProvider.readedLastHeight),
-               let h = Int64(raw),
-               let chatsMarkAsUnread: Set<String> = store.get(StoreKey.chatProvider.markedChatsAsUnread)
+                let h = Int64(raw),
+                let chatsMarkAsUnread: Set<String> = store.get(StoreKey.chatProvider.markedChatsAsUnread)
             {
                 self.readedLastHeight = h
                 self.chatsMarkAsUnread = chatsMarkAsUnread
@@ -375,7 +373,7 @@ extension AdamantChatsProvider {
             senderId: address,
             privateKey: privateKey
         )
-        
+
         if !isInitiallySynced {
             isInitiallySynced = true
             preLoadChats(array, address: address, withInitial: true)
@@ -391,7 +389,8 @@ extension AdamantChatsProvider {
             removedMessages.contains(String(transaction.id))
         }
 
-        let regular: ArraySlice<Transaction> = withInitial
+        let regular: ArraySlice<Transaction> =
+            withInitial
             ? array.filter { transaction in
                 !removedMessages.contains(String(transaction.id))
             }.prefix(preLoadChatsCount)
@@ -401,7 +400,8 @@ extension AdamantChatsProvider {
         guard !preloadList.isEmpty else { return }
 
         for transaction in preloadList {
-            let recipientAddress = transaction.recipientId == address
+            let recipientAddress =
+                transaction.recipientId == address
                 ? transaction.senderId
                 : transaction.recipientId
 
@@ -871,7 +871,7 @@ extension AdamantChatsProvider {
             )
         }
 
-        let transaction = try await sendMessageToServer(
+        _ = try await sendMessageToServer(
             senderId: loggedAccount.address,
             recipientId: recipientId,
             transaction: transactionLocaly,
@@ -909,7 +909,7 @@ extension AdamantChatsProvider {
         let context = NSManagedObjectContext(concurrencyType: .privateQueueConcurrencyType)
         context.parent = stack.container.viewContext
 
-        guard case let .richMessage(payload) = message else {
+        guard case .richMessage(let payload) = message else {
             throw ChatsProviderError.messageNotValid(.empty)
         }
 
@@ -963,7 +963,7 @@ extension AdamantChatsProvider {
             throw ChatsProviderError.transactionNotFound(id: transactionLocalyId)
         }
 
-        guard case let .richMessage(payload) = message else {
+        guard case .richMessage(let payload) = message else {
             throw ChatsProviderError.messageNotValid(.empty)
         }
 
@@ -1154,70 +1154,80 @@ extension AdamantChatsProvider {
 
         // MARK: 1. Get account
 
-        do {
-            let recipientAccount = try await accountsProvider.getAccount(byAddress: recipientId)
+        let (recipientAccount, recipientPublicKey) = try await getRecipient(address: recipientId)
+        let isAdded = chatroom == nil
 
-            guard let recipientPublicKey = recipientAccount.publicKey else {
-                throw ChatsProviderError.accountNotFound(recipientId)
-            }
+        // MARK: 2. Get Chatroom
 
-            let isAdded = chatroom == nil
+        guard let id = recipientAccount.chatroom?.objectID,
+            let chatroom = context.object(with: id) as? Chatroom
+        else {
+            throw ChatsProviderError.accountNotFound(recipientId)
+        }
 
-            // MARK: 2. Get Chatroom
+        // MARK: 3. Prepare transaction
 
-            guard let id = recipientAccount.chatroom?.objectID,
-                let chatroom = context.object(with: id) as? Chatroom
-            else {
-                throw ChatsProviderError.accountNotFound(recipientId)
-            }
+        transaction.statusEnum = MessageStatus.pending
+        transaction.partner = context.object(with: recipientAccount.objectID) as? BaseAccount
 
-            // MARK: 3. Prepare transaction
+        if isAdded {
+            chatroom.addToTransactions(transaction)
+        }
 
-            transaction.statusEnum = MessageStatus.pending
-            transaction.partner = context.object(with: recipientAccount.objectID) as? BaseAccount
+        // MARK: 4. Last in
 
-            if isAdded {
-                chatroom.addToTransactions(transaction)
-            }
-
-            // MARK: 4. Last in
-
-            if let lastTransaction = chatroom.lastTransaction {
-                if let dateA = lastTransaction.date as Date?,
-                    let dateB = transaction.date as Date?,
-                    dateA.compare(dateB) == ComparisonResult.orderedAscending
-                {
-                    chatroom.lastTransaction = transaction
-                    chatroom.updatedAt = transaction.date
-                }
-            } else {
+        if let lastTransaction = chatroom.lastTransaction {
+            if let dateA = lastTransaction.date as Date?,
+                let dateB = transaction.date as Date?,
+                dateA.compare(dateB) == ComparisonResult.orderedAscending
+            {
                 chatroom.lastTransaction = transaction
                 chatroom.updatedAt = transaction.date
             }
+        } else {
+            chatroom.lastTransaction = transaction
+            chatroom.updatedAt = transaction.date
+        }
 
-            defer {
-                try? context.save()
+        defer {
+            try? context.save()
+        }
+
+        return try await sendTransaction(
+            transaction,
+            type: type,
+            keypair: keypair,
+            recipientPublicKey: recipientPublicKey
+        )
+    }
+
+    /// The key is always bound to the address, see `AccountsProvider`
+    private func getRecipient(address: String) async throws -> (account: CoreDataAccount, publicKey: String) {
+        do {
+            let account = try await accountsProvider.getAccount(byAddress: address)
+
+            guard !account.isDummy else {
+                throw ChatsProviderError.accountNotInitiated(address)
             }
 
-            return try await sendTransaction(
-                transaction,
-                type: type,
-                keypair: keypair,
-                recipientPublicKey: recipientPublicKey
-            )
+            guard let publicKey = account.publicKey else {
+                throw ChatsProviderError.accountNotFound(address)
+            }
+
+            return (account, publicKey)
         } catch let error as AccountsProviderError {
             switch error {
             case .notFound, .invalidAddress:
-                throw ChatsProviderError.accountNotFound(recipientId)
+                throw ChatsProviderError.accountNotFound(address)
             case .notInitiated, .dummy:
-                throw ChatsProviderError.accountNotInitiated(recipientId)
+                throw ChatsProviderError.accountNotInitiated(address)
+            case .invalidPublicKey:
+                throw ChatsProviderError.invalidPublicKey(address)
             case .serverError(let error):
                 throw ChatsProviderError.serverError(.init(from: error))
             case .networkError:
                 throw ChatsProviderError.networkError
             }
-        } catch {
-            throw error
         }
     }
 
@@ -1234,9 +1244,11 @@ extension AdamantChatsProvider {
             throw ChatsProviderError.notLogged
         }
 
-        guard let recipientPublicKey = message.chatroom?.partner?.publicKey else {
-            throw ChatsProviderError.accountNotFound(message.recipientId ?? "")
+        guard let recipientId = message.recipientId else {
+            throw ChatsProviderError.accountNotFound("")
         }
+
+        let recipientPublicKey = try await getRecipient(address: recipientId).publicKey
 
         // MARK: 1. Prepare private context
         let privateContext = NSManagedObjectContext(concurrencyType: .privateQueueConcurrencyType)
@@ -1325,6 +1337,11 @@ extension AdamantChatsProvider {
             throw ChatsProviderError.accountNotFound(recipientPublicKey)
         }
 
+        guard AdamantUtilities.isPublicKey(recipientPublicKey, ownedBy: recipientId) else {
+            transaction.statusEnum = .failed
+            throw ChatsProviderError.invalidPublicKey(recipientId)
+        }
+
         // MARK: 1. Encode
         guard let text = transaction.serializedMessage(),
             let encodedMessage = adamantCore.encodeMessage(
@@ -1380,8 +1397,7 @@ extension AdamantChatsProvider {
 
             return transaction
         } catch {
-            guard case let (apiError) = (error as? ApiServiceError),
-                case let (.serverError(text)) = apiError,
+            guard case ApiServiceError.serverError(let text) = error,
                 text.contains("Transaction is already confirmed")
                     || text.contains("Transaction is already processed")
             else {
@@ -1488,7 +1504,7 @@ extension AdamantChatsProvider {
         }
     }
 
-    func getChatController(for chatroom: Chatroom) -> NSFetchedResultsController<ChatTransaction> {
+    @MainActor func getChatController(for chatroom: Chatroom) -> NSFetchedResultsController<ChatTransaction> {
         guard let context = chatroom.managedObjectContext else {
             fatalError()
         }
@@ -1557,7 +1573,7 @@ extension AdamantChatsProvider {
             return nil
         }
     }
-    
+
     nonisolated func getChatTransactionFromDB(id: String) -> ChatTransaction? {
         let request = NSFetchRequest<ChatTransaction>(entityName: "ChatTransaction")
         request.predicate = NSPredicate(format: "transactionId == %@", String(id))
@@ -1720,7 +1736,11 @@ extension AdamantChatsProvider {
         context.mergePolicy = NSMergePolicy(merge: NSMergePolicyType.mergeByPropertyObjectTrumpMergePolicyType)
 
         // MARK: 1. Gather partner keys
-        let mapped = messageTransactions.map({ DirectionedTransaction(transaction: $0, isOut: $0.senderId == senderId) })
+        // A node can't be trusted: skip transactions with a sender key of another account
+        let mapped =
+            messageTransactions
+            .filter(\.hasValidSenderKey)
+            .map { DirectionedTransaction(transaction: $0, isOut: $0.senderId == senderId) }
         let grouppedTransactions = Dictionary(grouping: mapped, by: { $0.isOut ? $0.transaction.recipientId : $0.transaction.senderId })
 
         // MARK: 2. Gather Accounts

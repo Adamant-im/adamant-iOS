@@ -20,16 +20,16 @@ extension UIAlertController {
         source: SourceView?
     ) {
         let style =
-            source == nil && UIScreen.main.traitCollection.userInterfaceIdiom == .pad
+            source == nil && UIDevice.current.userInterfaceIdiom == .pad
             ? .alert
             : preferredStyleSafe
 
         self.init(title: title, message: message, preferredStyle: style)
 
         switch source {
-        case let .view(view):
+        case .view(let view):
             popoverPresentationController?.sourceView = view
-        case let .barButtonItem(item):
+        case .barButtonItem(let item):
             popoverPresentationController?.barButtonItem = item
         case .none:
             break

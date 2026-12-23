@@ -150,9 +150,9 @@ extension EthTransaction: TransactionDetails {
 
     var feeValue: Decimal? {
         guard let gasUsed = gasUsed,
-              let gasPrice
+            let gasPrice
         else { return nil }
-        
+
         return gasPrice * gasUsed
     }
 
@@ -172,6 +172,29 @@ extension EthTransaction: TransactionDetails {
 }
 
 // MARK: - From EthereumTransaction
+
+/// Arguments of `transfer(address,uint256)` of a token contract
+struct ERC20TransferCall {
+    let recipient: EthereumAddress
+    let amount: BigUInt
+
+    /// Anybody can put any data into a transaction, so it's `nil` for everything else
+    init?(data: Data) {
+        let selector = 4
+        let word = 32
+        let bytes = [UInt8](data)
+
+        guard
+            bytes.count >= selector + word * 2,
+            bytes.prefix(selector) == [0xa9, 0x05, 0x9c, 0xbb],
+            let recipient = EthereumAddress(Data(bytes[(selector + word - 20)..<(selector + word)]))
+        else { return nil }
+
+        self.recipient = recipient
+        amount = BigUInt(Data(bytes[(selector + word)..<(selector + word * 2)]))
+    }
+}
+
 extension CodableTransaction {
     func asEthTransaction(
         date: Date?,
@@ -189,18 +212,13 @@ extension CodableTransaction {
         var txValue: BigUInt? = value
 
         var exponent = EthWalletService.currencyExponent
-        if let naturalUnits = token?.naturalUnits {
-            exponent = -1 * naturalUnits
-        }
-
-        if data.count > 0 {
-            let addressRaw = Data(data[16..<36]).toHexString()
-            let erc20RawValue = Data(data[37..<68]).toHexString()
-
-            if let address = EthereumAddress("0x\(addressRaw)"), let v = BigUInt(erc20RawValue, radix: 16) {
-                recipient = address
-                txValue = v
-            }
+        if let token {
+            exponent = -1 * token.naturalUnits
+            // Without this check, a transfer of a worthless token looks like a transfer of a real one
+            let isTokenContract = to.address.caseInsensitiveCompare(token.contractAddress) == .orderedSame
+            let transfer = isTokenContract ? ERC20TransferCall(data: data) : nil
+            recipient = transfer?.recipient ?? to
+            txValue = transfer?.amount
         }
 
         if receiptStatus == .notYetProcessed {
@@ -227,7 +245,7 @@ extension CodableTransaction {
             gasUsed: gasUsed?.asDecimal(exponent: 0),
             gasPrice: gasPrice?.asDecimal(exponent: EthWalletService.currencyExponent),
             confirmations: confirmations,
-            isError: receiptStatus != .failed,
+            isError: receiptStatus == .failed,
             receiptStatus: receiptStatus,
             blockNumber: blockNumber,
             currencySymbol: token?.symbol ?? EthWalletService.currencySymbol,
@@ -365,8 +383,7 @@ extension EthTransactionShort: Decodable {
         contract_value = BigUInt(contractValueRaw, radix: 16) ?? BigUInt.zero
 
         if !contract_to.isEmpty {
-            let address = "0x" + contract_to.reversed()[..<40].reversed()
-            to = address
+            to = "0x" + contract_to.suffix(40)
         }
     }
 }

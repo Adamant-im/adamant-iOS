@@ -8,8 +8,8 @@
 
 import Combine
 import CommonKit
-import UIKit
 import SwiftUI
+import UIKit
 
 final class ChatMediaContainerView: UIView {
     private let spacingView: UIView = {
@@ -23,6 +23,8 @@ final class ChatMediaContainerView: UIView {
         stack.alignment = .center
         stack.axis = .horizontal
         stack.spacing = horizontalStackSpace
+        // MessageKit doesn't mirror text messages, so other messages must stay on the same sides
+        stack.semanticContentAttribute = .forceLeftToRight
         return stack
     }()
 
@@ -89,7 +91,7 @@ final class ChatMediaContainerView: UIView {
         button.addTarget(self, action: #selector(onStatusButtonTap), for: .touchUpInside)
         return button
     }()
-    
+
     private lazy var progressRingHostingView: UIView = {
         let progressBar = CircularProgressView { [weak self] in
             guard let self else { return .init(progress: .zero, hidden: true) }
@@ -103,7 +105,7 @@ final class ChatMediaContainerView: UIView {
 
     private lazy var contentView = ChatMediaContentView()
     private lazy var chatMenuManager = ChatMenuManager(delegate: self)
-    
+
     private var statusProgressState = CircularProgressState(
         lineWidth: 2.0,
         backgroundColor: .lightGray,
@@ -147,14 +149,14 @@ final class ChatMediaContainerView: UIView {
             actionHandler(.cancelUploading(messageId: model.id))
             return
         }
-        
+
         if model.status == .failed,
             let file = model.content.fileModel.files.first
         {
             actionHandler(.openFile(messageId: model.id, file: file))
             return
         }
-        
+
         if model.status == .unableToDownload {
             actionHandler(.showDialog(title: FileManagerError.unableToDownloadCorrupted.localizedDescription))
             return
@@ -183,10 +185,10 @@ extension ChatMediaContainerView {
             $0.verticalEdges.equalToSuperview()
             $0.horizontalEdges.equalToSuperview().inset(4)
         }
-        
+
         reactionsStack.snp.makeConstraints { $0.width.equalTo(reactionsWidth) }
         chatMenuManager.setup(for: contentView)
-        
+
         reactionsStack.insertSubview(progressRingHostingView, aboveSubview: statusButton)
         progressRingHostingView.snp.makeConstraints { make in
             if isMacOS {
@@ -215,7 +217,7 @@ extension ChatMediaContainerView {
         statusButton.tintColor = status.imageTintColor
         statusButton.isHidden = status == .success
     }
-    
+
     func totalUploadProgress() -> Double {
         let files = model.content.fileModel.files
 
@@ -232,10 +234,10 @@ extension ChatMediaContainerView {
 
         return Double(uploadedBytes) / Double(totalBytes) * 100.0
     }
-    
+
     func updateProgressRing() {
         let averageProgress = totalUploadProgress()
-        
+
         if averageProgress == 0 {
             statusProgressState.backgroundGradient = LinearGradient(
                 gradient: Gradient(colors: [.white, Color(.adamant.sendingFileAnimationGrayColor)]),
@@ -320,11 +322,11 @@ extension ChatMediaContainerView {
     @objc func tapReactionAction() {
         chatMenuManager.presentMenuProgrammatically(for: contentView)
     }
-    
+
     func animateMediaHighlight() {
         contentView.animateHighlightOverlay()
     }
-    
+
     func animateReactionHighlight() {
         opponentReactionLabel.animateHighlightOverlay()
     }

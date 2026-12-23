@@ -9,32 +9,40 @@
 import BigInt
 import Foundation
 
+struct GasParameters: Equatable {
+    let price: BigUInt
+    let limit: BigUInt
+
+    var fee: Decimal {
+        (price * limit).asDecimal(exponent: EthWalletService.currencyExponent)
+    }
+}
+
 protocol ERC20GasAlgorithmComputable {
     var reliabilityGasPricePercent: BigUInt { get }
     var reliabilityGasLimitPercent: BigUInt { get }
     var increasedGasPricePercent: Decimal { get }
+    var isIncreaseFeeEnabled: Bool { get }
 }
 
 extension ERC20GasAlgorithmComputable {
-    func updateGasAndFee(
-        gasPrice: BigUInt,
-        gasLimit: BigUInt,
-        gasPriceCoeficient: Decimal,
-        completion: @escaping (_ gasPrice: BigUInt, _ gasLimit: BigUInt, _ newFee: Decimal) -> Void
-    ) {
-        let reliabilityGasPricePercent = gasPrice / reliabilityGasPricePercent
-        let reliabilityGasLimitPercent = gasLimit / reliabilityGasLimitPercent
+    /// Adds the reliability margins from `adamant-wallets` and the "Increase fee" option to raw node estimates
+    func makeGasParameters(estimatedPrice: BigUInt, estimatedLimit: BigUInt) -> GasParameters {
+        let reliablePrice = estimatedPrice.increased(byPercent: reliabilityGasPricePercent)
+        let extraPricePercent =
+            isIncreaseFeeEnabled
+            ? BigUInt((increasedGasPricePercent as NSDecimalNumber).uintValue)
+            : .zero
 
-        let reliableGasPrice = reliabilityGasPricePercent + gasPrice
-        let reliableGasLimit = reliabilityGasLimitPercent + gasLimit
-
-        let finalGasPrice = BigUInt(reliableGasPrice.asDouble() * gasPriceCoeficient.doubleValue)
-        let newFee = (finalGasPrice * reliableGasLimit).asDecimal(exponent: EthWalletService.currencyExponent)
-
-        completion(
-            finalGasPrice,
-            reliableGasLimit,
-            newFee
+        return .init(
+            price: reliablePrice.increased(byPercent: extraPricePercent),
+            limit: estimatedLimit.increased(byPercent: reliabilityGasLimitPercent)
         )
+    }
+}
+
+extension BigUInt {
+    func increased(byPercent percent: BigUInt) -> BigUInt {
+        self + self * percent / 100
     }
 }

@@ -1,0 +1,81 @@
+name: App Store screenshots
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: screenshots-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  screenshots:
+    name: ${{ matrix.device }}
+    runs-on: xcode-27
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - device: iphone
+            simulator: iPhone 18 Pro Max
+          - device: ipad
+            simulator: iPad Pro 13-inch (M5)
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
+      HOMEBREW_NO_AUTO_UPDATE: "1"
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install tools
+        run: brew install sourcery
+      - name: Generate mocks
+        run: make mocks
+      - name: Create placeholder secrets
+        run: cp Templates/AdamantSecret.swift.template CommonKit/Sources/CommonKit/AdamantSecret.swift
+      - name: Start the simulator
+        run: |
+          # Every iOS version has a simulator with this name, take the newest one
+          id=$(xcrun simctl list devices available --json | jq -er --arg name '${{ matrix.simulator }}' \
+            '[.devices | to_entries | sort_by(.key)[].value[] | select(.name == $name)] | last.udid')
+          echo "SIMULATOR=$id" >> "$GITHUB_ENV"
+          xcrun simctl boot "$id"
+          xcrun simctl bootstatus "$id"
+          xcrun simctl ui "$id" appearance dark
+          xcrun simctl status_bar "$id" override --time 9:41 \
+            --wifiBars 3 --cellularBars 4 --operatorName '' --batteryState charged --batteryLevel 100
+      - name: Take screenshots
+        env:
+          TEST_RUNNER_DEMO_LOCALES: en-US,ru,de-DE,es-ES,fr-FR,ja,zh-Hans,ar-SA
+          TEST_RUNNER_SCREENSHOTS_FOLDER: ${{ github.workspace }}/build/screenshots
+        run: |
+          set -o pipefail
+          scripts/ui_tests.sh \
+            -destination "platform=iOS Simulator,id=$SIMULATOR" \
+            -derivedDataPath build/DerivedData \
+            -resultBundlePath build/Screenshots.xcresult \
+            -only-testing:AdamantUITests/DemoTests/test_mainScreens \
+            CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY=- | tee screenshots.log | xcbeautify
+      - name: Upload screenshots
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: screenshots-${{ matrix.device }}
+          path: build/screenshots
+          if-no-files-found: ignore
+      - name: Collect crash reports
+        if: ${{ failure() }}
+        run: |
+          mkdir -p crashes
+          find ~/Library/Logs/DiagnosticReports -name 'Adamant*.ips' -exec cp {} crashes/ \;
+      - name: Upload the log and the result
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: screenshots-${{ matrix.device }}-result
+          path: |
+            screenshots.log
+            crashes
+            build/Screenshots.xcresult
+          if-no-files-found: ignore

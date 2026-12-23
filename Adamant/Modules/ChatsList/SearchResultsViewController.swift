@@ -234,10 +234,21 @@ final class SearchResultsViewController: UITableViewController {
         cell.dateLabel.text = nil
     }
 
+    /// The found text may be far from the beginning of a long message
+    private func makeSnippet(_ text: String) -> String {
+        guard
+            let found = text.range(of: searchText, options: .caseInsensitive),
+            let start = text.index(found.lowerBound, offsetBy: -snippetOffset, limitedBy: text.startIndex),
+            start > text.startIndex
+        else { return text }
+
+        return "…" + text[start...]
+    }
+
     private func shortDescription(for transaction: ChatTransaction) -> NSAttributedString? {
         switch transaction {
         case let message as MessageTransaction:
-            guard let text = message.message else {
+            guard let text = message.message.map(makeSnippet) else {
                 return nil
             }
 
@@ -248,7 +259,7 @@ final class SearchResultsViewController: UITableViewController {
                 raw = text
             }
 
-            let attributedString = markdownParser.parse(raw).mutableCopy() as! NSMutableAttributedString
+            let attributedString = markdownParser.parsePreview(raw)
             attributedString.addAttribute(
                 .foregroundColor,
                 value: UIColor.adamant.primary,
@@ -349,10 +360,12 @@ final class SearchResultsViewController: UITableViewController {
         else { return }
 
         Task {
-            let account = try await accountsProvider.getAccount(byAddress: searchText)
+            guard let account = try? await accountsProvider.getAccount(byAddress: searchText) else { return }
             newAccount = account
 
             tableView.reloadData()
         }
     }
 }
+
+private let snippetOffset = 40

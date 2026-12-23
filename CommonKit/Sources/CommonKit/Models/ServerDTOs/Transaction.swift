@@ -56,7 +56,11 @@ extension Transaction: Codable {
     public init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
 
-        self.id = UInt64(try container.decode(String.self, forKey: .id))!
+        guard let id = UInt64(try container.decode(String.self, forKey: .id)) else {
+            throw DecodingError.dataCorruptedError(forKey: .id, in: container, debugDescription: "Transaction ID is not a number")
+        }
+
+        self.id = id
         self.height = (try? container.decode(Int64.self, forKey: .height)) ?? 0
         self.blockId = (try? container.decode(String.self, forKey: .blockId)) ?? ""
         self.type = try container.decode(TransactionType.self, forKey: .type)
@@ -77,9 +81,12 @@ extension Transaction: Codable {
         let fee = try container.decode(Decimal.self, forKey: .fee)
         self.fee = fee.shiftedFromAdamant()
 
-        let timestamp = try container.decode(UInt64.self, forKey: .timestamp)
+        // The protocol stores a timestamp in 4 bytes. A bigger value would overflow the calculations below.
+        let timestamp = UInt64(try container.decode(UInt32.self, forKey: .timestamp))
         self.timestamp = timestamp + UInt64(AdamantUtilities.magicAdamantTimeInterval)
-        self.timestampMs = (try? container.decodeIfPresent(UInt64.self, forKey: .timestampMs)) ?? self.timestamp * 1000
+        // The database stores it as Int64
+        let timestampMs = try? container.decodeIfPresent(Int64.self, forKey: .timestampMs)
+        self.timestampMs = timestampMs.flatMap { UInt64(exactly: $0) } ?? self.timestamp * 1000
         self.date = AdamantUtilities.decodeAdamant(timestamp: TimeInterval(timestamp))
     }
 
@@ -107,6 +114,13 @@ extension Transaction: Codable {
         try container.encode(fee.shiftedToAdamant(), forKey: .fee)  // Decimal
     }
 
+}
+
+extension Transaction {
+    /// A message is decrypted with the sender's key, so a wrong key means that a node shows someone else as the sender
+    public var hasValidSenderKey: Bool {
+        AdamantUtilities.isPublicKey(senderPublicKey, ownedBy: senderId)
+    }
 }
 
 extension Transaction: WrappableModel {

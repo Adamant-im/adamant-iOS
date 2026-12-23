@@ -27,7 +27,7 @@ final class ChatTransactionContainerView: UIView {
     var actionHandler: (ChatAction) -> Void = { _ in } {
         didSet { contentView.actionHandler = actionHandler }
     }
-    
+
     var copyNotification: (() -> Void)?
 
     private let contentView = ChatTransactionContentView()
@@ -49,6 +49,8 @@ final class ChatTransactionContainerView: UIView {
         stack.alignment = .center
         stack.axis = .horizontal
         stack.spacing = horizontalStackSpacing
+        // MessageKit doesn't mirror text messages, so other messages must stay on the same sides
+        stack.semanticContentAttribute = .forceLeftToRight
         return stack
     }()
 
@@ -159,7 +161,7 @@ extension ChatTransactionContainerView {
         chatMenuManager.setup(for: contentView)
         configureLongPressGesture()
     }
-    
+
     fileprivate func configureLongPressGesture() {
         let longPress = UILongPressGestureRecognizer(target: self, action: #selector(handleLongPressToCopy(_:)))
         longPress.minimumPressDuration = 0.2
@@ -199,39 +201,40 @@ extension ChatTransactionContainerView {
     @objc fileprivate func onStatusButtonTap() {
         actionHandler(.forceUpdateTransactionStatus(id: model.id))
     }
-    
+
     @objc private func handleLongPressToCopy(_ gesture: UILongPressGestureRecognizer) {
         switch gesture.state {
         case .began:
             didCopy = false
             contentView.animatePressDown()
-            
+
             Task { [weak self] in
                 try? await Task.sleep(interval: quickCopyInterval)
-                
+
                 guard let self = self,
-                      gesture.state == .began || gesture.state == .changed else { return }
-                
+                    gesture.state == .began || gesture.state == .changed
+                else { return }
+
                 await MainActor.run {
                     self.longPressCopyAction()
                     self.didCopy = true
                 }
             }.stored(in: taskManager)
-            
+
         case .ended:
             if !didCopy {
                 taskManager.clean()
                 longPressCopyAction()
             }
-            
+
         case .cancelled, .failed:
             contentView.animatePressUp()
-            
+
         default:
             break
         }
     }
-    
+
     fileprivate func longPressCopyAction() {
         contentView.animatePressUp()
         if let comment = model.content.comment, !comment.isEmpty {
@@ -344,19 +347,19 @@ extension ChatTransactionContainerView {
         ) { [actionHandler, model] in
             actionHandler(.reply(id: model.id))
         }
-        
+
         let copy = AMenuItem.action(
             title: .adamant.chat.copy,
             systemImageName: "doc.on.doc"
         ) { [actionHandler, model] in
             actionHandler(.copy(text: model.content.comment ?? ""))
         }
-        
+
         let actions: [AMenuItem] =
-        model.content.comment == nil || model.content.comment == ""
+            model.content.comment == nil || model.content.comment == ""
             ? [reply, report, remove]
             : [reply, copy, report, remove]
-        
+
         return AMenuSection(actions)
     }
 }
@@ -402,7 +405,7 @@ extension ChatTransactionContainerView {
     func animateTransactionHighlight() {
         contentView.animateHighlightOverlay()
     }
-    
+
     func animateReactionHighlight() {
         opponentReactionLabel.animateHighlightOverlay()
     }

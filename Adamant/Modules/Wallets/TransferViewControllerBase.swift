@@ -147,7 +147,7 @@ class TransferViewControllerBase: FormViewController {
             case .fee: return .localized("TransferScene.Row.TransactionFee", comment: "Transfer: transfer fee")
             case .total: return .localized("TransferScene.Row.Total", comment: "Transfer: total amount of transaction: money to transfer adding fee")
             case .comments: return .localized("TransferScene.Row.Comments", comment: "Transfer: transfer comment")
-            case let .blockchainComments(coin):
+            case .blockchainComments(let coin):
                 return String.localizedStringWithFormat(
                     .localized(
                         "TransferScene.Row.Blockchain.Comments",
@@ -184,7 +184,7 @@ class TransferViewControllerBase: FormViewController {
             case .recipient: return .localized("TransferScene.Section.Recipient", comment: "Transfer: 'Recipient info' section")
             case .transferInfo: return .localized("TransferScene.Section.TransferInfo", comment: "Transfer: 'Transfer info' section")
             case .comments: return .localized("TransferScene.Row.Comments", comment: "Transfer: transfer comment")
-            case let .blockchainComments(coin):
+            case .blockchainComments(let coin):
                 return String.localizedStringWithFormat(
                     .localized(
                         "TransferScene.Row.Blockchain.Comments",
@@ -214,6 +214,8 @@ class TransferViewControllerBase: FormViewController {
     // MARK: - Properties
 
     private var previousIsReadyToSend: Bool?
+    private var feeRecipient: String?
+    private var feeTask: Task<Void, Never>?
     private var subscriptions: Set<AnyCancellable> = []
 
     var commentsEnabled: Bool = false
@@ -401,9 +403,28 @@ class TransferViewControllerBase: FormViewController {
         addObservers()
 
         setColors()
+        updateFeeIfRecipientChanged()
+    }
+
+    override func viewDidDisappear(_ animated: Bool) {
+        super.viewDidDisappear(animated)
+        guard isMovingFromParent || isBeingDismissed || navigationController?.isBeingDismissed == true else { return }
+
+        feeTask?.cancel()
+        Task { [walletCore] in await walletCore.updateFee(recipient: nil) }
     }
 
     // MARK: - Other
+
+    /// The fee may depend on the recipient: a transfer to a never-used Ethereum address costs more
+    private func updateFeeIfRecipientChanged() {
+        let recipient = recipientAddress.flatMap { validateRecipient($0).isValid ? $0 : nil }
+        guard recipient != feeRecipient else { return }
+
+        feeRecipient = recipient
+        feeTask?.cancel()
+        feeTask = Task { [walletCore] in await walletCore.updateFee(recipient: recipient) }
+    }
 
     private func addObservers() {
         NotificationCenter.default
@@ -631,6 +652,7 @@ class TransferViewControllerBase: FormViewController {
     }
 
     func validateForm(force: Bool = false) {
+        updateFeeIfRecipientChanged()
         guard let wallet = walletCore.wallet else {
             return
         }
@@ -787,6 +809,8 @@ class TransferViewControllerBase: FormViewController {
             return
         }
 
+        await walletCore.updateFee(recipient: recipientAddress)
+
         guard let amount = amount,
             amount > 0
         else {
@@ -827,7 +851,7 @@ class TransferViewControllerBase: FormViewController {
             dialogService.showWarning(withMessage: .adamant.sharedErrors.networkError)
             return
         }
-        
+
         for group in walletCore.nodeGroups {
             guard apiServiceCompose.get(group)?.hasSupportedNode == true else {
                 dialogService.showWarning(

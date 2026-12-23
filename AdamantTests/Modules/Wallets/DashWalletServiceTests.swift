@@ -46,6 +46,32 @@ final class DashWalletServiceTests: XCTestCase {
         super.tearDown()
     }
 
+    func test_getTransactionsHistory_offsetAfterLastTransactionReturnsNothing() async throws {
+        // GIVEN
+        sut.setWalletForTests(try makeWallet())
+        let data = Data(#"{"result":["tx1","tx2"]}"#.utf8)
+        await apiCoreMock.isolated { mock in
+            mock.given(
+                .sendRequestBasic(
+                    origin: .any,
+                    path: .any,
+                    method: .any,
+                    parameters: .any(DashGetAddressTransactionIds.self),
+                    encoding: .any,
+                    timeout: .any,
+                    downloadProgress: .any,
+                    willReturn: APIResponseModel(result: .success(data), data: data, code: 200)
+                )
+            )
+        }
+
+        // WHEN
+        let transactions = try await sut.getTransactionsHistory(offset: 4, limit: 25)
+
+        // THEN
+        XCTAssertTrue(transactions.isEmpty)
+    }
+
     func test_createTransaction_throwsErrorWhenHasLastTransactionIdAndNotEnoughConfirmations() async throws {
         // GIVEN
         lastTransactionStorageMock.given(.getLastTransactionId(willReturn: Constants.lastTransactionId))
@@ -76,7 +102,7 @@ final class DashWalletServiceTests: XCTestCase {
         case .remoteServiceError?:
             break
         default:
-            XCTFail("Expected .remoteServiceError, but got \(result.error) error")
+            XCTFail("Expected .remoteServiceError, but got \(String(describing: result.error)) error")
         }
     }
 

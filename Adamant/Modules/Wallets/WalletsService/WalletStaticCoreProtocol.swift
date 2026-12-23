@@ -31,7 +31,7 @@ extension WalletStaticCoreProtocol {
     static var qqPrefix: String {
         coinInfo?.qqPrefix ?? ""
     }
-    
+
     static var healthCheckParameters: CoinHealthCheckParameters {
         let coinInfoNH = coinInfo?.nodes?.healthCheck
         let coinInfoSIH = coinInfo?.services?.infoService?.healthCheck
@@ -46,13 +46,13 @@ extension WalletStaticCoreProtocol {
                 threshold: coinInfoNH.threshold ?? 0,
 
                 normalServiceUpdateInterval: TimeInterval(
-                    coinInfoSIH?.normalUpdateInterval ?? coinInfoSNH?.normalUpdateInterval ?? coinInfoNH.normalUpdateInterval / 1000
+                    (coinInfoSIH?.normalUpdateInterval ?? coinInfoSNH?.normalUpdateInterval ?? coinInfoNH.normalUpdateInterval) / 1000
                 ),
                 crucialServiceUpdateInterval: TimeInterval(
-                    coinInfoSIH?.crucialUpdateInterval ?? coinInfoSNH?.crucialUpdateInterval ?? coinInfoNH.crucialUpdateInterval / 1000
+                    (coinInfoSIH?.crucialUpdateInterval ?? coinInfoSNH?.crucialUpdateInterval ?? coinInfoNH.crucialUpdateInterval) / 1000
                 ),
                 onScreenServiceUpdateInterval: TimeInterval(
-                    coinInfoSIH?.onScreenUpdateInterval ?? coinInfoSNH?.onScreenUpdateInterval ?? coinInfoNH.onScreenUpdateInterval / 1000
+                    (coinInfoSIH?.onScreenUpdateInterval ?? coinInfoSNH?.onScreenUpdateInterval ?? coinInfoNH.onScreenUpdateInterval) / 1000
                 )
             )
         }
@@ -86,11 +86,11 @@ extension WalletStaticCoreProtocol {
     static var oldPendingAttempts: Int {
         coinInfo?.txFetchInfo?.oldPendingAttempts ?? 0
     }
-    
+
     static var balanceCheckInterval: Int? {
         Self.coinInfo?.balanceCheckInterval
     }
-    
+
     static var balanceValidInterval: Int? {
         Self.coinInfo?.balanceValidInterval
     }

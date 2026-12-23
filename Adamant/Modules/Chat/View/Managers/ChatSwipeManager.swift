@@ -15,7 +15,7 @@ final class ChatSwipeManager: NSObject {
     private var vibrated = false
 
     private var requiredSwipeOffset: CGFloat {
-        -UIScreen.main.bounds.size.width * 0.05
+        -(chatView?.bounds.width ?? .zero) * 0.05
     }
 
     init(viewModel: ChatViewModel) {

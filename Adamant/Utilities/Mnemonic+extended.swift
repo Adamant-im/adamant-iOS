@@ -21,7 +21,10 @@ extension Mnemonic {
     static func generate() throws -> [String] {
         let byteCount = 16
         var bytes = Data(count: byteCount)
-        let status = bytes.withUnsafeMutableBytes { SecRandomCopyBytes(kSecRandomDefault, byteCount, $0) }
+        let status = bytes.withUnsafeMutableBytes { buffer in
+            guard let address = buffer.baseAddress else { return errSecParam }
+            return SecRandomCopyBytes(kSecRandomDefault, buffer.count, address)
+        }
         guard status == errSecSuccess else { throw MnemonicError.randomBytesError }
         return generate(entropy: bytes)
     }

@@ -17,6 +17,7 @@ final class ContextMenuOverlayViewModel: ObservableObject {
     let upperContentView: AnyView?
     let upperContentSize: CGSize
     let animationDuration: TimeInterval
+    let windowSize = UIWindowScene.activeWindowSize
 
     var upperContentViewLocation: CGPoint = .zero
     var contentViewLocation: CGPoint = .zero
@@ -109,14 +110,14 @@ extension ContextMenuOverlayViewModel {
             + minContentsSpace
 
         if !shoudScroll() {
-            return offset > UIScreen.main.bounds.height
-                ? UIScreen.main.bounds.height
+            return offset > windowSize.height
+                ? windowSize.height
                     - menuSize.height
                     - minBottomOffset
                 : offset
         }
 
-        return UIScreen.main.bounds.height - menuSize.height - minBottomOffset
+        return windowSize.height - menuSize.height - minBottomOffset
     }
 
     fileprivate func calculateLeadingOffset(for width: CGFloat) -> CGFloat {
@@ -133,7 +134,7 @@ extension ContextMenuOverlayViewModel {
 
         let sum = locationOnScreen.x + maxSize.width + minBottomOffset
 
-        return UIScreen.main.bounds.width < sum
+        return windowSize.width < sum
     }
 
     fileprivate func calculateOffsetForUpperContentView() -> CGFloat {
@@ -171,7 +172,7 @@ extension ContextMenuOverlayViewModel {
                 + minBottomOffset * 2
                 + upperContentSize.height
                 + minContentsSpace * 2
-                < UIScreen.main.bounds.height
+                < windowSize.height
         else {
             return true
         }
@@ -190,11 +191,11 @@ extension ContextMenuOverlayViewModel {
     }
 
     fileprivate func isNeedToMoveFromBottom(for bottomPosition: CGFloat) -> Bool {
-        UIScreen.main.bounds.height - bottomPosition < (menuSize.height + minBottomOffset)
+        windowSize.height - bottomPosition < (menuSize.height + minBottomOffset)
     }
 
     fileprivate func getOffsetToMoveFromBottom() -> CGFloat {
-        UIScreen.main.bounds.height
+        windowSize.height
             - menuSize.height
             - contentViewSize.height
             - minBottomOffset

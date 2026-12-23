@@ -20,10 +20,11 @@ import UIKit
 @MainActor
 final class ChatViewController: MessagesViewController {
     typealias SpinnerCell = MessageCellWrapper<SpinnerView>
-    typealias SendTransaction = @MainActor (
-        _ parentVC: UIViewController & ComplexTransferViewControllerDelegate,
-        _ replyToMessageId: String?
-    ) -> Void
+    typealias SendTransaction =
+        @MainActor (
+            _ parentVC: UIViewController & ComplexTransferViewControllerDelegate,
+            _ replyToMessageId: String?
+        ) -> Void
 
     // MARK: Dependencies
 
@@ -189,23 +190,24 @@ final class ChatViewController: MessagesViewController {
     override func viewDidDisappear(_ animated: Bool) {
         super.viewDidDisappear(animated)
         viewModel.preserveMessage(inputBar.text)
-        
+
         var bottomOffset = chatMessagesCollectionView.bottomOffset
         var collectionHeight: CGFloat = messagesCollectionView.contentSize.height
         if viewModel.separatorState.separatorIndex != nil {
             collectionHeight -= separatorHeight
             bottomOffset -= separatorHeight
         }
-        
+
         viewModel.saveChatOffset(
             state.isScrollPositionNearlyTheBottom
                 ? nil
-            : bottomOffset, collectionHeight: collectionHeight
+                : bottomOffset,
+            collectionHeight: collectionHeight
         )
-            
+
         state.isViewDissappeared = true
     }
-    
+
     override func collectionView(
         _ collectionView: UICollectionView,
         canPerformAction action: Selector,
@@ -214,14 +216,14 @@ final class ChatViewController: MessagesViewController {
     ) -> Bool {
         return false
     }
-    
+
     override func collectionView(
         _ collectionView: UICollectionView,
         shouldShowMenuForItemAt indexPath: IndexPath
     ) -> Bool {
         return false
     }
-    
+
     override func scrollViewDidEndDecelerating(_: UIScrollView) {
         scrollDidStop()
     }
@@ -238,7 +240,8 @@ final class ChatViewController: MessagesViewController {
         }
         updateIsScrollPositionNearlyTheBottom()
         if let ids = viewModel.unreadMessagesIds,
-           ids.count > 0 {
+            ids.count > 0
+        {
             updateDownButtonPublisher.send()
         } else {
             updateScrollDownButtonVisibility()
@@ -331,7 +334,7 @@ extension ChatViewController {
                 self.viewModel.updatePreviewFor(indexes: indexes)
             }
             .store(in: &subscriptions)
-        
+
         NotificationCenter.default.publisher(for: UIApplication.willResignActiveNotification)
             .sink { [weak self] _ in
                 self?.state.isAppActive = false
@@ -341,14 +344,15 @@ extension ChatViewController {
                 }
             }
             .store(in: &subscriptions)
-        
+
         if !isMacOS {
             NotificationCenter.default.publisher(for: UIResponder.keyboardDidChangeFrameNotification)
                 .sink { [weak self] notification in
                     guard let self,
-                          let frame = notification.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? CGRect,
-                          let window = self.view.window else { return }
-                    
+                        let frame = notification.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? CGRect,
+                        let window = self.view.window
+                    else { return }
+
                     let convertedFrame = self.view.convert(frame, from: window)
                     keyboardHeight = max(self.view.bounds.maxY - convertedFrame.minY - hiddenScrollViewPartHeight / 2, 0)
                 }
@@ -561,13 +565,14 @@ extension ChatViewController {
                 self?.presentBuyAndSell()
             }
             .store(in: &subscriptions)
-        
+
         viewModel.separatorState.$separatorIndex
             .removeDuplicates()
             .sink { [weak self] index in
                 guard let self = self,
-                      let index,
-                      index < self.messagesCollectionView.numberOfSections else { return }
+                    let index,
+                    index < self.messagesCollectionView.numberOfSections
+                else { return }
                 self.adjustScrollIfHeightIncreased()
                 UIView.performWithoutAnimation {
                     self.messagesCollectionView.performBatchUpdates {
@@ -576,7 +581,7 @@ extension ChatViewController {
                 }
             }
             .store(in: &subscriptions)
-        
+
         updateDownButtonPublisher
             .debounce(for: .milliseconds(delayForDownButtonUpdate), scheduler: DispatchQueue.main)
             .sink { [weak self] count in
@@ -849,8 +854,10 @@ extension ChatViewController {
     }
 
     fileprivate func updateMessages() {
-        chatMessagesCollectionView.reloadData(newIds: viewModel.messages.map { $0.id },
-                                              isOnBottom: state.isScrollPositionNearlyTheBottom)
+        chatMessagesCollectionView.reloadData(
+            newIds: viewModel.messages.map { $0.id },
+            isOnBottom: state.isScrollPositionNearlyTheBottom
+        )
 
         scrollDownOnNewMessageIfNeeded(previousBottomMessageId: bottomMessageId)
         bottomMessageId = viewModel.messages.last?.messageId
@@ -946,7 +953,7 @@ extension ChatViewController {
             break
         }
     }
-    
+
     fileprivate func markMessagesFromCurrentToBottomAsRead() {
         guard let unreadIndexes = viewModel.unreadMesaggesIndexes, !unreadIndexes.isEmpty else { return }
 
@@ -1007,10 +1014,10 @@ extension ChatViewController {
             forSupplementaryViewOfKind: UICollectionView.elementKindSectionFooter
         )
         collection.enableKeyboardDismissOnTap(targetView: collection)
-        
+
         return collection
     }
-    
+
     fileprivate func scrollButtonAction() {
         if viewModel.shouldScrollToBottom {
             scrollToBottom()
@@ -1018,7 +1025,8 @@ extension ChatViewController {
         }
 
         guard let firstUnreadId = viewModel.unreadMessagesIds?.first,
-              let unreadIndex = viewModel.messages.firstIndex(where: { $0.messageId == firstUnreadId }) else {
+            let unreadIndex = viewModel.messages.firstIndex(where: { $0.messageId == firstUnreadId })
+        else {
             scrollToBottom()
             return
         }
@@ -1029,7 +1037,8 @@ extension ChatViewController {
         let visibleSections: Set<Int> = Set(
             messagesCollectionView.indexPathsForVisibleItems.compactMap {
                 guard let frame = messagesCollectionView.layoutAttributesForItem(at: $0)?.frame,
-                      restrictedVisibleRect.intersects(frame) else { return nil }
+                    restrictedVisibleRect.intersects(frame)
+                else { return nil }
                 return $0.section
             }
         )
@@ -1040,7 +1049,8 @@ extension ChatViewController {
         }
 
         if let separatorIndex = viewModel.separatorState.separatorIndex,
-           unreadIndex == separatorIndex + 1 {
+            unreadIndex == separatorIndex + 1
+        {
             viewModel.animationType = .none
             scrollToPosition(.messageId(firstUnreadId), animated: false, setExtraOffset: true, scrollAt: .top)
             viewModel.shouldScrollToBottom = true
@@ -1051,7 +1061,7 @@ extension ChatViewController {
         scrollToPosition(.messageId(firstUnreadId), animated: true, scrollAt: .top)
         viewModel.shouldScrollToBottom = true
     }
-    
+
     fileprivate func scrollToBottom() {
         state.isScrollingToBottom = true
         markMessagesFromCurrentToBottomAsRead()
@@ -1065,7 +1075,7 @@ extension ChatViewController {
     fileprivate func focusInputBarWithoutAnimation() {
         // "becomeFirstResponder()" causes content animation on start without this fix
         Task {
-            try await Task.sleep(interval: .zero)
+            try? await Task.sleep(interval: .zero)
             messageInputBar.inputTextView.becomeFirstResponder()
         }
     }
@@ -1093,20 +1103,22 @@ extension ChatViewController {
     }
 
     @MainActor
-    fileprivate func scrollToPosition(_ position: ChatStartPosition,
-                                      animated: Bool = false,
-                                      setExtraOffset: Bool = false,
-                                      scrollAt: UICollectionView.ScrollPosition = .centeredVertically) {
+    fileprivate func scrollToPosition(
+        _ position: ChatStartPosition,
+        animated: Bool = false,
+        setExtraOffset: Bool = false,
+        scrollAt: UICollectionView.ScrollPosition = .centeredVertically
+    ) {
         chatMessagesCollectionView.fixedBottomOffset = nil
         switch position {
-        case let .offset(yOffset):
+        case .offset(let yOffset):
             state.isAutoScrolling = true
-            
+
             chatMessagesCollectionView.setBottomOffset(yOffset, safely: state.isFirstTimeViewAppeared)
             state.isAutoScrolling = false
             guard !state.isFirstTimeViewAppeared else { return }
             chatMessagesCollectionView.fixedBottomOffset = chatMessagesCollectionView.bottomOffset
-        case let .messageId(id, scrollToBottomIfNotFound):
+        case .messageId(let id, let scrollToBottomIfNotFound):
             var index = viewModel.messages.firstIndex(where: { $0.messageId == id })
             var needToAnimateCell = true
 
@@ -1125,7 +1137,7 @@ extension ChatViewController {
                 at: scrollAt,
                 animated: animated
             )
-            
+
             if setExtraOffset && !animated {
                 if checkIfNeedExtraOffsetForUnreadMessages() {
                     setExtraOffsetForNewMessages()
@@ -1133,11 +1145,11 @@ extension ChatViewController {
                 state.isAutoScrolling = false
                 updateUnreadMessages()
             }
-            
+
             if viewModel.animationType != MessageAnimationType.none {
                 viewModel.cellIdForAnimation = needToAnimateCell ? id : nil
             }
-            
+
             let visibleIndexPaths = messagesCollectionView.indexPathsForVisibleItems
             let indexPath = IndexPath(item: 0, section: index)
 
@@ -1397,19 +1409,19 @@ extension ChatViewController {
             navigationController?.popViewController(animated: true)
         }
     }
-    
+
     fileprivate func adjustScrollIfHeightIncreased() {
         guard let oldHeight = state.oldCollectionViewHeight,
-              let offset = viewModel.startPosition?.offset,
-              viewModel.separatorState.separatorId != nil
+            let offset = viewModel.startPosition?.offset,
+            viewModel.separatorState.separatorId != nil
         else { return }
-        
+
         var newHeight = messagesCollectionView.contentSize.height
         if isMacOS {
             newHeight -= separatorHeight
         }
         let heightDifference = newHeight - oldHeight
-        
+
         scrollToPosition(.offset(yOffset: offset + separatorHeight + heightDifference))
         state.oldCollectionViewHeight = nil
     }
@@ -1459,26 +1471,28 @@ extension ChatViewController {
         state.isAutoScrolling = false
         state.isScrollingToBottom = false
         updateUnreadMessages()
-        
+
         guard !state.isAnimatingCellHighlight else { return }
         guard let messageId = viewModel.cellIdForAnimation,
-              let index = viewModel.messages.firstIndex(where: { $0.messageId == messageId }) else {
+            let index = viewModel.messages.firstIndex(where: { $0.messageId == messageId })
+        else {
             return
         }
-        
+
         let indexPath = IndexPath(item: 0, section: index)
         animateCell(at: indexPath)
     }
-    
+
     private func animateCell(at indexPath: IndexPath) {
         state.isAnimatingCellHighlight = true
-        
+
         //0.2 sec delay that all methods that can interrupt the animation have time to execute
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) { [weak self] in
             guard let self = self else { return }
-            
+
             guard self.messagesCollectionView.indexPathsForVisibleItems.contains(indexPath),
-                  let cell = self.messagesCollectionView.cellForItem(at: indexPath) as? ChatCellProtocol else {
+                let cell = self.messagesCollectionView.cellForItem(at: indexPath) as? ChatCellProtocol
+            else {
                 self.state.isAnimatingCellHighlight = false
                 return
             }

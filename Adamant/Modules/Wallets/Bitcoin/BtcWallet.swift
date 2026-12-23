@@ -36,7 +36,7 @@ final class BtcWallet: WalletAccount, @unchecked Sendable {
     }
 
     #if DEBUG
-        @available(*, deprecated, message: "For testing purposes only")
+        /// For tests only
         init(
             unicId: String,
             privateKey: PrivateKey,

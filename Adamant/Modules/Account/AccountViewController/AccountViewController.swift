@@ -90,7 +90,7 @@ final class AccountViewController: FormViewController {
     }()
 
     private var walletViewControllers: [WalletViewController] = []
-    
+
     private lazy var currentSelectedWallet: AccountWalletCellState? = {
         viewModel.state.wallets.first(where: { $0.model.index == 0 })
     }()
@@ -145,9 +145,13 @@ final class AccountViewController: FormViewController {
         navigationItem.largeTitleDisplayMode = .never
 
         // MARK: Status Bar
-        let statusBarView = UIView(frame: UIApplication.shared.statusBarFrame)
+        let statusBarView = UIView()
         statusBarView.backgroundColor = UIColor.adamant.backgroundColor
         view.addSubview(statusBarView)
+        statusBarView.snp.makeConstraints { make in
+            make.top.directionalHorizontalEdges.equalToSuperview()
+            make.bottom.equalTo(view.safeAreaLayoutGuide.snp.top)
+        }
 
         // MARK: Transfers controller
         Task {
@@ -189,7 +193,7 @@ final class AccountViewController: FormViewController {
         pagingViewController.indicatorOptions = .visible(height: 2, zIndex: Int.max, spacing: UIEdgeInsets.zero, insets: UIEdgeInsets.zero)
         pagingViewController.dataSource = self
         pagingViewController.delegate = self
-        
+
         accountHeaderView.walletViewContainer.addSubview(pagingViewController.view)
         pagingViewController.view.snp.makeConstraints {
             $0.directionalEdges.equalToSuperview()
@@ -200,7 +204,7 @@ final class AccountViewController: FormViewController {
         updatePagingItemHeight()
 
         pagingViewController.borderColor = UIColor.clear
-        
+
         // MARK: Rows&Sections
 
         // MARK: Application
@@ -213,6 +217,7 @@ final class AccountViewController: FormViewController {
             $0.tag = Rows.visibleWallets.tag
             $0.title = Rows.visibleWallets.localized
             $0.cell.imageView?.image = Rows.visibleWallets.image
+            $0.cell.accessibilityIdentifier = Rows.visibleWallets.tag
             $0.cell.selectionStyle = .gray
         }.cellUpdate { (cell, row) in
             cell.accessoryType = .disclosureIndicator
@@ -242,6 +247,7 @@ final class AccountViewController: FormViewController {
             $0.title = Rows.nodes.localized
             $0.tag = Rows.nodes.tag
             $0.cell.imageView?.image = Rows.nodes.image
+            $0.cell.accessibilityIdentifier = Rows.nodes.tag
             $0.cell.selectionStyle = .gray
         }.cellUpdate { (cell, row) in
             cell.accessoryType = .disclosureIndicator
@@ -700,11 +706,11 @@ final class AccountViewController: FormViewController {
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
 
-        if UIScreen.main.traitCollection.userInterfaceIdiom == .pad {
+        if UIDevice.current.userInterfaceIdiom == .pad {
             tableView.contentInset = UIEdgeInsets(top: 0, left: 0, bottom: 100, right: 0)
         }
 
-        if UIScreen.main.traitCollection.userInterfaceIdiom == .pad, !initiated {
+        if UIDevice.current.userInterfaceIdiom == .pad, !initiated {
             layoutTableHeaderView()
             if !initiated {
                 initiated = true
@@ -961,11 +967,13 @@ final class AccountViewController: FormViewController {
 
     @objc private func handleRefresh(_ refreshControl: UIRefreshControl) {
         guard let currencyNetwork = currentSelectedWallet?.model.currencyNetwork else { return }
-        
-        let unavailableNodes: Set<NodeGroup> = Set(NodeGroup.allCases.filter {
-            !(apiServiceCompose.get($0)?.hasSupportedNode ?? true)
-        })
-        
+
+        let unavailableNodes: Set<NodeGroup> = Set(
+            NodeGroup.allCases.filter {
+                !(apiServiceCompose.get($0)?.hasSupportedNode ?? true)
+            }
+        )
+
         if unavailableNodes.contains(where: {
             $0.name == currencyNetwork
         }) {
@@ -975,7 +983,7 @@ final class AccountViewController: FormViewController {
                 ).localizedDescription
             )
         }
-        
+
         Task { @MainActor in
             accountService.update(resetBalanceAndUpdate: true, updateOnlyADM: false, updateOnlyVisible: true)
         }
@@ -1053,7 +1061,7 @@ extension AccountViewController: PagingViewControllerDataSource, PagingViewContr
 
     nonisolated func pagingViewController(_: PagingViewController, pagingItemAt index: Int) -> PagingItem {
         MainActor.assertIsolated()
-        
+
         return DispatchQueue.onMainThreadSyncSafe {
             return viewModel.state.wallets[safe: index] ?? AccountWalletCellState.default
         }
@@ -1071,7 +1079,7 @@ extension AccountViewController: PagingViewControllerDataSource, PagingViewContr
                 wallet.model.index == pagingItem.identifier
             })
         }
-        
+
         DispatchQueue.onMainThreadSyncSafe {
             guard transitionSuccessful,
                 let first = startingViewController as? WalletViewController,
@@ -1096,9 +1104,8 @@ extension AccountViewController: PagingViewControllerDataSource, PagingViewContr
         }
     }
 
-
     private func updateHeaderSize(with walletViewController: WalletViewController, animated: Bool) {
-        guard case let .fixed(_, menuHeight) = pagingViewController.menuItemSize else {
+        guard case .fixed(_, let menuHeight) = pagingViewController.menuItemSize else {
             return
         }
         let pagingHeight = menuHeight + walletViewController.height

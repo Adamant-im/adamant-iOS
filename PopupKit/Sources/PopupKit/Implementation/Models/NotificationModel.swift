@@ -9,6 +9,7 @@ import CommonKit
 import UIKit
 
 struct NotificationModel: Equatable, Hashable {
+    let id: String
     let icon: UIImage?
     let title: String?
     let description: String?

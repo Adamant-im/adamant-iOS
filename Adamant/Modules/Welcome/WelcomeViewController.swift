@@ -6,12 +6,15 @@
 //  Copyright © 2023 Adamant. All rights reserved.
 //
 
+import CommonKit
 import UIKit
 
 @MainActor
 func WelcomeViewController() -> UIViewController {
-    UIViewController(
+    let controller = UIViewController(
         nibName: "WelcomeViewController",
         bundle: nil
     )
+    controller.view.backgroundColor = .adamant.secondBackgroundColor
+    return controller
 }

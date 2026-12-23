@@ -62,7 +62,6 @@ extension AddressConverter {
             validScriptType = .p2wpkhSh
         }
         if let payload = payload {
-            let keyHash = Crypto.sha256ripemd160(payload)
             let address = try? convert(lockingScriptPayload: payload, type: validScriptType)
             if let address = address {
                 outputAddress = address

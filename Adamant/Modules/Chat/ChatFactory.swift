@@ -118,7 +118,6 @@ extension ChatFactory {
     fileprivate func makeViewModel() -> ChatViewModel {
         .init(
             chatsProvider: chatsProvider,
-            markdownParser: .init(font: UIFont.systemFont(ofSize: UIFont.systemFontSize)),
             transfersProvider: transferProvider,
             chatMessagesListFactory: .init(
                 chatMessageFactory: .init(
